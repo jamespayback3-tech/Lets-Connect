@@ -1,1 +1,845 @@
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#7542d8">
+    <meta name="description" content="Create your LET'S CONNECT account.">
+
+    <title>Create Account | LET'S CONNECT</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .register-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 15px;
+            background: var(--background);
+        }
+
+        .register-wrapper {
+            width: 100%;
+            max-width: 490px;
+        }
+
+        .register-brand {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .register-brand a {
+            font-size: 27px;
+            font-weight: 850;
+            letter-spacing: -1px;
+        }
+
+        .register-brand span {
+            color: var(--primary);
+        }
+
+        .register-brand p {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .register-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+        }
+
+        .register-heading {
+            margin-bottom: 25px;
+        }
+
+        .register-heading h1 {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .register-heading p {
+            margin-top: 8px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .register-field {
+            margin-bottom: 17px;
+        }
+
+        .register-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .register-input {
+            position: relative;
+        }
+
+        .register-input > svg {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .register-input input {
+            width: 100%;
+            height: 46px;
+            padding: 0 43px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            background: var(--background);
+            color: var(--text);
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .register-input input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(117,66,216,0.10);
+        }
+
+        .register-input input::placeholder {
+            color: #9998a4;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .password-toggle svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .username-hint,
+        .field-hint {
+            display: block;
+            margin-top: 6px;
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .register-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .register-input input[type="date"] {
+            color-scheme: light;
+        }
+
+        body.dark-mode .register-input input[type="date"] {
+            color-scheme: dark;
+        }
+
+        .password-strength {
+            height: 4px;
+            width: 100%;
+            background: var(--border);
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            background: #d94c58;
+            transition: 0.2s;
+        }
+
+        .password-strength-text {
+            display: block;
+            margin-top: 5px;
+            color: var(--text-secondary);
+            font-size: 10px;
+        }
+
+        .register-terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin: 22px 0;
+            color: var(--text-secondary);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .register-terms input {
+            margin-top: 3px;
+            accent-color: var(--primary);
+        }
+
+        .register-terms a {
+            color: var(--primary);
+            font-weight: 650;
+        }
+
+        .register-submit {
+            width: 100%;
+            height: 47px;
+            border: none;
+            border-radius: 9px;
+            background: var(--primary);
+            color: white;
+            font-size: 14px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .register-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        .register-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .register-message {
+            display: none;
+            padding: 12px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .register-message.error {
+            display: block;
+            background: #fff0f1;
+            color: #c03948;
+        }
+
+        .register-message.success {
+            display: block;
+            background: #eaf8f0;
+            color: #16834d;
+        }
+
+        body.dark-mode .register-message.error {
+            background: #382126;
+            color: #ff9ca6;
+        }
+
+        body.dark-mode .register-message.success {
+            background: #19382a;
+            color: #8de0af;
+        }
+
+        .register-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0;
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .register-divider::before,
+        .register-divider::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: var(--border);
+        }
+
+        .register-login {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .register-login a {
+            color: var(--primary);
+            font-weight: 750;
+        }
+
+        .register-footer {
+            text-align: center;
+            margin-top: 23px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .register-theme-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        @media(max-width: 480px) {
+            .register-card {
+                padding: 24px 19px;
+            }
+
+            .register-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <button
+        type="button"
+        class="register-theme-button"
+        id="registerThemeButton"
+        aria-label="Change theme">
+        <i data-lucide="moon"></i>
+    </button>
+
+    <main class="register-page">
+
+        <div class="register-wrapper">
+
+            <div class="register-brand">
+                <a href="index.html">
+                    LET'S <span>CONNECT</span>
+                </a>
+
+                <p>Connect. Share. Discover. Belong.</p>
+            </div>
+
+            <section class="register-card">
+
+                <div class="register-heading">
+                    <h1>Create your account</h1>
+
+                    <p>
+                        Join LET'S CONNECT and start building
+                        meaningful connections.
+                    </p>
+                </div>
+
+                <div
+                    id="registerMessage"
+                    class="register-message"
+                    role="status"
+                    aria-live="polite">
+                </div>
+
+                <form id="registerForm">
+
+                    <!-- FULL NAME -->
+
+                    <div class="register-field">
+
+                        <label for="fullName">Full name</label>
+
+                        <div class="register-input">
+                            <i data-lucide="user-round"></i>
+
+                            <input
+                                type="text"
+                                id="fullName"
+                                name="fullName"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                minlength="2"
+                                maxlength="80"
+                                required>
+                        </div>
+
+                    </div>
+
+                    <!-- USERNAME -->
+
+                    <div class="register-field">
+
+                        <label for="username">Username</label>
+
+                        <div class="register-input">
+                            <i data-lucide="at-sign"></i>
+
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Choose a username"
+                                autocomplete="username"
+                                minlength="3"
+                                maxlength="20"
+                                pattern="[A-Za-z0-9_]+"
+                                required>
+                        </div>
+
+                        <small class="username-hint">
+                            Your unique username, for example @alexmwangi.
+                            Letters, numbers and underscores only.
+                        </small>
+
+                    </div>
+
+                    <!-- EMAIL -->
+
+                    <div class="register-field">
+
+                        <label for="email">Email address</label>
+
+                        <div class="register-input">
+                            <i data-lucide="mail"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                autocomplete="email"
+                                required>
+                        </div>
+
+                    </div>
+
+                    <!-- DATE OF BIRTH -->
+
+                    <div class="register-field">
+
+                        <label for="dateOfBirth">Date of birth</label>
+
+                        <div class="register-input">
+                            <i data-lucide="calendar"></i>
+
+                            <input
+                                type="date"
+                                id="dateOfBirth"
+                                name="dateOfBirth"
+                                autocomplete="bday"
+                                required>
+                        </div>
+
+                        <small class="field-hint">
+                            Enter your real date of birth.
+                        </small>
+
+                    </div>
+
+                    <!-- PASSWORD -->
+
+                    <div class="register-field">
+
+                        <label for="password">Create password</label>
+
+                        <div class="register-input">
+                            <i data-lucide="lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required>
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="password"
+                                aria-label="Show password">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+
+                        <div class="password-strength">
+                            <div
+                                id="passwordStrengthBar"
+                                class="password-strength-bar">
+                            </div>
+                        </div>
+
+                        <small
+                            id="passwordStrengthText"
+                            class="password-strength-text">
+                            Use at least 8 characters.
+                        </small>
+
+                    </div>
+
+                    <!-- CONFIRM PASSWORD -->
+
+                    <div class="register-field">
+
+                        <label for="confirmPassword">
+                            Confirm password
+                        </label>
+
+                        <div class="register-input">
+                            <i data-lucide="shield-check"></i>
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Enter your password again"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required>
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="confirmPassword"
+                                aria-label="Show password">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <!-- TERMS -->
+
+                    <label class="register-terms">
+
+                        <input
+                            type="checkbox"
+                            id="acceptTerms"
+                            required>
+
+                        <span>
+                            I agree to the
+                            <a href="terms.html">Terms of Service</a>
+                            and
+                            <a href="privacy.html">Privacy Policy</a>
+                            of LET'S CONNECT.
+                        </span>
+
+                    </label>
+
+                    <!-- SUBMIT -->
+
+                    <button
+                        type="submit"
+                        id="registerSubmit"
+                        class="register-submit">
+
+                        Create account
+
+                    </button>
+
+                </form>
+
+                <div class="register-divider">
+                    ALREADY A MEMBER?
+                </div>
+
+                <div class="register-login">
+                    Already have an account?
+
+                    <a href="login.html">Log in</a>
+                </div>
+
+            </section>
+
+            <footer class="register-footer">
+                © 2026 LET'S CONNECT. All rights reserved.
+            </footer>
+
+        </div>
+
+    </main>
+
+
+    <!-- APPLICATION JAVASCRIPT -->
+
+    <script src="app.js"></script>
+
+    <script>
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        // PASSWORD VISIBILITY
+
+        document.querySelectorAll(".password-toggle")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    const input = document.getElementById(
+                        button.dataset.target
+                    );
+
+                    const showing = input.type === "password";
+
+                    input.type = showing ? "text" : "password";
+
+                    button.innerHTML = showing
+                        ? '<i data-lucide="eye-off"></i>'
+                        : '<i data-lucide="eye"></i>';
+
+                    lucide.createIcons();
+
+                });
+
+            });
+
+
+        // THEME
+
+        const themeButton =
+            document.getElementById("registerThemeButton");
+
+        function updateThemeIcon() {
+
+            const dark = document.body.classList.contains("dark-mode");
+
+            themeButton.innerHTML = dark
+                ? '<i data-lucide="sun"></i>'
+                : '<i data-lucide="moon"></i>';
+
+            lucide.createIcons();
+
+        }
+
+        updateThemeIcon();
+
+        themeButton.addEventListener("click", () => {
+
+            if (typeof toggleTheme === "function") {
+                toggleTheme();
+            } else {
+
+                document.body.classList.toggle("dark-mode");
+
+                localStorage.setItem(
+                    "letsConnectTheme",
+                    document.body.classList.contains("dark-mode")
+                        ? "dark"
+                        : "light"
+                );
+
+            }
+
+            updateThemeIcon();
+
+        });
+
+
+        // PASSWORD STRENGTH
+
+        const password =
+            document.getElementById("password");
+
+        const strengthBar =
+            document.getElementById("passwordStrengthBar");
+
+        const strengthText =
+            document.getElementById("passwordStrengthText");
+
+        password.addEventListener("input", () => {
+
+            const value = password.value;
+
+            let score = 0;
+
+            if (value.length >= 8) score++;
+            if (/[A-Z]/.test(value)) score++;
+            if (/[a-z]/.test(value)) score++;
+            if (/[0-9]/.test(value)) score++;
+            if (/[^A-Za-z0-9]/.test(value)) score++;
+
+            const labels = [
+                "Use at least 8 characters.",
+                "Very weak",
+                "Weak",
+                "Fair",
+                "Good",
+                "Strong"
+            ];
+
+            const widths = [0, 20, 40, 60, 80, 100];
+
+            strengthBar.style.width = widths[score] + "%";
+
+            strengthText.textContent = labels[score];
+
+            strengthBar.style.background =
+                score <= 2 ? "#d94c58" :
+                score <= 3 ? "#d69b32" :
+                "#20a66a";
+
+        });
+
+
+        // REGISTRATION FORM
+
+        const registerForm =
+            document.getElementById("registerForm");
+
+        const message =
+            document.getElementById("registerMessage");
+
+        const submitButton =
+            document.getElementById("registerSubmit");
+
+        registerForm.addEventListener("submit", event => {
+
+            event.preventDefault();
+
+            message.className = "register-message";
+
+            const fullName =
+                document.getElementById("fullName").value.trim();
+
+            const username =
+                document.getElementById("username").value
+                    .trim().toLowerCase();
+
+            const email =
+                document.getElementById("email").value.trim();
+
+            const dateOfBirth =
+                document.getElementById("dateOfBirth").value;
+
+            const passwordValue = password.value;
+
+            const confirmPassword =
+                document.getElementById("confirmPassword").value;
+
+            const terms =
+                document.getElementById("acceptTerms").checked;
+
+
+            function showError(text) {
+
+                message.textContent = text;
+                message.classList.add("error");
+
+            }
+
+
+            if (fullName.length < 2) {
+                showError("Please enter your full name.");
+                return;
+            }
+
+            if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+                showError(
+                    "Username must be 3–20 characters and contain only letters, numbers or underscores."
+                );
+                return;
+            }
+
+            if (!dateOfBirth) {
+                showError("Please enter your date of birth.");
+                return;
+            }
+
+            const birthDate = new Date(
+                dateOfBirth + "T00:00:00"
+            );
+
+            const today = new Date();
+
+            let age = today.getFullYear() - birthDate.getFullYear();
+
+            const monthDifference =
+                today.getMonth() - birthDate.getMonth();
+
+            if (
+                monthDifference < 0 ||
+                (monthDifference === 0 &&
+                 today.getDate() < birthDate.getDate())
+            ) {
+                age--;
+            }
+
+            if (
+                Number.isNaN(birthDate.getTime()) ||
+                birthDate > today ||
+                age < 18
+            ) {
+                showError(
+                    "You must be at least 18 years old to register."
+                );
+                return;
+            }
+
+            if (passwordValue.length < 8) {
+                showError(
+                    "Your password must contain at least 8 characters."
+                );
+                return;
+            }
+
+            if (passwordValue !== confirmPassword) {
+                showError("Your passwords do not match.");
+                return;
+            }
+
+            if (!terms) {
+                showError(
+                    "Please accept the Terms and Privacy Policy."
+                );
+                return;
+            }
+
+            /*
+              Frontend validation is complete.
+
+              Supabase Auth registration will be connected
+              in the backend integration stage.
+            */
+
+            message.textContent =
+                "Your registration form is ready. Supabase account creation and email verification will be connected next.";
+
+            message.classList.add("success");
+
+        });
+
+    </script>
+
+</body>
+</html>
+
