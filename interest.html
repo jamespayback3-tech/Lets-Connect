@@ -1,1 +1,555 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Choose Your Interests | LET'S CONNECT</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg, #f7f7fa);
+            color: var(--text, #22222b);
+            font-family: Arial, sans-serif;
+        }
+
+        .interest-page {
+            width: 100%;
+            max-width: 1050px;
+            margin: auto;
+            padding: 35px 20px 60px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: #7045e8;
+            margin-bottom: 35px;
+        }
+
+        .brand span {
+            color: var(--text, #222);
+        }
+
+        .interest-header {
+            max-width: 650px;
+            margin: 0 auto 30px;
+            text-align: center;
+        }
+
+        .interest-header h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .interest-header p {
+            color: var(--muted, #777);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .selection-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 9px 15px;
+            border-radius: 25px;
+            background: var(--soft, #eeeaf8);
+            color: #7045e8;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .interest-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .interest-option {
+            position: relative;
+            min-height: 125px;
+            padding: 20px 12px;
+            border: 1.5px solid var(--border, #e5e5ec);
+            background: var(--card, #fff);
+            border-radius: 13px;
+            cursor: pointer;
+            text-align: center;
+            transition: .2s ease;
+            color: var(--text, #222);
+        }
+
+        .interest-option:hover {
+            border-color: #9879ef;
+            transform: translateY(-2px);
+        }
+
+        .interest-option.selected {
+            border: 2px solid #7045e8;
+            background: var(--soft, #f2edff);
+        }
+
+        .interest-option .interest-icon {
+            width: 29px;
+            height: 29px;
+            color: #7045e8;
+            margin-bottom: 10px;
+        }
+
+        .interest-option strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .interest-option small {
+            display: block;
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--muted, #777);
+        }
+
+        .selection-number {
+            position: absolute;
+            top: 8px;
+            right: 9px;
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: #7045e8;
+            color: white;
+            font-size: 11px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .interest-option.selected .selection-number {
+            display: flex;
+        }
+
+        .primary-label {
+            display: none;
+            color: #777;
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .interest-option.primary .primary-label {
+            display: block;
+        }
+
+        .selection-preview {
+            margin-top: 30px;
+            background: var(--card, #fff);
+            border: 1px solid var(--border, #e5e5ec);
+            padding: 20px;
+            border-radius: 13px;
+        }
+
+        .selection-preview h3 {
+            margin-top: 0;
+            font-size: 16px;
+        }
+
+        .selected-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            min-height: 30px;
+        }
+
+        .selected-item {
+            background: var(--soft, #f0ebfa);
+            color: #7045e8;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .selected-item.primary-interest {
+            border: 1px solid #aaa;
+            background: #eeeeef;
+            color: #555;
+        }
+
+        .primary-note {
+            font-size: 12px;
+            color: var(--muted, #777);
+            margin-top: 12px;
+        }
+
+        .bottom-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .skip-button {
+            background: none;
+            border: none;
+            color: var(--muted, #777);
+            font-weight: 600;
+            cursor: pointer;
+            padding: 12px;
+        }
+
+        .continue-button {
+            border: none;
+            background: #7045e8;
+            color: white;
+            padding: 14px 30px;
+            border-radius: 9px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .continue-button:disabled {
+            background: #bcb2d9;
+            cursor: not-allowed;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 13px;
+            color: #d14b4b;
+            margin-top: 15px;
+            min-height: 18px;
+        }
+
+        @media (max-width: 750px) {
+            .interest-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .interest-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .interest-header h1 {
+                font-size: 25px;
+            }
+
+            .interest-option {
+                min-height: 115px;
+            }
+
+            .bottom-actions {
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="interest-page">
+
+        <div class="brand">
+            LET'S <span>CONNECT</span>
+        </div>
+
+        <header class="interest-header">
+
+            <h1>What are you interested in?</h1>
+
+            <p>
+                Choose up to five interests. We'll use them to help you
+                discover people, communities, posts and videos that match
+                what you enjoy.
+            </p>
+
+            <div class="selection-count">
+                <i data-lucide="check-circle"></i>
+                <span id="selectionCount">0 / 5 selected</span>
+            </div>
+
+        </header>
+
+        <section class="interest-grid" id="interestGrid">
+
+            <button class="interest-option" data-interest="Gaming" data-icon="gamepad-2">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="gamepad-2"></i>
+                <strong>Gaming</strong>
+                <small>Games and gamers</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Music" data-icon="music-2">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="music-2"></i>
+                <strong>Music</strong>
+                <small>Artists and sounds</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Sports" data-icon="trophy">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="trophy"></i>
+                <strong>Sports</strong>
+                <small>Sports and athletics</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Photography" data-icon="camera">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="camera"></i>
+                <strong>Photography</strong>
+                <small>Photos and creativity</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Education" data-icon="book-open">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="book-open"></i>
+                <strong>Education</strong>
+                <small>Learning and knowledge</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Movies" data-icon="clapperboard">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="clapperboard"></i>
+                <strong>Movies</strong>
+                <small>Films and entertainment</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Technology" data-icon="code">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="code"></i>
+                <strong>Technology</strong>
+                <small>Tech and innovation</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Fashion" data-icon="shirt">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="shirt"></i>
+                <strong>Fashion</strong>
+                <small>Style and clothing</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Travel" data-icon="plane">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="plane"></i>
+                <strong>Travel</strong>
+                <small>Places and adventures</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Art & Design" data-icon="palette">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="palette"></i>
+                <strong>Art & Design</strong>
+                <small>Art and creativity</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Fitness" data-icon="dumbbell">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="dumbbell"></i>
+                <strong>Fitness</strong>
+                <small>Health and exercise</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+            <button class="interest-option" data-interest="Cooking" data-icon="utensils">
+                <span class="selection-number"></span>
+                <i class="interest-icon" data-lucide="utensils"></i>
+                <strong>Cooking</strong>
+                <small>Food and recipes</small>
+                <span class="primary-label">Primary interest</span>
+            </button>
+
+        </section>
+
+        <section class="selection-preview">
+
+            <h3>Your selected interests</h3>
+
+            <div class="selected-list" id="selectedList">
+                <span class="primary-note">Your selected interests will appear here.</span>
+            </div>
+
+            <p class="primary-note">
+                Your first selected interest will become your primary
+                interest and appear beside your username.
+            </p>
+
+        </section>
+
+        <div class="message" id="message"></div>
+
+        <div class="bottom-actions">
+
+            <button class="skip-button" id="skipButton">
+                Skip for now
+            </button>
+
+            <button class="continue-button" id="continueButton" disabled>
+                Continue <i data-lucide="arrow-right"></i>
+            </button>
+
+        </div>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        const options = document.querySelectorAll(".interest-option");
+        const countDisplay = document.getElementById("selectionCount");
+        const selectedList = document.getElementById("selectedList");
+        const continueButton = document.getElementById("continueButton");
+        const message = document.getElementById("message");
+
+        let selectedInterests = [];
+
+        function updateSelection() {
+
+            countDisplay.textContent =
+                `${selectedInterests.length} / 5 selected`;
+
+            selectedList.innerHTML = "";
+
+            options.forEach(option => {
+
+                const interest = option.dataset.interest;
+                const index = selectedInterests.indexOf(interest);
+
+                option.classList.toggle("selected", index !== -1);
+                option.classList.toggle("primary", index === 0);
+
+                const number = option.querySelector(".selection-number");
+
+                number.textContent = index === -1 ? "" : index + 1;
+
+            });
+
+            if (selectedInterests.length === 0) {
+
+                selectedList.innerHTML =
+                    '<span class="primary-note">Your selected interests will appear here.</span>';
+
+            } else {
+
+                selectedInterests.forEach((interest, index) => {
+
+                    const item = document.createElement("span");
+
+                    item.className = "selected-item";
+
+                    if (index === 0) {
+                        item.classList.add("primary-interest");
+                    }
+
+                    item.textContent = index === 0
+                        ? interest + " · Primary"
+                        : interest;
+
+                    selectedList.appendChild(item);
+
+                });
+
+            }
+
+            continueButton.disabled = selectedInterests.length === 0;
+
+            message.textContent = "";
+
+        }
+
+        options.forEach(option => {
+
+            option.addEventListener("click", () => {
+
+                const interest = option.dataset.interest;
+
+                const existingIndex =
+                    selectedInterests.indexOf(interest);
+
+                if (existingIndex !== -1) {
+
+                    selectedInterests.splice(existingIndex, 1);
+
+                } else {
+
+                    if (selectedInterests.length >= 5) {
+
+                        message.textContent =
+                            "You can select a maximum of 5 interests.";
+
+                        return;
+
+                    }
+
+                    selectedInterests.push(interest);
+
+                }
+
+                updateSelection();
+
+            });
+
+        });
+
+        function saveInterests() {
+
+            localStorage.setItem(
+                "letsConnectInterests",
+                JSON.stringify(selectedInterests)
+            );
+
+            localStorage.setItem(
+                "letsConnectPrimaryInterest",
+                selectedInterests[0] || ""
+            );
+
+        }
+
+        continueButton.addEventListener("click", () => {
+
+            if (selectedInterests.length === 0) return;
+
+            saveInterests();
+
+            // Next stage: profile setup
+            window.location.href = "profile.html";
+
+        });
+
+        document.getElementById("skipButton").addEventListener("click", () => {
+
+            selectedInterests = [];
+
+            saveInterests();
+
+            window.location.href = "profile.html";
+
+        });
+
+        updateSelection();
+    </script>
+
+</body>
+</html>
+
