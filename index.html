@@ -1,655 +1,387 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>LET'S CONNECT — Connect. Share. Discover.</title>
-
-    <meta name="description"
-          content="LET'S CONNECT is a modern social networking platform to connect, share and discover people.">
-
-    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="LET'S CONNECT is a modern social networking platform to connect, share and discover people.">
+    <meta name="theme-color" content="#f7f7fb" id="themeColorMeta">
 
     <link rel="stylesheet" href="style.css">
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        window.LETS_CONNECT_SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+        window.LETS_CONNECT_SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-
 <body>
 
-    <!-- APPLICATION HEADER -->
-    <header class="top-header">
+<header class="top-header">
+    <div class="header-left">
+        <a href="index.html" class="brand-logo">LET'S <span>CONNECT</span></a>
 
-        <div class="header-left">
-
-            <a href="index.html" class="brand-logo">
-                LET'S <span>CONNECT</span>
-            </a>
-
-            <div class="search-container">
-                <i data-lucide="search"></i>
-
-                <input
-                    type="search"
-                    id="globalSearch"
-                    placeholder="Search people, posts and communities..."
-                >
-            </div>
-
+        <div class="search-container">
+            <i data-lucide="search"></i>
+            <input type="search" id="globalSearch"
+                   placeholder="Search people, posts and communities...">
         </div>
-
-        <nav class="main-navigation">
-
-            <a href="index.html" class="nav-link active" aria-label="Home">
-                <i data-lucide="house"></i>
-            </a>
-
-            <a href="#" class="nav-link" aria-label="Friends">
-                <i data-lucide="users"></i>
-            </a>
-
-            <a href="#" class="nav-link" aria-label="Reels">
-                <i data-lucide="clapperboard"></i>
-            </a>
-
-            <!-- OPEN MESSAGES -->
-            <button
-                type="button"
-                class="nav-link messages-open-button"
-                aria-label="Messages"
-                onclick="openMessages()"
-            >
-                <i data-lucide="message-circle"></i>
-            </button>
-
-        </nav>
-
-        <div class="header-right">
-
-            <button
-                class="header-icon"
-                id="notificationsButton"
-                aria-label="Notifications"
-            >
-                <i data-lucide="bell"></i>
-                <span class="notification-dot"></span>
-            </button>
-
-            <button
-                class="header-icon"
-                id="themeButton"
-                aria-label="Change theme"
-            >
-                <i data-lucide="moon"></i>
-            </button>
-
-            <a href="login.html" class="login-button">
-                Log in
-            </a>
-
-            <a href="register.html" class="signup-button">
-                Sign up
-            </a>
-
-        </div>
-
-    </header>
-
-
-    <!-- MAIN APPLICATION LAYOUT -->
-    <main class="main-layout">
-
-
-        <!-- LEFT SIDEBAR -->
-        <aside class="left-sidebar">
-
-            <section class="sidebar-profile">
-
-                <div class="profile-avatar">
-                    <i data-lucide="user-round"></i>
-                </div>
-
-                <div class="profile-information">
-
-                    <h3>Welcome to LET'S CONNECT</h3>
-
-                    <p>Connect with people around you.</p>
-
-                </div>
-
-            </section>
-
-
-            <nav class="sidebar-navigation">
-
-                <a href="index.html" class="sidebar-link active">
-                    <i data-lucide="house"></i>
-                    <span>Home</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="user-round"></i>
-                    <span>My Profile</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="users"></i>
-                    <span>Friends</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="user-plus"></i>
-                    <span>Find People</span>
-                </a>
-
-                <!-- MESSAGES SIDEBAR LINK -->
-                <button
-                    type="button"
-                    class="sidebar-link messages-open-button"
-                    onclick="openMessages()"
-                >
-                    <i data-lucide="message-circle"></i>
-                    <span>Messages</span>
-                </button>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="bell"></i>
-                    <span>Notifications</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="clapperboard"></i>
-                    <span>Reels</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="bookmark"></i>
-                    <span>Saved Posts</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="users-round"></i>
-                    <span>Groups</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="globe"></i>
-                    <span>Communities</span>
-                </a>
-
-            </nav>
-
-
-            <div class="sidebar-bottom">
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="settings"></i>
-                    <span>Settings</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="help-circle"></i>
-                    <span>Help & Support</span>
-                </a>
-
-            </div>
-
-        </aside>
-
-
-        <!-- CENTER FEED -->
-        <section class="feed-container">
-
-
-            <!-- WELCOME SECTION -->
-            <div class="welcome-section">
-
-                <div>
-
-                    <p class="welcome-label">
-                        YOUR SOCIAL SPACE
-                    </p>
-
-                    <h1>Connect with the world.</h1>
-
-                    <p>
-                        Discover people, share moments and build communities.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <!-- STORIES -->
-            <section class="stories-section">
-
-                <div class="section-heading">
-
-                    <h2>Stories</h2>
-
-                    <a href="#">See all</a>
-
-                </div>
-
-                <div class="stories-list">
-
-                    <button class="story-item create-story">
-
-                        <div class="story-image">
-                            <i data-lucide="plus"></i>
-                        </div>
-
-                        <span>Create story</span>
-
-                    </button>
-
-                    <div class="story-item">
-
-                        <div class="story-image story-placeholder">
-                            <i data-lucide="user-round"></i>
-                        </div>
-
-                        <span>Discover</span>
-
-                    </div>
-
-                    <div class="story-item">
-
-                        <div class="story-image story-placeholder">
-                            <i data-lucide="user-round"></i>
-                        </div>
-
-                        <span>Friends</span>
-
-                    </div>
-
-                    <div class="story-item">
-
-                        <div class="story-image story-placeholder">
-                            <i data-lucide="user-round"></i>
-                        </div>
-
-                        <span>Explore</span>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- POST COMPOSER -->
-            <section class="post-composer">
-
-                <div class="composer-top">
-
-                    <div class="composer-avatar">
-                        <i data-lucide="user-round"></i>
-                    </div>
-
-                    <button
-                        class="composer-input"
-                        id="openPostComposer"
-                    >
-                        What's happening? Share something...
-                    </button>
-
-                </div>
-
-                <div class="composer-divider"></div>
-
-                <div class="composer-actions">
-
-                    <button type="button" id="addPhotoButton">
-                        <i data-lucide="image"></i>
-                        <span>Photo</span>
-                    </button>
-
-                    <button type="button" id="addVideoButton">
-                        <i data-lucide="video"></i>
-                        <span>Video</span>
-                    </button>
-
-                    <button type="button" id="addFeelingButton">
-                        <i data-lucide="smile"></i>
-                        <span>Feeling</span>
-                    </button>
-
-                </div>
-
-            </section>
-
-
-            <!-- FEED FILTERS -->
-            <div class="feed-filters">
-
-                <button
-                    class="filter-button active"
-                    data-filter="for-you"
-                >
-                    For You
-                </button>
-
-                <button
-                    class="filter-button"
-                    data-filter="following"
-                >
-                    Following
-                </button>
-
-                <button
-                    class="filter-button"
-                    data-filter="latest"
-                >
-                    Latest
-                </button>
-
-            </div>
-
-
-            <!-- POSTS FEED -->
-            <section class="posts-feed" id="postsFeed">
-
-                <div class="empty-feed">
-
-                    <div class="empty-feed-icon">
-                        <i data-lucide="users-round"></i>
-                    </div>
-
-                    <h2>Your feed starts here</h2>
-
-                    <p>
-                        Follow people, discover communities and connect
-                        with others to see their posts here.
-                    </p>
-
-                    <a href="register.html" class="signup-button">
-                        Join LET'S CONNECT
-                    </a>
-
-                </div>
-
-            </section>
-
-        </section>
-
-
-        <!-- RIGHT SIDEBAR -->
-        <aside class="right-sidebar">
-
-
-            <!-- PEOPLE SUGGESTIONS -->
-            <section class="right-section">
-
-                <div class="section-heading">
-
-                    <h2>People you may know</h2>
-
-                    <a href="#">See all</a>
-
-                </div>
-
-                <div id="suggestedPeople">
-
-                    <div class="suggestion-placeholder">
-
-                        <i data-lucide="users"></i>
-
-                        <p>
-                            Discover people who share your interests.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- TRENDING -->
-            <section class="right-section">
-
-                <div class="section-heading">
-
-                    <h2>Trending topics</h2>
-
-                    <a href="#">Explore</a>
-
-                </div>
-
-                <div class="trending-list" id="trendingTopics">
-
-                    <div class="trending-placeholder">
-
-                        <span>#</span>
-
-                        <p>Trending topics will appear here.</p>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- ONLINE FRIENDS -->
-            <section class="right-section">
-
-                <div class="section-heading">
-
-                    <h2>Online friends</h2>
-
-                    <span class="online-indicator"></span>
-
-                </div>
-
-                <div id="onlineFriends">
-
-                    <p class="empty-message">
-                        Your online friends will appear here.
-                    </p>
-
-                </div>
-
-            </section>
-
-
-            <!-- FOOTER -->
-            <footer class="sidebar-footer">
-
-                <a href="#">About</a>
-                <a href="#">Privacy</a>
-                <a href="#">Terms</a>
-                <a href="#">Help</a>
-
-                <p>© 2026 LET'S CONNECT</p>
-
-            </footer>
-
-        </aside>
-
-    </main>
-
-
-    <!-- ==================================================
-         MESSAGES MODAL
-    ================================================== -->
-
-    <div
-        id="messagesModal"
-        class="messages-modal"
-        aria-hidden="true"
-    >
-
-        <div class="messages-window">
-
-            <!-- MESSAGES HEADER -->
-            <div class="messages-header">
-
-                <div class="messages-title">
-
-                    <i data-lucide="message-circle"></i>
-
-                    <div>
-                        <h2>Messages</h2>
-                        <p>Connect privately with people.</p>
-                    </div>
-
-                </div>
-
-                <button
-                    type="button"
-                    class="messages-close-button"
-                    onclick="closeMessages()"
-                    aria-label="Close messages"
-                >
-                    <i data-lucide="x"></i>
-                </button>
-
-            </div>
-
-
-            <!-- MESSAGES BODY -->
-            <div class="messages-body">
-
-
-                <!-- CONVERSATIONS SIDEBAR -->
-                <div class="messages-sidebar">
-
-                    <div class="messages-search">
-
-                        <i data-lucide="search"></i>
-
-                        <input
-                            type="search"
-                            id="messageSearch"
-                            placeholder="Search conversations..."
-                        >
-
-                    </div>
-
-                    <div
-                        id="conversationList"
-                        class="conversation-list"
-                    >
-
-                        <div class="messages-empty-state">
-
-                            <i data-lucide="users"></i>
-
-                            <p>
-                                Your conversations will appear here.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- CHAT PANEL -->
-                <div class="chat-panel">
-
-
-                    <!-- CHAT HEADER -->
-                    <div
-                        id="chatHeader"
-                        class="chat-header"
-                    >
-
-                        <div class="chat-user-placeholder">
-
-                            <i data-lucide="user-round"></i>
-
-                            <div>
-                                <h3>Select a conversation</h3>
-                                <p>Choose someone to start chatting.</p>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- CHAT MESSAGES -->
-                    <div
-                        id="chatMessages"
-                        class="chat-messages"
-                    >
-
-                        <div class="chat-welcome">
-
-                            <div class="chat-welcome-icon">
-                                <i data-lucide="messages-square"></i>
-                            </div>
-
-                            <h2>Your private conversations</h2>
-
-                            <p>
-                                Select a person from your conversations
-                                to send and receive messages.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- CHAT COMPOSER -->
-                    <form
-                        id="messageForm"
-                        class="message-composer"
-                    >
-
-                        <input
-                            type="text"
-                            id="messageInput"
-                            placeholder="Write a message..."
-                            autocomplete="off"
-                            maxlength="5000"
-                            disabled
-                        >
-
-                        <button
-                            type="submit"
-                            id="sendMessageButton"
-                            disabled
-                            aria-label="Send message"
-                        >
-
-                            <i data-lucide="send"></i>
-
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </div>
-
-        </div>
-
     </div>
 
+    <nav class="main-navigation">
+        <a href="index.html" class="nav-link active" aria-label="Home">
+            <i data-lucide="house"></i>
+        </a>
+        <a href="#" class="nav-link" aria-label="Friends">
+            <i data-lucide="users"></i>
+        </a>
+        <a href="#" class="nav-link" aria-label="Reels">
+            <i data-lucide="clapperboard"></i>
+        </a>
+        <a href="#" class="nav-link" aria-label="Messages" data-open-messages>
+            <i data-lucide="message-circle"></i>
+        </a>
+    </nav>
 
-    <!-- JAVASCRIPT -->
-    <script src="app.js"></script>
+    <div class="header-right">
+        <button class="header-icon" id="notificationsButton"
+                aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span class="notification-dot"></span>
+        </button>
 
+        <button class="header-icon" id="themeButton" type="button"
+                aria-label="Switch to dark mode" aria-pressed="false"
+                title="Switch theme">
+            <i data-lucide="moon"></i>
+        </button>
 
-    <!-- INITIALIZE ICONS -->
-    <script>
-        if (window.lucide) {
-            lucide.createIcons();
-        }
-    </script>
+        <a href="login.html" class="login-button">Log in</a>
+        <a href="register.html" class="signup-button">Sign up</a>
+    </div>
+</header>
+
+<main class="main-layout">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="left-sidebar">
+        <section class="sidebar-profile">
+            <div class="profile-avatar">
+                <i data-lucide="user-round"></i>
+            </div>
+            <div class="profile-information">
+                <h3>Welcome to LET'S CONNECT</h3>
+                <p>Connect with people around you.</p>
+            </div>
+        </section>
+
+        <nav class="sidebar-navigation">
+            <a href="index.html" class="sidebar-link active">
+                <i data-lucide="house"></i><span>Home</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i data-lucide="user-round"></i><span>My Profile</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i data-lucide="users"></i><span>Friends</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i data-lucide="user-plus"></i><span>Find People</span>
+            </a>
+            <a href="#" class="sidebar-link" data-open-messages>
+                <i data-lucide="message-circle"></i><span>Messages</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i data-lucide="bell"></i><span>Notifications</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i data-lucide="clapperboard"></i><span>Reels</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i data-lucide="bookmark"></i><span>Saved Posts</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i data-lucide="users-round"></i><span>Groups</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i data-lucide="globe"></i><span>Communities</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="sidebar-link">
+                <i data-lucide="settings"></i><span>Settings</span>
+            </a>
+            <a href="#" class="sidebar-link">
+                <i data-lucide="help-circle"></i><span>Help & Support</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- CENTER FEED -->
+    <section class="feed-container">
+
+        <div class="welcome-section">
+            <div>
+                <p class="welcome-label">YOUR SOCIAL SPACE</p>
+                <h1>Connect with the world.</h1>
+                <p>Discover people, share moments and build communities.</p>
+            </div>
+        </div>
+
+        <!-- STORIES -->
+        <section class="stories-section">
+            <div class="section-heading">
+                <h2>Stories</h2>
+                <a href="#">See all</a>
+            </div>
+
+            <div class="stories-list">
+                <button class="story-item create-story" type="button">
+                    <div class="story-image">
+                        <i data-lucide="plus"></i>
+                    </div>
+                    <span>Create story</span>
+                </button>
+
+                <div class="story-item">
+                    <div class="story-image story-placeholder">
+                        <i data-lucide="user-round"></i>
+                    </div>
+                    <span>Discover</span>
+                </div>
+
+                <div class="story-item">
+                    <div class="story-image story-placeholder">
+                        <i data-lucide="user-round"></i>
+                    </div>
+                    <span>Friends</span>
+                </div>
+
+                <div class="story-item">
+                    <div class="story-image story-placeholder">
+                        <i data-lucide="user-round"></i>
+                    </div>
+                    <span>Explore</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- POST COMPOSER -->
+        <section class="post-composer">
+            <div class="composer-top">
+                <div class="composer-avatar">
+                    <i data-lucide="user-round"></i>
+                </div>
+
+                <button class="composer-input" id="openPostComposer" type="button">
+                    What's happening? Share something...
+                </button>
+            </div>
+
+            <div class="composer-divider"></div>
+
+            <div class="composer-actions">
+                <button type="button" id="addPhotoButton">
+                    <i data-lucide="image"></i><span>Photo</span>
+                </button>
+                <button type="button" id="addVideoButton">
+                    <i data-lucide="video"></i><span>Video</span>
+                </button>
+                <button type="button" id="addFeelingButton">
+                    <i data-lucide="smile"></i><span>Feeling</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- FEED FILTERS -->
+        <div class="feed-filters">
+            <button class="filter-button active" data-filter="for-you" type="button">
+                For You
+            </button>
+            <button class="filter-button" data-filter="following" type="button">
+                Following
+            </button>
+            <button class="filter-button" data-filter="latest" type="button">
+                Latest
+            </button>
+        </div>
+
+        <!-- POSTS FEED -->
+        <section class="posts-feed" id="postsFeed">
+            <div class="empty-feed">
+                <div class="empty-feed-icon">
+                    <i data-lucide="users-round"></i>
+                </div>
+                <h2>Your feed starts here</h2>
+                <p>
+                    Follow people, discover communities and connect
+                    with others to see their posts here.
+                </p>
+                <a href="register.html" class="signup-button">
+                    Join LET'S CONNECT
+                </a>
+            </div>
+        </section>
+    </section>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="right-sidebar">
+
+        <section class="right-section">
+            <div class="section-heading">
+                <h2>People you may know</h2>
+                <a href="#">See all</a>
+            </div>
+
+            <div id="suggestedPeople">
+                <div class="suggestion-placeholder">
+                    <i data-lucide="users"></i>
+                    <p>Discover people who share your interests.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="right-section">
+            <div class="section-heading">
+                <h2>Trending topics</h2>
+                <a href="#">Explore</a>
+            </div>
+
+            <div class="trending-list" id="trendingTopics">
+                <div class="trending-placeholder">
+                    <span>#</span>
+                    <p>Trending topics will appear here.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="right-section">
+            <div class="section-heading">
+                <h2>Online friends</h2>
+                <span class="online-indicator"></span>
+            </div>
+
+            <div id="onlineFriends">
+                <p class="empty-message">
+                    Your online friends will appear here.
+                </p>
+            </div>
+        </section>
+
+        <footer class="sidebar-footer">
+            <a href="#">About</a>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Help</a>
+            <p>© 2026 LET'S CONNECT</p>
+        </footer>
+    </aside>
+</main>
+
+<!-- MESSAGES MODAL -->
+<div id="messagesModal" class="messages-modal" aria-hidden="true">
+    <div class="messages-backdrop" data-close-messages></div>
+
+    <section class="messages-window" role="dialog" aria-modal="true"
+             aria-labelledby="messagesTitle">
+
+        <header class="messages-header">
+            <div>
+                <p class="messages-eyebrow">LET'S CONNECT</p>
+                <h2 id="messagesTitle">Messages</h2>
+            </div>
+
+            <div class="messages-header-actions">
+                <button type="button" id="newMessageButton"
+                        class="messages-new-button">
+                    <i data-lucide="square-pen"></i>
+                    <span>New message</span>
+                </button>
+
+                <button type="button" class="messages-close-button"
+                        data-close-messages aria-label="Close messages">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="messages-body">
+            <aside class="messages-inbox">
+                <div class="messages-search">
+                    <i data-lucide="search"></i>
+                    <input id="messagesSearch" type="search"
+                           placeholder="Search conversations or people..."
+                           autocomplete="off">
+                </div>
+
+                <div id="messagesInboxList" class="messages-inbox-list">
+                    <div class="messages-state">
+                        Your conversations will appear here.
+                    </div>
+                </div>
+            </aside>
+
+            <section class="messages-chat">
+                <div id="messagesChatEmpty" class="messages-chat-empty">
+                    <div class="messages-empty-icon">
+                        <i data-lucide="message-circle"></i>
+                    </div>
+                    <h3>Your conversations, all in one place</h3>
+                    <p>Select a conversation or start a new message.</p>
+
+                    <button type="button" id="startConversationButton"
+                            class="messages-primary-button">
+                        Start a conversation
+                    </button>
+                </div>
+
+                <div id="messagesChatActive" class="messages-chat-active" hidden>
+                    <header class="messages-chat-header">
+                        <div class="messages-person-avatar" id="activeChatAvatar">
+                            LC
+                        </div>
+                        <div class="messages-person-meta">
+                            <strong id="activeChatName">Member</strong>
+                            <span id="activeChatStatus">LET'S CONNECT member</span>
+                        </div>
+                    </header>
+
+                    <div id="messagesThread" class="messages-thread"
+                         aria-live="polite"></div>
+
+                    <form id="messageSendForm" class="messages-compose">
+                        <textarea id="messageInput" rows="1" maxlength="4000"
+                                  placeholder="Write a message..."
+                                  aria-label="Write a message"></textarea>
+
+                        <button type="submit" id="sendMessageButton"
+                                class="messages-send-button"
+                                aria-label="Send message">
+                            <i data-lucide="send"></i>
+                        </button>
+                    </form>
+
+                    <p class="messages-compose-note">
+                        Private messages are only visible to the conversation participants.
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <p id="messagesNotice" class="messages-notice" role="status"></p>
+    </section>
+</div>
+
+<!-- APP SCRIPTS -->
+<script src="app.js"></script>
+
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
 
 </body>
 </html>
