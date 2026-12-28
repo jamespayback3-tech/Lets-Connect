@@ -14,8 +14,11 @@
 
     <link rel="stylesheet" href="style.css">
 
-    <!-- Lucide icons -->
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
@@ -24,18 +27,21 @@
     <header class="top-header">
 
         <div class="header-left">
+
             <a href="index.html" class="brand-logo">
                 LET'S <span>CONNECT</span>
             </a>
 
             <div class="search-container">
                 <i data-lucide="search"></i>
+
                 <input
                     type="search"
                     id="globalSearch"
                     placeholder="Search people, posts and communities..."
                 >
             </div>
+
         </div>
 
         <nav class="main-navigation">
@@ -52,22 +58,34 @@
                 <i data-lucide="clapperboard"></i>
             </a>
 
-            <a href="#" class="nav-link" aria-label="Messages">
+            <!-- OPEN MESSAGES -->
+            <button
+                type="button"
+                class="nav-link messages-open-button"
+                aria-label="Messages"
+                onclick="openMessages()"
+            >
                 <i data-lucide="message-circle"></i>
-            </a>
+            </button>
 
         </nav>
 
         <div class="header-right">
 
-            <button class="header-icon" id="notificationsButton"
-                    aria-label="Notifications">
+            <button
+                class="header-icon"
+                id="notificationsButton"
+                aria-label="Notifications"
+            >
                 <i data-lucide="bell"></i>
                 <span class="notification-dot"></span>
             </button>
 
-            <button class="header-icon" id="themeButton"
-                    aria-label="Change theme">
+            <button
+                class="header-icon"
+                id="themeButton"
+                aria-label="Change theme"
+            >
                 <i data-lucide="moon"></i>
             </button>
 
@@ -98,8 +116,11 @@
                 </div>
 
                 <div class="profile-information">
+
                     <h3>Welcome to LET'S CONNECT</h3>
+
                     <p>Connect with people around you.</p>
+
                 </div>
 
             </section>
@@ -127,10 +148,15 @@
                     <span>Find People</span>
                 </a>
 
-                <a href="#" class="sidebar-link">
+                <!-- MESSAGES SIDEBAR LINK -->
+                <button
+                    type="button"
+                    class="sidebar-link messages-open-button"
+                    onclick="openMessages()"
+                >
                     <i data-lucide="message-circle"></i>
                     <span>Messages</span>
-                </a>
+                </button>
 
                 <a href="#" class="sidebar-link">
                     <i data-lucide="bell"></i>
@@ -177,7 +203,6 @@
         </aside>
 
 
-
         <!-- CENTER FEED -->
         <section class="feed-container">
 
@@ -186,57 +211,78 @@
             <div class="welcome-section">
 
                 <div>
-                    <p class="welcome-label">YOUR SOCIAL SPACE</p>
+
+                    <p class="welcome-label">
+                        YOUR SOCIAL SPACE
+                    </p>
+
                     <h1>Connect with the world.</h1>
-                    <p>Discover people, share moments and build communities.</p>
+
+                    <p>
+                        Discover people, share moments and build communities.
+                    </p>
+
                 </div>
 
             </div>
-
 
 
             <!-- STORIES -->
             <section class="stories-section">
 
                 <div class="section-heading">
+
                     <h2>Stories</h2>
+
                     <a href="#">See all</a>
+
                 </div>
 
                 <div class="stories-list">
 
                     <button class="story-item create-story">
+
                         <div class="story-image">
                             <i data-lucide="plus"></i>
                         </div>
+
                         <span>Create story</span>
+
                     </button>
 
                     <div class="story-item">
+
                         <div class="story-image story-placeholder">
                             <i data-lucide="user-round"></i>
                         </div>
+
                         <span>Discover</span>
+
                     </div>
 
                     <div class="story-item">
+
                         <div class="story-image story-placeholder">
                             <i data-lucide="user-round"></i>
                         </div>
+
                         <span>Friends</span>
+
                     </div>
 
                     <div class="story-item">
+
                         <div class="story-image story-placeholder">
                             <i data-lucide="user-round"></i>
                         </div>
+
                         <span>Explore</span>
+
                     </div>
 
                 </div>
 
             </section>
-
 
 
             <!-- POST COMPOSER -->
@@ -248,15 +294,16 @@
                         <i data-lucide="user-round"></i>
                     </div>
 
-                    <button class="composer-input" id="openPostComposer">
+                    <button
+                        class="composer-input"
+                        id="openPostComposer"
+                    >
                         What's happening? Share something...
                     </button>
 
                 </div>
 
-
                 <div class="composer-divider"></div>
-
 
                 <div class="composer-actions">
 
@@ -280,30 +327,35 @@
             </section>
 
 
-
             <!-- FEED FILTERS -->
             <div class="feed-filters">
 
-                <button class="filter-button active" data-filter="for-you">
+                <button
+                    class="filter-button active"
+                    data-filter="for-you"
+                >
                     For You
                 </button>
 
-                <button class="filter-button" data-filter="following">
+                <button
+                    class="filter-button"
+                    data-filter="following"
+                >
                     Following
                 </button>
 
-                <button class="filter-button" data-filter="latest">
+                <button
+                    class="filter-button"
+                    data-filter="latest"
+                >
                     Latest
                 </button>
 
             </div>
 
 
-
             <!-- POSTS FEED -->
             <section class="posts-feed" id="postsFeed">
-
-                <!-- Posts will be loaded here using JavaScript and Supabase -->
 
                 <div class="empty-feed">
 
@@ -326,9 +378,7 @@
 
             </section>
 
-
         </section>
-
 
 
         <!-- RIGHT SIDEBAR -->
@@ -339,36 +389,49 @@
             <section class="right-section">
 
                 <div class="section-heading">
+
                     <h2>People you may know</h2>
+
                     <a href="#">See all</a>
+
                 </div>
 
                 <div id="suggestedPeople">
 
                     <div class="suggestion-placeholder">
+
                         <i data-lucide="users"></i>
-                        <p>Discover people who share your interests.</p>
+
+                        <p>
+                            Discover people who share your interests.
+                        </p>
+
                     </div>
 
                 </div>
 
             </section>
-
 
 
             <!-- TRENDING -->
             <section class="right-section">
 
                 <div class="section-heading">
+
                     <h2>Trending topics</h2>
+
                     <a href="#">Explore</a>
+
                 </div>
 
                 <div class="trending-list" id="trendingTopics">
 
                     <div class="trending-placeholder">
+
                         <span>#</span>
+
                         <p>Trending topics will appear here.</p>
+
                     </div>
 
                 </div>
@@ -376,13 +439,15 @@
             </section>
 
 
-
             <!-- ONLINE FRIENDS -->
             <section class="right-section">
 
                 <div class="section-heading">
+
                     <h2>Online friends</h2>
+
                     <span class="online-indicator"></span>
+
                 </div>
 
                 <div id="onlineFriends">
@@ -410,13 +475,176 @@
 
         </aside>
 
-
     </main>
+
+
+    <!-- ==================================================
+         MESSAGES MODAL
+    ================================================== -->
+
+    <div
+        id="messagesModal"
+        class="messages-modal"
+        aria-hidden="true"
+    >
+
+        <div class="messages-window">
+
+            <!-- MESSAGES HEADER -->
+            <div class="messages-header">
+
+                <div class="messages-title">
+
+                    <i data-lucide="message-circle"></i>
+
+                    <div>
+                        <h2>Messages</h2>
+                        <p>Connect privately with people.</p>
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="messages-close-button"
+                    onclick="closeMessages()"
+                    aria-label="Close messages"
+                >
+                    <i data-lucide="x"></i>
+                </button>
+
+            </div>
+
+
+            <!-- MESSAGES BODY -->
+            <div class="messages-body">
+
+
+                <!-- CONVERSATIONS SIDEBAR -->
+                <div class="messages-sidebar">
+
+                    <div class="messages-search">
+
+                        <i data-lucide="search"></i>
+
+                        <input
+                            type="search"
+                            id="messageSearch"
+                            placeholder="Search conversations..."
+                        >
+
+                    </div>
+
+                    <div
+                        id="conversationList"
+                        class="conversation-list"
+                    >
+
+                        <div class="messages-empty-state">
+
+                            <i data-lucide="users"></i>
+
+                            <p>
+                                Your conversations will appear here.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CHAT PANEL -->
+                <div class="chat-panel">
+
+
+                    <!-- CHAT HEADER -->
+                    <div
+                        id="chatHeader"
+                        class="chat-header"
+                    >
+
+                        <div class="chat-user-placeholder">
+
+                            <i data-lucide="user-round"></i>
+
+                            <div>
+                                <h3>Select a conversation</h3>
+                                <p>Choose someone to start chatting.</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CHAT MESSAGES -->
+                    <div
+                        id="chatMessages"
+                        class="chat-messages"
+                    >
+
+                        <div class="chat-welcome">
+
+                            <div class="chat-welcome-icon">
+                                <i data-lucide="messages-square"></i>
+                            </div>
+
+                            <h2>Your private conversations</h2>
+
+                            <p>
+                                Select a person from your conversations
+                                to send and receive messages.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CHAT COMPOSER -->
+                    <form
+                        id="messageForm"
+                        class="message-composer"
+                    >
+
+                        <input
+                            type="text"
+                            id="messageInput"
+                            placeholder="Write a message..."
+                            autocomplete="off"
+                            maxlength="5000"
+                            disabled
+                        >
+
+                        <button
+                            type="submit"
+                            id="sendMessageButton"
+                            disabled
+                            aria-label="Send message"
+                        >
+
+                            <i data-lucide="send"></i>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
 
     <!-- JAVASCRIPT -->
     <script src="app.js"></script>
 
+
+    <!-- INITIALIZE ICONS -->
     <script>
         if (window.lucide) {
             lucide.createIcons();
@@ -425,4 +653,3 @@
 
 </body>
 </html>
-
