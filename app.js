@@ -1,904 +1,775 @@
-/* ============================================================
-   LET'S CONNECT — REAL SOCIAL MEDIA APP
-   Backend: Supabase
-   Features: Auth, Posts, Likes, Comments, Uploads, Realtime
-   ============================================================ */
 
-/* ================= SUPABASE CONFIGURATION ================= */
+/* =========================================================
+   LET'S CONNECT — SOCIAL MEDIA PLATFORM
+   Dark Mode | Posts | Likes | Comments | Search | Sharing
+========================================================= */
 
-// Replace these with your actual Supabase project credentials.
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+"use strict";
 
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+/* ================= CONFIGURATION ================= */
 
-/* ================= GLOBAL VARIABLES ================= */
+const LC = {
+    postsKey: "letsConnectPosts",
+    themeKey: "letsConnectTheme",
+    defaultTheme: "light"
+};
 
-let currentUser = null;
-let currentProfile = null;
-let selectedMedia = null;
-let activePostId = null;
+/* ================= HELPERS ================= */
 
-/* ================= INITIALIZATION ================= */
+const $ = (selector, parent = document) =>
+    parent.querySelector(selector);
 
-document.addEventListener("DOMContentLoaded", async () => {
-    await initializeApp();
-    setupEventListeners();
-});
+const $$ = (selector, parent = document) =>
+    [...parent.querySelectorAll(selector)];
 
-async function initializeApp() {
-    try {
-        const {
-            data: { session },
-            error
-        } = await supabaseClient.auth.getSession();
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
 
-        if (error) throw error;
-
-        if (session) {
-            currentUser = session.user;
-            await loadProfile();
-        }
-
-        await loadPosts();
-
-        supabaseClient.auth.onAuthStateChange(
-            async (event, session) => {
-                currentUser = session?.user || null;
-
-                if (currentUser) {
-                    await loadProfile();
-                    await loadPosts();
-                } else {
-                    currentProfile = null;
-                }
-            }
-        );
-
-        setupRealtime();
-    } catch (error) {
-        console.error("Initialization error:", error);
+function refreshIcons() {
+    if (window.lucide) {
+        window.lucide.createIcons();
     }
 }
 
-/* ================= AUTHENTICATION ================= */
+function showToast(message) {
+    let toast = $("#lcToast");
 
-// Register a new account
-async function registerUser(email, password, username, fullName) {
-    try {
-        const { data, error } =
-            await supabaseClient.auth.signUp({
-                email,
-                password,
-                options: {
-                    data: {
-                        username,
-                        full_name: fullName
-                    }
-                }
-            });
-
-        if (error) throw error;
-
-        alert("Registration successful. Check your email if confirmation is required.");
-
-        return data;
-    } catch (error) {
-        alert(error.message);
-        return null;
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "lcToast";
+        document.body.appendChild(toast);
     }
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toast.timer);
+
+    toast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2800);
 }
 
-// Login
-async function loginUser(email, password) {
-    try {
-        const { data, error } =
-            await supabaseClient.auth.signInWithPassword({
-                email,
-                password
-            });
-
-        if (error) throw error;
-
-        currentUser = data.user;
-
-        await loadProfile();
-        await loadPosts();
-
-        return data;
-    } catch (error) {
-        alert(error.message);
-        return null;
-    }
-}
-
-// Logout
-async function logoutUser() {
-    try {
-        const { error } =
-            await supabaseClient.auth.signOut();
-
-        if (error) throw error;
-
-        currentUser = null;
-        currentProfile = null;
-
-        window.location.href = "index.html";
-    } catch (error) {
-        alert(error.message);
-    }
-}
-
-/* ================= USER PROFILE ================= */
-
-async function loadProfile() {
-    if (!currentUser) return;
-
-    try {
-        const { data, error } =
-            await supabaseClient
-                .from("profiles")
-                .select("*")
-                .eq("id", currentUser.id)
-                .single();
-
-        if (error) throw error;
-
-        currentProfile = data;
-
-        updateProfileInterface();
-    } catch (error) {
-        console.error("Profile error:", error.message);
-    }
-}
-
-function updateProfileInterface() {
-    if (!currentProfile) return;
-
-    const usernameElements =
-        document.querySelectorAll(".current-username");
-
-    usernameElements.forEach(element => {
-        element.textContent =
-            currentProfile.username || "User";
-    });
-
-    const nameElements =
-        document.querySelectorAll(".current-fullname");
-
-    nameElements.forEach(element => {
-        element.textContent =
-            currentProfile.full_name || "LET'S CONNECT User";
-    });
-
-    const avatarElements =
-        document.querySelectorAll(".current-avatar");
-
-    avatarElements.forEach(element => {
-        if (currentProfile.avatar_url) {
-            element.src = currentProfile.avatar_url;
-        }
-    });
-}
-
-/* ================= CREATE POSTS ================= */
-
-async function createPost(content, mediaFile = null) {
-    if (!currentUser) {
-        alert("Please log in to create a post.");
-        return;
-    }
-
-    try {
-        let mediaUrl = null;
-        let mediaType = null;
-
-        if (mediaFile) {
-            const uploadResult =
-                await uploadMedia(mediaFile);
-
-            if (!uploadResult) return;
-
-            mediaUrl = uploadResult.url;
-            mediaType = uploadResult.type;
-        }
-
-        const { data, error } =
-            await supabaseClient
-                .from("posts")
-                .insert({
-                    user_id: currentUser.id,
-                    content: content,
-                    media_url: mediaUrl,
-                    media_type: mediaType
-                })
-                .select()
-                .single();
-
-        if (error) throw error;
-
-        await loadPosts();
-
-        alert("Post published successfully!");
-
-        return data;
-    } catch (error) {
-        console.error(error);
-        alert("Unable to publish post: " + error.message);
-    }
-}
-
-/* ================= MEDIA UPLOAD ================= */
-
-async function uploadMedia(file) {
-    if (!currentUser) {
-        alert("You must be logged in.");
-        return null;
-    }
-
-    try {
-        const fileExt =
-            file.name.split(".").pop();
-
-        const fileName =
-            `${currentUser.id}/${Date.now()}.${fileExt}`;
-
-        const { error } =
-            await supabaseClient.storage
-                .from("post-media")
-                .upload(fileName, file, {
-                    cacheControl: "3600",
-                    upsert: false
-                });
-
-        if (error) throw error;
-
-        const { data } =
-            supabaseClient.storage
-                .from("post-media")
-                .getPublicUrl(fileName);
-
-        return {
-            url: data.publicUrl,
-            type: file.type.startsWith("video/")
-                ? "video"
-                : "image"
-        };
-    } catch (error) {
-        alert("Upload failed: " + error.message);
-        return null;
-    }
-}
-
-/* ================= LOAD POSTS ================= */
-
-async function loadPosts() {
-    const postsFeed =
-        document.getElementById("postsFeed");
-
-    if (!postsFeed) return;
-
-    postsFeed.innerHTML =
-        `<div class="loading-posts">Loading posts...</div>`;
-
-    try {
-        const { data: posts, error } =
-            await supabaseClient
-                .from("posts")
-                .select(`
-                    *,
-                    profiles:user_id (
-                        username,
-                        full_name,
-                        avatar_url
-                    ),
-                    post_likes (
-                        user_id
-                    ),
-                    post_comments (
-                        id
-                    )
-                `)
-                .order("created_at", {
-                    ascending: false
-                });
-
-        if (error) throw error;
-
-        postsFeed.innerHTML = "";
-
-        if (!posts || posts.length === 0) {
-            postsFeed.innerHTML =
-                `<div class="empty-feed">
-                    <h3>No posts yet</h3>
-                    <p>Be the first to share something!</p>
-                </div>`;
-            return;
-        }
-
-        posts.forEach(post => {
-            postsFeed.appendChild(
-                createPostElement(post)
-            );
-        });
-
-    } catch (error) {
-        console.error("Feed error:", error);
-
-        postsFeed.innerHTML =
-            `<p>Unable to load posts. Check your Supabase setup.</p>`;
-    }
-}
-
-/* ================= POST INTERFACE ================= */
-
-function createPostElement(post) {
-    const article =
-        document.createElement("article");
-
-    article.className = "post-card";
-    article.dataset.postId = post.id;
-
-    const profile = post.profiles || {};
-
-    const username =
-        profile.username || "User";
-
-    const fullName =
-        profile.full_name || username;
-
-    const avatar =
-        profile.avatar_url ||
-        "https://placehold.co/100x100?text=User";
-
-    const likes =
-        post.post_likes || [];
-
-    const comments =
-        post.post_comments || [];
-
-    const likedByCurrentUser =
-        currentUser &&
-        likes.some(like =>
-            like.user_id === currentUser.id
-        );
-
-    const mediaHTML = post.media_url
-        ? post.media_type === "video"
-            ? `<video class="post-media"
-                      src="${escapeHTML(post.media_url)}"
-                      controls
-                      playsinline></video>`
-            : `<img class="post-media"
-                    src="${escapeHTML(post.media_url)}"
-                    alt="Post image"
-                    loading="lazy">`
-        : "";
-
-    article.innerHTML = `
-        <div class="post-header">
-            <img class="post-avatar"
-                 src="${escapeHTML(avatar)}"
-                 alt="Profile">
-
-            <div class="post-user-info">
-                <strong>${escapeHTML(fullName)}</strong>
-                <span>@${escapeHTML(username)}</span>
-            </div>
-
-            <button class="post-menu"
-                    data-action="delete"
-                    title="Delete post">
-                ⋯
-            </button>
-        </div>
-
-        <div class="post-content">
-            ${escapeHTML(post.content || "")}
-        </div>
-
-        ${mediaHTML}
-
-        <div class="post-stats">
-            <span>${likes.length} likes</span>
-            <span>${comments.length} comments</span>
-        </div>
-
-        <div class="post-actions">
-            <button class="like-button
-                ${likedByCurrentUser ? "liked" : ""}"
-                data-action="like">
-                ${likedByCurrentUser ? "❤️ Liked" : "🤍 Like"}
-            </button>
-
-            <button data-action="comment">
-                💬 Comment
-            </button>
-
-            <button data-action="share">
-                🔗 Share
-            </button>
-        </div>
-
-        <div class="comment-section">
-            <div class="comments-list"></div>
-
-            <form class="comment-form">
-                <input type="text"
-                       placeholder="Write a comment..."
-                       required>
-
-                <button type="submit">
-                    Send
-                </button>
-            </form>
-        </div>
-    `;
-
-    // Show delete option only to the owner
-    const deleteButton =
-        article.querySelector('[data-action="delete"]');
-
-    if (!currentUser ||
-        post.user_id !== currentUser.id) {
-        deleteButton.style.display = "none";
-    }
-
-    // Likes
-    article.querySelector('[data-action="like"]')
-        .addEventListener("click", () => {
-            toggleLike(post.id);
-        });
-
-    // Comments
-    article.querySelector('[data-action="comment"]')
-        .addEventListener("click", () => {
-            const input =
-                article.querySelector(".comment-form input");
-
-            input.focus();
-        });
-
-    // Share
-    article.querySelector('[data-action="share"]')
-        .addEventListener("click", () => {
-            sharePost(post.id);
-        });
-
-    // Delete
-    deleteButton.addEventListener("click", () => {
-        deletePost(post.id);
-    });
-
-    // Submit comment
-    article.querySelector(".comment-form")
-        .addEventListener("submit", async event => {
-            event.preventDefault();
-
-            const input =
-                event.target.querySelector("input");
-
-            const content =
-                input.value.trim();
-
-            if (!content) return;
-
-            await addComment(post.id, content);
-
-            input.value = "";
-        });
-
-    return article;
-}
-
-/* ================= LIKE POSTS ================= */
-
-async function toggleLike(postId) {
-    if (!currentUser) {
-        alert("Log in to like posts.");
-        return;
-    }
-
-    try {
-        const { data: existingLike, error: searchError } =
-            await supabaseClient
-                .from("post_likes")
-                .select("id")
-                .eq("post_id", postId)
-                .eq("user_id", currentUser.id)
-                .maybeSingle();
-
-        if (searchError) throw searchError;
-
-        if (existingLike) {
-            const { error } =
-                await supabaseClient
-                    .from("post_likes")
-                    .delete()
-                    .eq("id", existingLike.id);
-
-            if (error) throw error;
-
-        } else {
-            const { error } =
-                await supabaseClient
-                    .from("post_likes")
-                    .insert({
-                        post_id: postId,
-                        user_id: currentUser.id
-                    });
-
-            if (error) throw error;
-        }
-
-        await loadPosts();
-
-    } catch (error) {
-        alert("Like failed: " + error.message);
-    }
-}
-
-/* ================= COMMENTS ================= */
-
-async function addComment(postId, content) {
-    if (!currentUser) {
-        alert("Log in to comment.");
-        return;
-    }
-
-    try {
-        const { error } =
-            await supabaseClient
-                .from("post_comments")
-                .insert({
-                    post_id: postId,
-                    user_id: currentUser.id,
-                    content
-                });
-
-        if (error) throw error;
-
-        await loadPosts();
-
-    } catch (error) {
-        alert("Comment failed: " + error.message);
-    }
-}
-
-/* ================= DELETE POSTS ================= */
-
-async function deletePost(postId) {
-    if (!currentUser) return;
-
-    const confirmed =
-        confirm("Are you sure you want to delete this post?");
-
-    if (!confirmed) return;
-
-    try {
-        const { error } =
-            await supabaseClient
-                .from("posts")
-                .delete()
-                .eq("id", postId)
-                .eq("user_id", currentUser.id);
-
-        if (error) throw error;
-
-        await loadPosts();
-
-    } catch (error) {
-        alert("Delete failed: " + error.message);
-    }
-}
-
-/* ================= SHARE POSTS ================= */
-
-async function sharePost(postId) {
-    const shareURL =
-        `${window.location.origin}${window.location.pathname}#post-${postId}`;
-
-    try {
-        if (navigator.share) {
-            await navigator.share({
-                title: "LET'S CONNECT",
-                text: "Check out this post!",
-                url: shareURL
-            });
-        } else {
-            await navigator.clipboard.writeText(shareURL);
-
-            alert("Post link copied!");
-        }
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-/* ================= REALTIME ================= */
-
-function setupRealtime() {
-    supabaseClient
-        .channel("lets-connect-posts")
-        .on(
-            "postgres_changes",
-            {
-                event: "*",
-                schema: "public",
-                table: "posts"
-            },
-            () => {
-                loadPosts();
-            }
-        )
-        .on(
-            "postgres_changes",
-            {
-                event: "*",
-                schema: "public",
-                table: "post_likes"
-            },
-            () => {
-                loadPosts();
-            }
-        )
-        .on(
-            "postgres_changes",
-            {
-                event: "*",
-                schema: "public",
-                table: "post_comments"
-            },
-            () => {
-                loadPosts();
-            }
-        )
-        .subscribe();
-}
-
-/* ================= SEARCH ================= */
-
-function setupSearch() {
-    const searchInput =
-        document.getElementById("globalSearch");
-
-    if (!searchInput) return;
-
-    searchInput.addEventListener("input", async () => {
-        const query =
-            searchInput.value.trim();
-
-        if (!query) {
-            await loadPosts();
-            return;
-        }
-
-        try {
-            const { data, error } =
-                await supabaseClient
-                    .from("posts")
-                    .select(`
-                        *,
-                        profiles:user_id (
-                            username,
-                            full_name,
-                            avatar_url
-                        ),
-                        post_likes (user_id),
-                        post_comments (id)
-                    `)
-                    .ilike("content", `%${query}%`)
-                    .order("created_at", {
-                        ascending: false
-                    });
-
-            if (error) throw error;
-
-            const postsFeed =
-                document.getElementById("postsFeed");
-
-            postsFeed.innerHTML = "";
-
-            data.forEach(post => {
-                postsFeed.appendChild(
-                    createPostElement(post)
-                );
-            });
-
-        } catch (error) {
-            console.error(error);
-        }
+function getDateLabel(date) {
+    const value = new Date(date);
+
+    if (isNaN(value.getTime())) return "Just now";
+
+    return value.toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
     });
 }
 
 /* ================= DARK MODE ================= */
 
-function setupDarkMode() {
-    const themeButton =
-        document.getElementById("themeButton");
+function initializeTheme() {
+    let savedTheme = localStorage.getItem(LC.themeKey);
 
-    if (!themeButton) return;
+    if (!savedTheme) {
+        savedTheme = LC.defaultTheme;
+    }
 
-    themeButton.addEventListener("click", () => {
-        document.body.classList.toggle("dark-mode");
+    applyTheme(savedTheme);
 
-        const isDark =
-            document.body.classList.contains("dark-mode");
+    const themeButton = $("#themeButton");
 
-        localStorage.setItem(
-            "letsConnectTheme",
-            isDark ? "dark" : "light"
+    if (themeButton) {
+        themeButton.addEventListener("click", toggleTheme);
+    }
+}
+
+function applyTheme(theme) {
+    const isDark = theme === "dark";
+
+    document.body.classList.toggle("dark-mode", isDark);
+
+    document.documentElement.setAttribute(
+        "data-theme",
+        isDark ? "dark" : "light"
+    );
+
+    localStorage.setItem(
+        LC.themeKey,
+        isDark ? "dark" : "light"
+    );
+
+    updateThemeButton(isDark);
+}
+
+function toggleTheme() {
+    const isDark = document.body.classList.contains("dark-mode");
+
+    applyTheme(isDark ? "light" : "dark");
+
+    showToast(
+        isDark
+            ? "Light mode activated"
+            : "Dark mode activated"
+    );
+}
+
+function updateThemeButton(isDark) {
+    const button = $("#themeButton");
+
+    if (!button) return;
+
+    button.innerHTML = isDark
+        ? '<i data-lucide="sun"></i>'
+        : '<i data-lucide="moon"></i>';
+
+    button.title = isDark
+        ? "Switch to light mode"
+        : "Switch to dark mode";
+
+    button.setAttribute(
+        "aria-label",
+        button.title
+    );
+
+    refreshIcons();
+}
+
+/* ================= POST STORAGE ================= */
+
+function getPosts() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(LC.postsKey) || "[]"
         );
-    });
+    } catch {
+        return [];
+    }
+}
 
-    const savedTheme =
-        localStorage.getItem("letsConnectTheme");
+function savePosts(posts) {
+    try {
+        localStorage.setItem(
+            LC.postsKey,
+            JSON.stringify(posts)
+        );
 
-    if (savedTheme === "dark") {
-        document.body.classList.add("dark-mode");
+        return true;
+    } catch (error) {
+        console.error(error);
+
+        showToast("Could not save posts.");
+
+        return false;
     }
 }
 
 /* ================= POST COMPOSER ================= */
 
-function setupPostComposer() {
-    const openButton =
-        document.getElementById("openPostComposer");
+let selectedFile = null;
+let selectedFileURL = null;
 
-    const photoButton =
-        document.getElementById("addPhotoButton");
+function initializePostComposer() {
+    $("#openPostComposer")?.addEventListener(
+        "click",
+        openComposer
+    );
 
-    const videoButton =
-        document.getElementById("addVideoButton");
+    $("#addPhotoButton")?.addEventListener(
+        "click",
+        () => openComposer("image")
+    );
 
-    const feelingButton =
-        document.getElementById("addFeelingButton");
+    $("#addVideoButton")?.addEventListener(
+        "click",
+        () => openComposer("video")
+    );
 
-    if (photoButton) {
-        photoButton.addEventListener("click", () => {
-            selectMedia("image/*");
-        });
-    }
+    $("#addFeelingButton")?.addEventListener(
+        "click",
+        () => {
+            openComposer();
 
-    if (videoButton) {
-        videoButton.addEventListener("click", () => {
-            selectMedia("video/*");
-        });
-    }
+            const text = $("#lcPostText");
 
-    if (feelingButton) {
-        feelingButton.addEventListener("click", () => {
-            const input =
-                document.querySelector(
-                    "#postContent, #postText, textarea"
-                );
-
-            if (input) {
-                input.value += " 😊";
+            if (text) {
+                text.value = "I'm feeling 😊 ";
+                text.focus();
             }
-        });
+        }
+    );
+}
+
+function createComposer() {
+    if ($("#lcComposerModal")) return;
+
+    const modal = document.createElement("div");
+
+    modal.id = "lcComposerModal";
+    modal.className = "lc-composer-modal";
+
+    modal.innerHTML = `
+        <div class="lc-composer-overlay"></div>
+
+        <div class="lc-composer-box">
+
+            <div class="lc-composer-header">
+                <h2>Create Post</h2>
+
+                <button id="lcCloseComposer" type="button">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <textarea
+                id="lcPostText"
+                placeholder="What's on your mind?"
+                maxlength="5000"></textarea>
+
+            <div id="lcMediaPreview"></div>
+
+            <div class="lc-composer-actions">
+
+                <button id="lcSelectImage" type="button">
+                    <i data-lucide="image"></i>
+                    Photo
+                </button>
+
+                <button id="lcSelectVideo" type="button">
+                    <i data-lucide="video"></i>
+                    Video
+                </button>
+
+            </div>
+
+            <button
+                id="lcPublishPost"
+                class="lc-publish-button"
+                type="button">
+                Publish Post
+            </button>
+
+            <p id="lcPostError"></p>
+
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    $("#lcCloseComposer").addEventListener(
+        "click",
+        closeComposer
+    );
+
+    $(".lc-composer-overlay").addEventListener(
+        "click",
+        closeComposer
+    );
+
+    $("#lcSelectImage").addEventListener(
+        "click",
+        () => selectMedia("image")
+    );
+
+    $("#lcSelectVideo").addEventListener(
+        "click",
+        () => selectMedia("video")
+    );
+
+    $("#lcPublishPost").addEventListener(
+        "click",
+        publishPost
+    );
+
+    refreshIcons();
+}
+
+function openComposer(mediaType = null) {
+    createComposer();
+
+    $("#lcComposerModal").classList.add("show");
+
+    document.body.style.overflow = "hidden";
+
+    $("#lcPostText").value = "";
+    $("#lcMediaPreview").innerHTML = "";
+    $("#lcPostError").textContent = "";
+
+    selectedFile = null;
+
+    if (selectedFileURL) {
+        URL.revokeObjectURL(selectedFileURL);
+        selectedFileURL = null;
     }
 
-    if (openButton) {
-        openButton.addEventListener("click", () => {
-            const content =
-                prompt("What's on your mind?");
+    $("#lcPostText").focus();
 
-            if (content === null) return;
-
-            createPost(
-                content,
-                selectedMedia
-            );
-
-            selectedMedia = null;
-        });
+    if (mediaType) {
+        selectMedia(mediaType);
     }
 }
 
-function selectMedia(acceptType) {
-    const input =
-        document.createElement("input");
+function closeComposer() {
+    $("#lcComposerModal")?.classList.remove("show");
+
+    document.body.style.overflow = "";
+
+    if (selectedFileURL) {
+        URL.revokeObjectURL(selectedFileURL);
+        selectedFileURL = null;
+    }
+
+    selectedFile = null;
+}
+
+/* ================= MEDIA SELECTION ================= */
+
+function selectMedia(type) {
+    const input = document.createElement("input");
 
     input.type = "file";
-    input.accept = acceptType;
 
-    input.onchange = event => {
-        const file =
-            event.target.files[0];
+    input.accept = type === "image"
+        ? "image/*"
+        : "video/*";
 
-        if (file) {
-            selectedMedia = file;
+    input.addEventListener("change", event => {
+        const file = event.target.files[0];
 
-            alert(
-                `Selected: ${file.name}\nIt will upload when you publish your post.`
-            );
+        if (!file) return;
+
+        if (!file.type.startsWith(type + "/")) {
+            $("#lcPostError").textContent =
+                "Please select a valid file.";
+
+            return;
         }
-    };
+
+        if (file.size > 100 * 1024 * 1024) {
+            $("#lcPostError").textContent =
+                "Maximum file size is 100 MB.";
+
+            return;
+        }
+
+        if (selectedFileURL) {
+            URL.revokeObjectURL(selectedFileURL);
+        }
+
+        selectedFile = file;
+
+        selectedFileURL = URL.createObjectURL(file);
+
+        renderMediaPreview(type);
+    });
 
     input.click();
 }
 
+function renderMediaPreview(type) {
+    const preview = $("#lcMediaPreview");
+
+    if (!preview || !selectedFileURL) return;
+
+    preview.innerHTML = type === "image"
+        ? `<img src="${selectedFileURL}" alt="Image preview">`
+        : `<video src="${selectedFileURL}" controls></video>`;
+
+    preview.innerHTML += `
+        <button id="lcRemoveMedia" type="button">
+            Remove media
+        </button>
+    `;
+
+    $("#lcRemoveMedia").addEventListener(
+        "click",
+        () => {
+            if (selectedFileURL) {
+                URL.revokeObjectURL(selectedFileURL);
+            }
+
+            selectedFile = null;
+            selectedFileURL = null;
+
+            preview.innerHTML = "";
+        }
+    );
+}
+
+/* ================= PUBLISH POST ================= */
+
+function publishPost() {
+    const text = $("#lcPostText").value.trim();
+
+    if (!text && !selectedFile) {
+        $("#lcPostError").textContent =
+            "Write something or add media first.";
+
+        return;
+    }
+
+    const post = {
+        id: crypto.randomUUID(),
+        author: "You",
+        username: "@you",
+        text: text,
+        mediaType: selectedFile
+            ? selectedFile.type.startsWith("image/")
+                ? "image"
+                : "video"
+            : null,
+        mediaURL: selectedFileURL,
+        createdAt: new Date().toISOString(),
+        likes: [],
+        comments: []
+    };
+
+    const posts = getPosts();
+
+    /*
+       Media previews use temporary browser URLs.
+       Permanent cross-device media requires Supabase Storage.
+    */
+
+    const savedPost = {
+        ...post,
+        mediaURL: null
+    };
+
+    posts.unshift(savedPost);
+
+    if (!savePosts(posts)) return;
+
+    addPostToFeed(post);
+
+    closeComposer();
+
+    showToast("Your post has been published.");
+}
+
+/* ================= POST RENDERING ================= */
+
+function createPost(post) {
+    const card = document.createElement("article");
+
+    card.className = "post-card";
+
+    card.dataset.postId = post.id;
+
+    card.dataset.searchText = (
+        post.text + " " + post.author
+    ).toLowerCase();
+
+    const likes = Array.isArray(post.likes)
+        ? post.likes.length
+        : Number(post.likes || 0);
+
+    const comments = Array.isArray(post.comments)
+        ? post.comments
+        : [];
+
+    let media = "";
+
+    if (post.mediaURL && post.mediaType === "image") {
+        media = `
+            <div class="post-media">
+                <img src="${post.mediaURL}" alt="Post image">
+            </div>
+        `;
+    }
+
+    if (post.mediaURL && post.mediaType === "video") {
+        media = `
+            <div class="post-media">
+                <video controls>
+                    <source src="${post.mediaURL}">
+                </video>
+            </div>
+        `;
+    }
+
+    card.innerHTML = `
+        <div class="post-header">
+
+            <div class="post-user">
+                <div class="post-avatar">
+                    <i data-lucide="user-round"></i>
+                </div>
+
+                <div>
+                    <h4>${escapeHTML(post.author || "Member")}</h4>
+
+                    <p>
+                        ${escapeHTML(post.username || "")}
+                        ·
+                        ${escapeHTML(getDateLabel(post.createdAt))}
+                    </p>
+                </div>
+            </div>
+
+            <button class="post-menu-button" type="button">
+                <i data-lucide="more-horizontal"></i>
+            </button>
+
+        </div>
+
+        <div class="post-content">
+            ${escapeHTML(post.text || "").replace(/\n/g, "<br>")}
+        </div>
+
+        ${media}
+
+        <div class="post-stats">
+            <span class="lc-like-count">${likes} likes</span>
+            <span class="lc-comment-count">${comments.length} comments</span>
+        </div>
+
+        <div class="post-actions">
+
+            <button class="post-action lc-like-button" type="button">
+                <i data-lucide="heart"></i>
+                <span>Like</span>
+            </button>
+
+            <button class="post-action lc-comment-button" type="button">
+                <i data-lucide="message-circle"></i>
+                <span>Comment</span>
+            </button>
+
+            <button class="post-action lc-share-button" type="button">
+                <i data-lucide="share-2"></i>
+                <span>Share</span>
+            </button>
+
+        </div>
+
+        <div class="lc-comments"></div>
+
+    `;
+
+    initializePostActions(card, post);
+
+    return card;
+}
+
+function addPostToFeed(post) {
+    const feed = $("#postsFeed");
+
+    if (!feed) return;
+
+    const card = createPost(post);
+
+    feed.prepend(card);
+
+    refreshIcons();
+}
+
+function loadSavedPosts() {
+    const feed = $("#postsFeed");
+
+    if (!feed) return;
+
+    const posts = getPosts();
+
+    posts.forEach(post => {
+        feed.appendChild(createPost(post));
+    });
+
+    refreshIcons();
+}
+
+/* ================= LIKE COMMENT SHARE ================= */
+
+function initializePostActions(card, post) {
+    const likeButton = $(".lc-like-button", card);
+    const commentButton = $(".lc-comment-button", card);
+    const shareButton = $(".lc-share-button", card);
+
+    let liked = false;
+
+    likeButton.addEventListener("click", () => {
+        liked = !liked;
+
+        likeButton.classList.toggle("liked", liked);
+
+        const count = $(".lc-like-count", card);
+
+        let current = parseInt(count.textContent, 10) || 0;
+
+        current = liked
+            ? current + 1
+            : Math.max(0, current - 1);
+
+        count.textContent = current + " likes";
+
+        $("span", likeButton).textContent =
+            liked ? "Liked" : "Like";
+
+        showToast(liked ? "You liked this post." : "Like removed.");
+    });
+
+    commentButton.addEventListener("click", () => {
+        const input = document.createElement("input");
+
+        input.placeholder = "Write a comment...";
+        input.className = "lc-comment-input";
+
+        const submit = document.createElement("button");
+
+        submit.textContent = "Send";
+        submit.className = "lc-comment-submit";
+
+        const form = document.createElement("form");
+
+        form.className = "lc-comment-form";
+
+        form.append(input, submit);
+
+        $(".lc-comments", card).appendChild(form);
+
+        input.focus();
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const value = input.value.trim();
+
+            if (!value) return;
+
+            const comment = document.createElement("div");
+
+            comment.className = "lc-comment-item";
+
+            comment.innerHTML = `
+                <strong>You</strong>
+                <p>${escapeHTML(value)}</p>
+            `;
+
+            $(".lc-comments", card).appendChild(comment);
+
+            const count = $(".lc-comment-count", card);
+
+            let current = parseInt(count.textContent, 10) || 0;
+
+            count.textContent = (current + 1) + " comments";
+
+            form.remove();
+
+            showToast("Comment added.");
+        });
+    });
+
+    shareButton.addEventListener("click", async () => {
+        try {
+            if (navigator.share) {
+                await navigator.share({
+                    title: "LET'S CONNECT",
+                    text: post.text || "Check out this post!",
+                    url: location.href
+                });
+            } else {
+                await navigator.clipboard.writeText(location.href);
+
+                showToast("Link copied.");
+            }
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                showToast("Unable to share.");
+            }
+        }
+    });
+}
+
+/* ================= SEARCH ================= */
+
+function initializeSearch() {
+    const search = $("#globalSearch");
+
+    if (!search) return;
+
+    search.addEventListener("input", () => {
+        const query = search.value.toLowerCase().trim();
+
+        $$(".post-card").forEach(card => {
+            const text = card.dataset.searchText || "";
+
+            card.style.display = text.includes(query)
+                ? ""
+                : "none";
+        });
+    });
+}
+
+/* ================= FEED FILTERS ================= */
+
+function initializeFeedFilters() {
+    $$(".feed-filter").forEach(button => {
+        button.addEventListener("click", () => {
+            $$(".feed-filter").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            showToast(
+                button.textContent.trim() + " feed selected."
+            );
+        });
+    });
+}
+
 /* ================= NOTIFICATIONS ================= */
 
-function showNotification(message) {
-    let notification =
-        document.getElementById("lcNotification");
-
-    if (!notification) {
-        notification =
-            document.createElement("div");
-
-        notification.id = "lcNotification";
-
-        notification.style.cssText = `
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 15px 22px;
-            background: #1877f2;
-            color: white;
-            border-radius: 12px;
-            z-index: 99999;
-            box-shadow: 0 5px 20px rgba(0,0,0,.2);
-        `;
-
-        document.body.appendChild(notification);
-    }
-
-    notification.textContent = message;
-    notification.style.display = "block";
-
-    setTimeout(() => {
-        notification.style.display = "none";
-    }, 3000);
+function initializeNotifications() {
+    $("#notificationsButton")?.addEventListener(
+        "click",
+        () => {
+            showToast("You're all caught up!");
+        }
+    );
 }
 
-/* ================= EVENT LISTENERS ================= */
+/* ================= STORIES ================= */
 
-function setupEventListeners() {
-    setupSearch();
-    setupDarkMode();
-    setupPostComposer();
-
-    const notificationsButton =
-        document.getElementById("notificationsButton");
-
-    if (notificationsButton) {
-        notificationsButton.addEventListener(
-            "click",
-            () => {
-                showNotification(
-                    "Notifications feature requires the notifications database."
-                );
-            }
-        );
-    }
+function initializeStories() {
+    $$(".story-card").forEach(story => {
+        story.addEventListener("click", () => {
+            showToast("Story viewer opened.");
+        });
+    });
 }
 
-/* ================= SECURITY HELPER ================= */
+/* ================= INITIALIZATION ================= */
 
-function escapeHTML(value) {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+function initializeApp() {
+    initializeTheme();
+
+    initializePostComposer();
+
+    loadSavedPosts();
+
+    initializeSearch();
+
+    initializeFeedFilters();
+
+    initializeNotifications();
+
+    initializeStories();
+
+    refreshIcons();
+
+    console.log("LET'S CONNECT application initialized.");
 }
 
-/* ================= GLOBAL FUNCTIONS ================= */
-
-window.registerUser = registerUser;
-window.loginUser = loginUser;
-window.logoutUser = logoutUser;
-window.createPost = createPost;
-window.loadPosts = loadPosts;
-window.toggleLike = toggleLike;
-window.addComment = addComment;
-window.deletePost = deletePost;
-window.sharePost = sharePost;
-window.showNotification = showNotification;
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeApp
+    );
+} else {
+    initializeApp();
+}
