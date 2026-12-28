@@ -1,1264 +1,904 @@
+/* ============================================================
+   LET'S CONNECT — REAL SOCIAL MEDIA APP
+   Backend: Supabase
+   Features: Auth, Posts, Likes, Comments, Uploads, Realtime
+   ============================================================ */
 
-/* =====================================================
-   LET'S CONNECT
-   Main JavaScript Application
-   Frontend interaction version
-   ===================================================== */
+/* ================= SUPABASE CONFIGURATION ================= */
 
-"use strict";
+// Replace these with your actual Supabase project credentials.
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
 
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
-/* =====================================================
-   1. APPLICATION SETTINGS
-   ===================================================== */
+/* ================= GLOBAL VARIABLES ================= */
 
-const APP = {
-    name: "LET'S CONNECT",
-    storageKey: "letsConnectDemoPosts",
-    themeKey: "letsConnectTheme"
-};
-
-
-/* =====================================================
-   2. HELPER FUNCTIONS
-   ===================================================== */
-
-function selectElement(selector) {
-    return document.querySelector(selector);
-}
-
-function selectAll(selector) {
-    return document.querySelectorAll(selector);
-}
-
-function refreshIcons() {
-    if (window.lucide) {
-        lucide.createIcons();
-    }
-}
-
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => {
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
-
-        return entities[character];
-    });
-}
-
-function formatDate(date) {
-    return new Intl.DateTimeFormat("en", {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit"
-    }).format(date);
-}
-
-
-/* =====================================================
-   3. DARK MODE AND LIGHT MODE
-   ===================================================== */
-
-function initializeTheme() {
-    const themeButton = selectElement("#themeButton");
-
-    const savedTheme = localStorage.getItem(APP.themeKey);
-
-    if (savedTheme === "dark") {
-        document.body.classList.add("dark-mode");
-    }
-
-    updateThemeIcon();
-
-    if (themeButton) {
-        themeButton.addEventListener("click", toggleTheme);
-    }
-}
-
-function toggleTheme() {
-    document.body.classList.toggle("dark-mode");
-
-    const darkMode = document.body.classList.contains("dark-mode");
-
-    localStorage.setItem(
-        APP.themeKey,
-        darkMode ? "dark" : "light"
-    );
-
-    updateThemeIcon();
-}
-
-function updateThemeIcon() {
-    const themeButton = selectElement("#themeButton");
-
-    if (!themeButton) return;
-
-    const darkMode = document.body.classList.contains("dark-mode");
-
-    themeButton.innerHTML = darkMode
-        ? '<i data-lucide="sun"></i>'
-        : '<i data-lucide="moon"></i>';
-
-    refreshIcons();
-}
-
-
-/* =====================================================
-   4. POST STORAGE
-   Demo posts are stored in this browser only.
-   ===================================================== */
-
-function getStoredPosts() {
-    try {
-        return JSON.parse(
-            localStorage.getItem(APP.storageKey) || "[]"
-        );
-    } catch (error) {
-        console.error("Could not load demo posts:", error);
-        return [];
-    }
-}
-
-function saveStoredPost(post) {
-    try {
-        const posts = getStoredPosts();
-
-        posts.unshift(post);
-
-        localStorage.setItem(
-            APP.storageKey,
-            JSON.stringify(posts.slice(0, 50))
-        );
-
-        return true;
-
-    } catch (error) {
-        console.error("Could not save demo post:", error);
-        return false;
-    }
-}
-
-
-/* =====================================================
-   5. POST COMPOSER MODAL
-   ===================================================== */
-
+let currentUser = null;
+let currentProfile = null;
 let selectedMedia = null;
-let selectedMediaType = null;
-
-function createPostModal() {
-
-    if (selectElement("#postModal")) return;
-
-    const modal = document.createElement("div");
-
-    modal.id = "postModal";
-    modal.className = "post-modal";
-
-    modal.innerHTML = `
-        <div class="post-modal-overlay"></div>
-
-        <div class="post-modal-content">
-
-            <div class="post-modal-header">
-                <h2>Create post</h2>
-
-                <button
-                    type="button"
-                    class="modal-close"
-                    id="closePostModal"
-                    aria-label="Close">
-                    <i data-lucide="x"></i>
-                </button>
-            </div>
-
-            <div class="post-modal-user">
-                <div class="profile-avatar">
-                    <i data-lucide="user-round"></i>
-                </div>
-
-                <div>
-                    <strong>Your profile</strong>
-                    <p>Share something with your network.</p>
-                </div>
-            </div>
-
-            <textarea
-                id="postText"
-                placeholder="What's happening? Share something..."
-                maxlength="5000">
-            </textarea>
-
-            <div id="mediaPreview" class="media-preview"></div>
-
-            <div class="post-privacy-control">
-
-                <label for="postPrivacy">
-                    <i data-lucide="eye"></i>
-                    Who can view this post?
-                </label>
-
-                <select id="postPrivacy">
-                    <option value="public">Public</option>
-                    <option value="followers">Followers Only</option>
-                </select>
-
-            </div>
-
-            <div class="post-modal-tools">
-
-                <span>Add to your post</span>
-
-                <div class="post-tool-buttons">
-
-                    <button type="button" id="modalPhotoButton">
-                        <i data-lucide="image"></i>
-                        Photo
-                    </button>
-
-                    <button type="button" id="modalVideoButton">
-                        <i data-lucide="video"></i>
-                        Video
-                    </button>
-
-                </div>
-
-            </div>
-
-            <button
-                type="button"
-                id="publishPostButton"
-                class="publish-post-button">
-
-                Publish post
-
-            </button>
-
-            <p id="postError" class="post-error"></p>
-
-        </div>
-    `;
-
-    document.body.appendChild(modal);
-
-    refreshIcons();
-
-    selectElement("#closePostModal")
-        .addEventListener("click", closePostModal);
-
-    selectElement(".post-modal-overlay")
-        .addEventListener("click", closePostModal);
-
-    selectElement("#publishPostButton")
-        .addEventListener("click", publishPost);
-
-    selectElement("#modalPhotoButton")
-        .addEventListener("click", () => chooseMedia("image"));
-
-    selectElement("#modalVideoButton")
-        .addEventListener("click", () => chooseMedia("video"));
-}
-
-
-function openPostModal() {
-
-    createPostModal();
-
-    const modal = selectElement("#postModal");
-
-    modal.classList.add("show");
-
-    document.body.style.overflow = "hidden";
-
-    selectedMedia = null;
-    selectedMediaType = null;
-
-    selectElement("#postText").value = "";
-    selectElement("#mediaPreview").innerHTML = "";
-    selectElement("#postError").textContent = "";
-
-    selectElement("#postPrivacy").value = "public";
-
-    selectElement("#postText").focus();
-}
-
-
-function closePostModal() {
-
-    const modal = selectElement("#postModal");
-
-    if (!modal) return;
-
-    modal.classList.remove("show");
-
-    document.body.style.overflow = "";
-
-    if (selectedMedia && selectedMedia.previewURL) {
-        URL.revokeObjectURL(selectedMedia.previewURL);
-    }
-
-    selectedMedia = null;
-    selectedMediaType = null;
-}
-
-
-/* =====================================================
-   6. OPEN POST COMPOSER
-   ===================================================== */
-
-function initializePostComposer() {
-
-    const composer = selectElement("#openPostComposer");
-
-    if (composer) {
-        composer.addEventListener("click", openPostModal);
-    }
-
-    const photoButton = selectElement("#addPhotoButton");
-
-    if (photoButton) {
-        photoButton.addEventListener("click", () => {
-            openPostModal();
-            chooseMedia("image");
-        });
-    }
-
-    const videoButton = selectElement("#addVideoButton");
-
-    if (videoButton) {
-        videoButton.addEventListener("click", () => {
-            openPostModal();
-            chooseMedia("video");
-        });
-    }
-
-    const feelingButton = selectElement("#addFeelingButton");
-
-    if (feelingButton) {
-        feelingButton.addEventListener("click", () => {
-            openPostModal();
-
-            const textarea = selectElement("#postText");
-
-            textarea.value = "I'm feeling 😊 ";
-            textarea.focus();
-        });
-    }
-
-}
-
-
-/* =====================================================
-   7. PHOTO AND VIDEO UPLOAD
-   ===================================================== */
-
-function chooseMedia(type) {
-
-    const input = document.createElement("input");
-
-    input.type = "file";
-
-    input.accept = type === "image"
-        ? "image/*"
-        : "video/*";
-
-    input.addEventListener("change", event => {
-
-        const file = event.target.files[0];
-
-        if (!file) return;
-
-        const error = selectElement("#postError");
-
-        if (type === "image" && !file.type.startsWith("image/")) {
-            error.textContent = "Please select an image.";
-            return;
+let activePostId = null;
+
+/* ================= INITIALIZATION ================= */
+
+document.addEventListener("DOMContentLoaded", async () => {
+    await initializeApp();
+    setupEventListeners();
+});
+
+async function initializeApp() {
+    try {
+        const {
+            data: { session },
+            error
+        } = await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (session) {
+            currentUser = session.user;
+            await loadProfile();
         }
 
-        if (type === "video" && !file.type.startsWith("video/")) {
-            error.textContent = "Please select a video.";
-            return;
-        }
+        await loadPosts();
 
-        const maxSize = 100 * 1024 * 1024;
+        supabaseClient.auth.onAuthStateChange(
+            async (event, session) => {
+                currentUser = session?.user || null;
 
-        if (file.size > maxSize) {
-            error.textContent = "Maximum demo upload size is 100 MB.";
-            return;
-        }
+                if (currentUser) {
+                    await loadProfile();
+                    await loadPosts();
+                } else {
+                    currentProfile = null;
+                }
+            }
+        );
 
-        if (selectedMedia && selectedMedia.previewURL) {
-            URL.revokeObjectURL(selectedMedia.previewURL);
-        }
+        setupRealtime();
+    } catch (error) {
+        console.error("Initialization error:", error);
+    }
+}
 
-        selectedMedia = {
-            file: file,
-            previewURL: URL.createObjectURL(file)
-        };
+/* ================= AUTHENTICATION ================= */
 
-        selectedMediaType = type;
+// Register a new account
+async function registerUser(email, password, username, fullName) {
+    try {
+        const { data, error } =
+            await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        username,
+                        full_name: fullName
+                    }
+                }
+            });
 
-        displayMediaPreview();
+        if (error) throw error;
 
-        error.textContent = "";
+        alert("Registration successful. Check your email if confirmation is required.");
 
+        return data;
+    } catch (error) {
+        alert(error.message);
+        return null;
+    }
+}
+
+// Login
+async function loginUser(email, password) {
+    try {
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+
+        if (error) throw error;
+
+        currentUser = data.user;
+
+        await loadProfile();
+        await loadPosts();
+
+        return data;
+    } catch (error) {
+        alert(error.message);
+        return null;
+    }
+}
+
+// Logout
+async function logoutUser() {
+    try {
+        const { error } =
+            await supabaseClient.auth.signOut();
+
+        if (error) throw error;
+
+        currentUser = null;
+        currentProfile = null;
+
+        window.location.href = "index.html";
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* ================= USER PROFILE ================= */
+
+async function loadProfile() {
+    if (!currentUser) return;
+
+    try {
+        const { data, error } =
+            await supabaseClient
+                .from("profiles")
+                .select("*")
+                .eq("id", currentUser.id)
+                .single();
+
+        if (error) throw error;
+
+        currentProfile = data;
+
+        updateProfileInterface();
+    } catch (error) {
+        console.error("Profile error:", error.message);
+    }
+}
+
+function updateProfileInterface() {
+    if (!currentProfile) return;
+
+    const usernameElements =
+        document.querySelectorAll(".current-username");
+
+    usernameElements.forEach(element => {
+        element.textContent =
+            currentProfile.username || "User";
     });
 
-    input.click();
+    const nameElements =
+        document.querySelectorAll(".current-fullname");
+
+    nameElements.forEach(element => {
+        element.textContent =
+            currentProfile.full_name || "LET'S CONNECT User";
+    });
+
+    const avatarElements =
+        document.querySelectorAll(".current-avatar");
+
+    avatarElements.forEach(element => {
+        if (currentProfile.avatar_url) {
+            element.src = currentProfile.avatar_url;
+        }
+    });
 }
 
+/* ================= CREATE POSTS ================= */
 
-function displayMediaPreview() {
-
-    const preview = selectElement("#mediaPreview");
-
-    if (!preview || !selectedMedia) return;
-
-    const removeButton = `
-        <button type="button" id="removeMediaButton">
-            <i data-lucide="x"></i>
-            Remove media
-        </button>
-    `;
-
-    if (selectedMediaType === "image") {
-
-        preview.innerHTML = `
-            <img
-                src="${selectedMedia.previewURL}"
-                alt="Selected image preview">
-
-            ${removeButton}
-        `;
-
-    } else {
-
-        preview.innerHTML = `
-            <video
-                src="${selectedMedia.previewURL}"
-                controls>
-            </video>
-
-            ${removeButton}
-        `;
-
-    }
-
-    selectElement("#removeMediaButton")
-        .addEventListener("click", removeSelectedMedia);
-
-    refreshIcons();
-}
-
-
-function removeSelectedMedia() {
-
-    if (selectedMedia && selectedMedia.previewURL) {
-        URL.revokeObjectURL(selectedMedia.previewURL);
-    }
-
-    selectedMedia = null;
-    selectedMediaType = null;
-
-    selectElement("#mediaPreview").innerHTML = "";
-}
-
-
-/* =====================================================
-   8. PUBLISH POST
-   ===================================================== */
-
-function publishPost() {
-
-    const text = selectElement("#postText").value.trim();
-
-    const privacy = selectElement("#postPrivacy").value;
-
-    const error = selectElement("#postError");
-
-    if (!text && !selectedMedia) {
-        error.textContent = "Write something or add a photo/video.";
+async function createPost(content, mediaFile = null) {
+    if (!currentUser) {
+        alert("Please log in to create a post.");
         return;
     }
 
-    const post = {
-        id: Date.now().toString(),
-        author: "Your profile",
-        username: "@yourusername",
-        text: text,
-        privacy: privacy,
-        mediaType: selectedMediaType,
-        createdAt: new Date().toISOString(),
-        likes: 0,
-        comments: 0
-    };
+    try {
+        let mediaUrl = null;
+        let mediaType = null;
 
-    /*
-       Demo limitation:
-       Media previews use temporary browser URLs.
-       Real uploads will use Supabase Storage.
-    */
+        if (mediaFile) {
+            const uploadResult =
+                await uploadMedia(mediaFile);
 
-    const mediaURL = selectedMedia
-        ? selectedMedia.previewURL
-        : null;
+            if (!uploadResult) return;
 
-    post.mediaURL = mediaURL;
+            mediaUrl = uploadResult.url;
+            mediaType = uploadResult.type;
+        }
 
-    saveStoredPost({
-        ...post,
-        mediaURL: null,
-        mediaType: null
-    });
+        const { data, error } =
+            await supabaseClient
+                .from("posts")
+                .insert({
+                    user_id: currentUser.id,
+                    content: content,
+                    media_url: mediaUrl,
+                    media_type: mediaType
+                })
+                .select()
+                .single();
 
-    addPostToFeed(post);
+        if (error) throw error;
 
-    if (selectedMedia) {
-        selectedMedia = null;
-        selectedMediaType = null;
+        await loadPosts();
+
+        alert("Post published successfully!");
+
+        return data;
+    } catch (error) {
+        console.error(error);
+        alert("Unable to publish post: " + error.message);
     }
-
-    closePostModal();
-
-    showToast("Your demo post has been published.");
-
 }
 
+/* ================= MEDIA UPLOAD ================= */
 
-/* =====================================================
-   9. DISPLAY POSTS
-   ===================================================== */
-
-function createPostElement(post) {
-
-    const article = document.createElement("article");
-
-    article.className = "post-card";
-
-    article.dataset.privacy = post.privacy;
-
-    article.dataset.text = post.text.toLowerCase();
-
-    const privacyIcon = post.privacy === "public"
-        ? "globe"
-        : "users-round";
-
-    const privacyLabel = post.privacy === "public"
-        ? "Public"
-        : "Followers Only";
-
-    let mediaHTML = "";
-
-    if (post.mediaURL && post.mediaType === "image") {
-
-        mediaHTML = `
-            <img
-                class="post-media"
-                src="${post.mediaURL}"
-                alt="Post image">
-        `;
-
-    } else if (post.mediaURL && post.mediaType === "video") {
-
-        mediaHTML = `
-            <video class="post-media" controls>
-                <source src="${post.mediaURL}">
-            </video>
-        `;
-
+async function uploadMedia(file) {
+    if (!currentUser) {
+        alert("You must be logged in.");
+        return null;
     }
 
+    try {
+        const fileExt =
+            file.name.split(".").pop();
+
+        const fileName =
+            `${currentUser.id}/${Date.now()}.${fileExt}`;
+
+        const { error } =
+            await supabaseClient.storage
+                .from("post-media")
+                .upload(fileName, file, {
+                    cacheControl: "3600",
+                    upsert: false
+                });
+
+        if (error) throw error;
+
+        const { data } =
+            supabaseClient.storage
+                .from("post-media")
+                .getPublicUrl(fileName);
+
+        return {
+            url: data.publicUrl,
+            type: file.type.startsWith("video/")
+                ? "video"
+                : "image"
+        };
+    } catch (error) {
+        alert("Upload failed: " + error.message);
+        return null;
+    }
+}
+
+/* ================= LOAD POSTS ================= */
+
+async function loadPosts() {
+    const postsFeed =
+        document.getElementById("postsFeed");
+
+    if (!postsFeed) return;
+
+    postsFeed.innerHTML =
+        `<div class="loading-posts">Loading posts...</div>`;
+
+    try {
+        const { data: posts, error } =
+            await supabaseClient
+                .from("posts")
+                .select(`
+                    *,
+                    profiles:user_id (
+                        username,
+                        full_name,
+                        avatar_url
+                    ),
+                    post_likes (
+                        user_id
+                    ),
+                    post_comments (
+                        id
+                    )
+                `)
+                .order("created_at", {
+                    ascending: false
+                });
+
+        if (error) throw error;
+
+        postsFeed.innerHTML = "";
+
+        if (!posts || posts.length === 0) {
+            postsFeed.innerHTML =
+                `<div class="empty-feed">
+                    <h3>No posts yet</h3>
+                    <p>Be the first to share something!</p>
+                </div>`;
+            return;
+        }
+
+        posts.forEach(post => {
+            postsFeed.appendChild(
+                createPostElement(post)
+            );
+        });
+
+    } catch (error) {
+        console.error("Feed error:", error);
+
+        postsFeed.innerHTML =
+            `<p>Unable to load posts. Check your Supabase setup.</p>`;
+    }
+}
+
+/* ================= POST INTERFACE ================= */
+
+function createPostElement(post) {
+    const article =
+        document.createElement("article");
+
+    article.className = "post-card";
+    article.dataset.postId = post.id;
+
+    const profile = post.profiles || {};
+
+    const username =
+        profile.username || "User";
+
+    const fullName =
+        profile.full_name || username;
+
+    const avatar =
+        profile.avatar_url ||
+        "https://placehold.co/100x100?text=User";
+
+    const likes =
+        post.post_likes || [];
+
+    const comments =
+        post.post_comments || [];
+
+    const likedByCurrentUser =
+        currentUser &&
+        likes.some(like =>
+            like.user_id === currentUser.id
+        );
+
+    const mediaHTML = post.media_url
+        ? post.media_type === "video"
+            ? `<video class="post-media"
+                      src="${escapeHTML(post.media_url)}"
+                      controls
+                      playsinline></video>`
+            : `<img class="post-media"
+                    src="${escapeHTML(post.media_url)}"
+                    alt="Post image"
+                    loading="lazy">`
+        : "";
+
     article.innerHTML = `
-
         <div class="post-header">
+            <img class="post-avatar"
+                 src="${escapeHTML(avatar)}"
+                 alt="Profile">
 
-            <div class="post-avatar">
-                <i data-lucide="user-round"></i>
+            <div class="post-user-info">
+                <strong>${escapeHTML(fullName)}</strong>
+                <span>@${escapeHTML(username)}</span>
             </div>
 
-            <div class="post-user-information">
-
-                <h3>${escapeHTML(post.author)}</h3>
-
-                <p>
-                    ${escapeHTML(post.username)}
-                    ·
-                    ${escapeHTML(formatDate(new Date(post.createdAt)))}
-                    ·
-                    <span class="post-privacy">
-                        <i data-lucide="${privacyIcon}"></i>
-                        ${privacyLabel}
-                    </span>
-                </p>
-
-            </div>
-
-            <button class="post-menu" aria-label="Post options">
-                <i data-lucide="more-horizontal"></i>
+            <button class="post-menu"
+                    data-action="delete"
+                    title="Delete post">
+                ⋯
             </button>
-
         </div>
 
-        ${post.text ? `
-            <div class="post-content">
-                ${escapeHTML(post.text).replace(/\n/g, "<br>")}
-            </div>
-        ` : ""}
+        <div class="post-content">
+            ${escapeHTML(post.content || "")}
+        </div>
 
         ${mediaHTML}
 
-        <div class="post-statistics">
-
-            <span class="post-like-count">
-                ${post.likes || 0} likes
-            </span>
-
-            <span class="post-comment-count">
-                ${post.comments || 0} comments
-            </span>
-
+        <div class="post-stats">
+            <span>${likes.length} likes</span>
+            <span>${comments.length} comments</span>
         </div>
 
         <div class="post-actions">
-
-            <button class="like-button">
-                <i data-lucide="heart"></i>
-                <span>Like</span>
+            <button class="like-button
+                ${likedByCurrentUser ? "liked" : ""}"
+                data-action="like">
+                ${likedByCurrentUser ? "❤️ Liked" : "🤍 Like"}
             </button>
 
-            <button class="comment-button">
-                <i data-lucide="message-circle"></i>
-                <span>Comment</span>
+            <button data-action="comment">
+                💬 Comment
             </button>
 
-            <button class="share-button">
-                <i data-lucide="share-2"></i>
-                <span>Share</span>
+            <button data-action="share">
+                🔗 Share
             </button>
-
         </div>
 
+        <div class="comment-section">
+            <div class="comments-list"></div>
+
+            <form class="comment-form">
+                <input type="text"
+                       placeholder="Write a comment..."
+                       required>
+
+                <button type="submit">
+                    Send
+                </button>
+            </form>
+        </div>
     `;
 
-    initializePostActions(article);
+    // Show delete option only to the owner
+    const deleteButton =
+        article.querySelector('[data-action="delete"]');
+
+    if (!currentUser ||
+        post.user_id !== currentUser.id) {
+        deleteButton.style.display = "none";
+    }
+
+    // Likes
+    article.querySelector('[data-action="like"]')
+        .addEventListener("click", () => {
+            toggleLike(post.id);
+        });
+
+    // Comments
+    article.querySelector('[data-action="comment"]')
+        .addEventListener("click", () => {
+            const input =
+                article.querySelector(".comment-form input");
+
+            input.focus();
+        });
+
+    // Share
+    article.querySelector('[data-action="share"]')
+        .addEventListener("click", () => {
+            sharePost(post.id);
+        });
+
+    // Delete
+    deleteButton.addEventListener("click", () => {
+        deletePost(post.id);
+    });
+
+    // Submit comment
+    article.querySelector(".comment-form")
+        .addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const input =
+                event.target.querySelector("input");
+
+            const content =
+                input.value.trim();
+
+            if (!content) return;
+
+            await addComment(post.id, content);
+
+            input.value = "";
+        });
 
     return article;
 }
 
+/* ================= LIKE POSTS ================= */
 
-function addPostToFeed(post) {
-
-    const feed = selectElement("#postsFeed");
-
-    if (!feed) return;
-
-    const emptyFeed = feed.querySelector(".empty-feed");
-
-    if (emptyFeed) {
-        emptyFeed.remove();
+async function toggleLike(postId) {
+    if (!currentUser) {
+        alert("Log in to like posts.");
+        return;
     }
 
-    const postElement = createPostElement(post);
+    try {
+        const { data: existingLike, error: searchError } =
+            await supabaseClient
+                .from("post_likes")
+                .select("id")
+                .eq("post_id", postId)
+                .eq("user_id", currentUser.id)
+                .maybeSingle();
 
-    feed.prepend(postElement);
+        if (searchError) throw searchError;
 
-    refreshIcons();
+        if (existingLike) {
+            const { error } =
+                await supabaseClient
+                    .from("post_likes")
+                    .delete()
+                    .eq("id", existingLike.id);
 
+            if (error) throw error;
+
+        } else {
+            const { error } =
+                await supabaseClient
+                    .from("post_likes")
+                    .insert({
+                        post_id: postId,
+                        user_id: currentUser.id
+                    });
+
+            if (error) throw error;
+        }
+
+        await loadPosts();
+
+    } catch (error) {
+        alert("Like failed: " + error.message);
+    }
 }
 
+/* ================= COMMENTS ================= */
 
-/* =====================================================
-   10. LOAD SAVED DEMO POSTS
-   ===================================================== */
+async function addComment(postId, content) {
+    if (!currentUser) {
+        alert("Log in to comment.");
+        return;
+    }
 
-function loadSavedPosts() {
+    try {
+        const { error } =
+            await supabaseClient
+                .from("post_comments")
+                .insert({
+                    post_id: postId,
+                    user_id: currentUser.id,
+                    content
+                });
 
-    const feed = selectElement("#postsFeed");
+        if (error) throw error;
 
-    if (!feed) return;
+        await loadPosts();
 
-    const posts = getStoredPosts();
-
-    posts.forEach(post => {
-
-        const postElement = createPostElement(post);
-
-        feed.appendChild(postElement);
-
-    });
-
-    refreshIcons();
-
+    } catch (error) {
+        alert("Comment failed: " + error.message);
+    }
 }
 
+/* ================= DELETE POSTS ================= */
 
-/* =====================================================
-   11. LIKE, COMMENT AND SHARE
-   ===================================================== */
+async function deletePost(postId) {
+    if (!currentUser) return;
 
-function initializePostActions(postElement) {
+    const confirmed =
+        confirm("Are you sure you want to delete this post?");
 
-    const likeButton = postElement.querySelector(".like-button");
+    if (!confirmed) return;
 
-    const commentButton = postElement.querySelector(".comment-button");
+    try {
+        const { error } =
+            await supabaseClient
+                .from("posts")
+                .delete()
+                .eq("id", postId)
+                .eq("user_id", currentUser.id);
 
-    const shareButton = postElement.querySelector(".share-button");
+        if (error) throw error;
 
+        await loadPosts();
 
-    // LIKE BUTTON
+    } catch (error) {
+        alert("Delete failed: " + error.message);
+    }
+}
 
-    likeButton.addEventListener("click", () => {
+/* ================= SHARE POSTS ================= */
 
-        const alreadyLiked = likeButton.classList.toggle("liked");
+async function sharePost(postId) {
+    const shareURL =
+        `${window.location.origin}${window.location.pathname}#post-${postId}`;
 
-        const countElement = postElement.querySelector(".post-like-count");
+    try {
+        if (navigator.share) {
+            await navigator.share({
+                title: "LET'S CONNECT",
+                text: "Check out this post!",
+                url: shareURL
+            });
+        } else {
+            await navigator.clipboard.writeText(shareURL);
 
-        let count = parseInt(
-            countElement.textContent,
-            10
-        ) || 0;
+            alert("Post link copied!");
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}
 
-        count = alreadyLiked
-            ? count + 1
-            : Math.max(0, count - 1);
+/* ================= REALTIME ================= */
 
-        countElement.textContent = count + " likes";
+function setupRealtime() {
+    supabaseClient
+        .channel("lets-connect-posts")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "posts"
+            },
+            () => {
+                loadPosts();
+            }
+        )
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "post_likes"
+            },
+            () => {
+                loadPosts();
+            }
+        )
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "post_comments"
+            },
+            () => {
+                loadPosts();
+            }
+        )
+        .subscribe();
+}
 
-        likeButton.querySelector("span").textContent =
-            alreadyLiked ? "Liked" : "Like";
+/* ================= SEARCH ================= */
 
-    });
+function setupSearch() {
+    const searchInput =
+        document.getElementById("globalSearch");
 
+    if (!searchInput) return;
 
-    // COMMENT BUTTON
+    searchInput.addEventListener("input", async () => {
+        const query =
+            searchInput.value.trim();
 
-    commentButton.addEventListener("click", () => {
-
-        const comment = prompt("Write your comment:");
-
-        if (!comment || !comment.trim()) return;
-
-        const countElement = postElement.querySelector(
-            ".post-comment-count"
-        );
-
-        let count = parseInt(countElement.textContent, 10) || 0;
-
-        count++;
-
-        countElement.textContent = count + " comments";
-
-        showToast("Demo comment added.");
-
-    });
-
-
-    // SHARE BUTTON
-
-    shareButton.addEventListener("click", async () => {
-
-        const text = "Check out this post on LET'S CONNECT!";
+        if (!query) {
+            await loadPosts();
+            return;
+        }
 
         try {
+            const { data, error } =
+                await supabaseClient
+                    .from("posts")
+                    .select(`
+                        *,
+                        profiles:user_id (
+                            username,
+                            full_name,
+                            avatar_url
+                        ),
+                        post_likes (user_id),
+                        post_comments (id)
+                    `)
+                    .ilike("content", `%${query}%`)
+                    .order("created_at", {
+                        ascending: false
+                    });
 
-            if (navigator.share) {
+            if (error) throw error;
 
-                await navigator.share({
-                    title: APP.name,
-                    text: text,
-                    url: window.location.href
-                });
+            const postsFeed =
+                document.getElementById("postsFeed");
 
-            } else if (navigator.clipboard) {
+            postsFeed.innerHTML = "";
 
-                await navigator.clipboard.writeText(
-                    window.location.href
+            data.forEach(post => {
+                postsFeed.appendChild(
+                    createPostElement(post)
                 );
-
-                showToast("Page link copied.");
-
-            } else {
-
-                showToast("Sharing is unavailable in this browser.");
-
-            }
-
-        } catch (error) {
-
-            if (error.name !== "AbortError") {
-                showToast("Unable to share right now.");
-            }
-
-        }
-
-    });
-
-}
-
-
-/* =====================================================
-   12. FEED FILTERS
-   ===================================================== */
-
-function initializeFeedFilters() {
-
-    const filters = selectAll(".filter-button");
-
-    filters.forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            filters.forEach(filter => {
-                filter.classList.remove("active");
             });
 
-            button.classList.add("active");
+        } catch (error) {
+            console.error(error);
+        }
+    });
+}
 
-            const selectedFilter = button.dataset.filter;
+/* ================= DARK MODE ================= */
 
-            const feed = selectElement("#postsFeed");
+function setupDarkMode() {
+    const themeButton =
+        document.getElementById("themeButton");
 
-            if (!feed) return;
+    if (!themeButton) return;
 
-            const posts = Array.from(
-                feed.querySelectorAll(".post-card")
-            );
+    themeButton.addEventListener("click", () => {
+        document.body.classList.toggle("dark-mode");
 
-            if (selectedFilter === "latest") {
+        const isDark =
+            document.body.classList.contains("dark-mode");
 
-                posts.reverse().forEach(post => {
-                    feed.appendChild(post);
-                });
+        localStorage.setItem(
+            "letsConnectTheme",
+            isDark ? "dark" : "light"
+        );
+    });
 
-            }
+    const savedTheme =
+        localStorage.getItem("letsConnectTheme");
 
-            if (selectedFilter === "for-you" ||
-                selectedFilter === "following") {
+    if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+}
 
-                posts.forEach(post => {
-                    post.style.display = "block";
-                });
+/* ================= POST COMPOSER ================= */
 
-            }
+function setupPostComposer() {
+    const openButton =
+        document.getElementById("openPostComposer");
 
-            showToast(
-                selectedFilter === "following"
-                    ? "Following feed selected."
-                    : selectedFilter === "latest"
-                        ? "Latest feed selected."
-                        : "For You feed selected."
-            );
+    const photoButton =
+        document.getElementById("addPhotoButton");
 
+    const videoButton =
+        document.getElementById("addVideoButton");
+
+    const feelingButton =
+        document.getElementById("addFeelingButton");
+
+    if (photoButton) {
+        photoButton.addEventListener("click", () => {
+            selectMedia("image/*");
         });
-
-    });
-
-}
-
-
-/* =====================================================
-   13. SEARCH
-   ===================================================== */
-
-function initializeSearch() {
-
-    const search = selectElement("#globalSearch");
-
-    if (!search) return;
-
-    search.addEventListener("input", () => {
-
-        const query = search.value.trim().toLowerCase();
-
-        const posts = selectAll(".post-card");
-
-        posts.forEach(post => {
-
-            const content = post.dataset.text || "";
-
-            post.style.display = content.includes(query)
-                ? "block"
-                : "none";
-
-        });
-
-    });
-
-}
-
-
-/* =====================================================
-   14. NOTIFICATIONS
-   ===================================================== */
-
-function initializeNotifications() {
-
-    const button = selectElement("#notificationsButton");
-
-    if (!button) return;
-
-    button.addEventListener("click", () => {
-
-        showToast("You're all caught up! Notifications will appear here.");
-
-    });
-
-}
-
-
-/* =====================================================
-   15. STORIES
-   ===================================================== */
-
-function initializeStories() {
-
-    const createStory = selectElement(".create-story");
-
-    if (!createStory) return;
-
-    createStory.addEventListener("click", () => {
-
-        showToast("Story creation will be connected in the next stage.");
-
-    });
-
-}
-
-
-/* =====================================================
-   16. TOAST MESSAGES
-   ===================================================== */
-
-function showToast(message) {
-
-    let toast = selectElement("#appToast");
-
-    if (!toast) {
-
-        toast = document.createElement("div");
-
-        toast.id = "appToast";
-        toast.className = "app-toast";
-
-        document.body.appendChild(toast);
-
     }
 
-    toast.textContent = message;
+    if (videoButton) {
+        videoButton.addEventListener("click", () => {
+            selectMedia("video/*");
+        });
+    }
 
-    toast.classList.add("show");
+    if (feelingButton) {
+        feelingButton.addEventListener("click", () => {
+            const input =
+                document.querySelector(
+                    "#postContent, #postText, textarea"
+                );
 
-    clearTimeout(toast.hideTimer);
+            if (input) {
+                input.value += " 😊";
+            }
+        });
+    }
 
-    toast.hideTimer = setTimeout(() => {
+    if (openButton) {
+        openButton.addEventListener("click", () => {
+            const content =
+                prompt("What's on your mind?");
 
-        toast.classList.remove("show");
+            if (content === null) return;
 
+            createPost(
+                content,
+                selectedMedia
+            );
+
+            selectedMedia = null;
+        });
+    }
+}
+
+function selectMedia(acceptType) {
+    const input =
+        document.createElement("input");
+
+    input.type = "file";
+    input.accept = acceptType;
+
+    input.onchange = event => {
+        const file =
+            event.target.files[0];
+
+        if (file) {
+            selectedMedia = file;
+
+            alert(
+                `Selected: ${file.name}\nIt will upload when you publish your post.`
+            );
+        }
+    };
+
+    input.click();
+}
+
+/* ================= NOTIFICATIONS ================= */
+
+function showNotification(message) {
+    let notification =
+        document.getElementById("lcNotification");
+
+    if (!notification) {
+        notification =
+            document.createElement("div");
+
+        notification.id = "lcNotification";
+
+        notification.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 22px;
+            background: #1877f2;
+            color: white;
+            border-radius: 12px;
+            z-index: 99999;
+            box-shadow: 0 5px 20px rgba(0,0,0,.2);
+        `;
+
+        document.body.appendChild(notification);
+    }
+
+    notification.textContent = message;
+    notification.style.display = "block";
+
+    setTimeout(() => {
+        notification.style.display = "none";
     }, 3000);
-
 }
 
+/* ================= EVENT LISTENERS ================= */
 
-/* =====================================================
-   17. DYNAMIC COMPONENT STYLES
-   ===================================================== */
+function setupEventListeners() {
+    setupSearch();
+    setupDarkMode();
+    setupPostComposer();
 
-function addDynamicStyles() {
+    const notificationsButton =
+        document.getElementById("notificationsButton");
 
-    if (selectElement("#dynamicAppStyles")) return;
-
-    const styles = document.createElement("style");
-
-    styles.id = "dynamicAppStyles";
-
-    styles.textContent = `
-
-        .post-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 3000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 15px;
-        }
-
-        .post-modal.show {
-            display: flex;
-        }
-
-        .post-modal-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.55);
-        }
-
-        .post-modal-content {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 540px;
-            max-height: 90vh;
-            overflow-y: auto;
-            background: var(--surface);
-            color: var(--text);
-            padding: 22px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-        }
-
-        .post-modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .post-modal-header h2 {
-            font-size: 19px;
-        }
-
-        .modal-close {
-            width: 34px;
-            height: 34px;
-            border: none;
-            border-radius: 50%;
-            background: var(--background);
-            color: var(--text);
-        }
-
-        .post-modal-user {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 18px 0;
-        }
-
-        .post-modal-user strong {
-            font-size: 13px;
-        }
-
-        .post-modal-user p {
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
-
-        .post-modal-content textarea {
-            width: 100%;
-            min-height: 140px;
-            resize: vertical;
-            padding: 12px 0;
-            border: none;
-            outline: none;
-            background: transparent;
-            color: var(--text);
-            font: inherit;
-            font-size: 16px;
-        }
-
-        .media-preview {
-            margin: 10px 0;
-        }
-
-        .media-preview img,
-        .media-preview video {
-            display: block;
-            width: 100%;
-            max-height: 280px;
-            object-fit: contain;
-            border-radius: 10px;
-            background: var(--background);
-        }
-
-        .media-preview button {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            border: none;
-            background: transparent;
-            color: var(--danger);
-            padding: 9px 0;
-            font-size: 12px;
-        }
-
-        .post-privacy-control {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 14px 0;
-            border-top: 1px solid var(--border);
-        }
-
-        .post-privacy-control label {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 12px;
-            font-weight: 650;
-        }
-
-        .post-privacy-control select {
-            max-width: 160px;
-            padding: 8px;
-            border: 1px solid var(--border);
-            border-radius: 7px;
-            background: var(--background);
-            color: var(--text);
-        }
-
-        .post-modal-tools {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            padding: 12px;
-            margin-top: 10px;
-            font-size: 12px;
-        }
-
-        .post-tool-buttons {
-            display: flex;
-            gap: 12px;
-        }
-
-        .post-tool-buttons button {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            border: none;
-            background: transparent;
-            color: var(--primary);
-            font-size: 12px;
-        }
-
-        .publish-post-button {
-            width: 100%;
-            margin-top: 17px;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            background: var(--primary);
-            color: white;
-            font-weight: 700;
-        }
-
-        .publish-post-button:hover {
-            background: var(--primary-dark);
-        }
-
-        .post-error {
-            color: var(--danger);
-            font-size: 12px;
-            margin-top: 10px;
-        }
-
-        .app-toast {
-            position: fixed;
-            bottom: 25px;
-            left: 50%;
-            transform: translate(-50%, 20px);
-            z-index: 5000;
-            background: #24212d;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 9px;
-            font-size: 13px;
-            opacity: 0;
-            pointer-events: none;
-            transition: 0.25s ease;
-            max-width: calc(100% - 30px);
-            text-align: center;
-        }
-
-        .app-toast.show {
-            opacity: 1;
-            transform: translate(-50%, 0);
-        }
-
-        .like-button.liked {
-            color: #e34e5b;
-        }
-
-        .like-button.liked svg {
-            fill: #e34e5b;
-        }
-
-        @media(max-width: 600px) {
-
-            .post-modal-content {
-                padding: 17px;
-                max-height: 92vh;
+    if (notificationsButton) {
+        notificationsButton.addEventListener(
+            "click",
+            () => {
+                showNotification(
+                    "Notifications feature requires the notifications database."
+                );
             }
-
-            .post-privacy-control {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-        }
-
-    `;
-
-    document.head.appendChild(styles);
-
+        );
+    }
 }
 
+/* ================= SECURITY HELPER ================= */
 
-/* =====================================================
-   18. APPLICATION INITIALIZATION
-   ===================================================== */
-
-function initializeApp() {
-
-    addDynamicStyles();
-
-    initializeTheme();
-
-    initializePostComposer();
-
-    loadSavedPosts();
-
-    initializeFeedFilters();
-
-    initializeSearch();
-
-    initializeNotifications();
-
-    initializeStories();
-
-    refreshIcons();
-
-    console.log(
-        "LET'S CONNECT frontend initialized successfully."
-    );
-
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
+/* ================= GLOBAL FUNCTIONS ================= */
 
-/* =====================================================
-   19. START APPLICATION
-   ===================================================== */
-
-if (document.readyState === "loading") {
-
-    document.addEventListener(
-        "DOMContentLoaded",
-        initializeApp
-    );
-
-} else {
-
-    initializeApp();
-
-}
-
+window.registerUser = registerUser;
+window.loginUser = loginUser;
+window.logoutUser = logoutUser;
+window.createPost = createPost;
+window.loadPosts = loadPosts;
+window.toggleLike = toggleLike;
+window.addComment = addComment;
+window.deletePost = deletePost;
+window.sharePost = sharePost;
+window.showNotification = showNotification;
