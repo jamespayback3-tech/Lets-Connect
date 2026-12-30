@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LET'S CONNECT — Connect. Share. Discover.</title>
+
+    <meta name="description"
+          content="LET'S CONNECT is a modern social networking platform to connect, share and discover people.">
+
+    <meta name="theme-color" content="#ffffff">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+      window.LETS_CONNECT_SUPABASE_URL = "https://ljmwecbdggvhmtvnntcn.supabase.co";
+      window.LETS_CONNECT_SUPABASE_ANON_KEY = "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
+    </script>
+    <!-- Lucide icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- APPLICATION HEADER -->
+    <header class="top-header">
+
+        <div class="header-left">
+            <button class="lc-menu-toggle" id="lcMenuToggle" type="button" aria-label="Open navigation menu"><i data-lucide="menu"></i></button>
+            <a href="index.html" class="brand-logo">
+                LET'S <span>CONNECT</span>
+            </a>
+
+            <div class="search-container">
+                <i data-lucide="search"></i>
+                <input
+                    type="search"
+                    id="globalSearch"
+                    placeholder="Search people, posts and communities..."
+                >
+            </div>
+        </div>
+
+        <nav class="main-navigation">
+
+            <a href="index.html" class="nav-link active" aria-label="Home">
+                <i data-lucide="house"></i>
+            </a>
+
+            <a href="#" class="nav-link" aria-label="Friends">
+                <i data-lucide="users"></i>
+            </a>
+
+            <a href="#moments" class="nav-link" aria-label="Moments" data-feature-nav="Moments">
+                <i data-lucide="play-circle"></i>
+            </a>
+
+            <a href="#" class="nav-link" aria-label="Messages" data-open-messages>
+                <i data-lucide="message-circle"></i>
+            </a>
+
+        </nav>
+
+        <div class="header-right">
+
+            <button class="header-icon" id="notificationsButton"
+                    aria-label="Notifications">
+                <i data-lucide="bell"></i>
+                <span class="notification-dot"></span>
+            </button>
+
+            <button class="header-icon" id="settingsButton" type="button"
+                    aria-label="Settings" title="Settings" data-open-settings>
+                <i data-lucide="settings"></i>
+            </button>
+
+            <button class="header-icon" id="themeButton"
+                    aria-label="Change theme" title="Quick theme switch">
+                <i data-lucide="moon"></i>
+            </button>
+
+            <a href="login.html" class="login-button">
+                Log in
+            </a>
+
+            <a href="register.html" class="signup-button">
+                Sign up
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN APPLICATION LAYOUT -->
+    <main class="main-layout">
+
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="left-sidebar">
+
+            <section class="sidebar-profile">
+
+                <div class="profile-avatar">
+                    <i data-lucide="user-round"></i>
+                </div>
+
+                <div class="profile-information">
+                    <h3>Welcome to LET'S CONNECT</h3>
+                    <p>Connect with people around you.</p>
+                </div>
+
+            </section>
+
+
+            <nav class="sidebar-navigation">
+
+                <a href="index.html" class="sidebar-link active">
+                    <i data-lucide="house"></i>
+                    <span>Home</span>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="user-round"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="users"></i>
+                    <span>Friends</span>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="user-plus"></i>
+                    <span>Find People</span>
+                </a>
+
+                <a href="#" class="sidebar-link" data-open-messages>
+                    <i data-lucide="message-circle"></i>
+                    <span>Messages</span>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="bell"></i>
+                    <span>Notifications</span>
+                </a>
+
+                <a href="#stories" class="sidebar-link" data-feature-nav="Stories">
+                    <i data-lucide="clock"></i>
+                    <span>Stories</span>
+                </a>
+
+                <a href="#moments" class="sidebar-link" data-feature-nav="Moments">
+                    <i data-lucide="play-circle"></i>
+                    <span>Moments</span>
+                </a>
+
+                <a href="#posts" class="sidebar-link" data-feature-nav="Posts">
+                    <i data-lucide="file-text"></i>
+                    <span>Posts</span>
+                </a>
+
+                <a href="#live" class="sidebar-link" data-feature-nav="Live">
+                    <i data-lucide="radio"></i>
+                    <span>Live</span>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="bookmark"></i>
+                    <span>Saved Posts</span>
+                </a>
+
+                <a href="#groups" class="sidebar-link" data-feature-nav="Groups">
+                    <i data-lucide="users-round"></i>
+                    <span>Groups</span>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="globe"></i>
+                    <span>Communities</span>
+                </a>
+
+            </nav>
+
+
+            <div class="sidebar-bottom">
+
+                <a href="#settings" class="sidebar-link" data-open-settings>
+                    <i data-lucide="settings"></i>
+                    <span>Settings</span>
+                </a>
+
+                <a href="#" class="sidebar-link">
+                    <i data-lucide="help-circle"></i>
+                    <span>Help & Support</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+
+
+        <!-- CENTER FEED -->
+        <section class="feed-container">
+
+
+            <!-- WELCOME SECTION -->
+            <div class="welcome-section">
+
+                <div>
+                    <p class="welcome-label">YOUR SOCIAL SPACE</p>
+                    <h1>Connect with the world.</h1>
+                    <p>Discover people, share moments and build communities.</p>
+                </div>
+
+            </div>
+
+
+
+            <!-- STORIES -->
+            <section class="stories-section">
+
+                <div class="section-heading">
+                    <h2>Stories</h2>
+                    <a href="#">See all</a>
+                </div>
+
+                <div class="stories-list">
+
+                    <button class="story-item create-story">
+                        <div class="story-image">
+                            <i data-lucide="plus"></i>
+                        </div>
+                        <span>Create story</span>
+                    </button>
+
+                    <div class="story-item">
+                        <div class="story-image story-placeholder">
+                            <i data-lucide="user-round"></i>
+                        </div>
+                        <span>Discover</span>
+                    </div>
+
+                    <div class="story-item">
+                        <div class="story-image story-placeholder">
+                            <i data-lucide="user-round"></i>
+                        </div>
+                        <span>Friends</span>
+                    </div>
+
+                    <div class="story-item">
+                        <div class="story-image story-placeholder">
+                            <i data-lucide="user-round"></i>
+                        </div>
+                        <span>Explore</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- POST COMPOSER -->
+            <section class="post-composer">
+
+                <div class="composer-top">
+
+                    <div class="composer-avatar">
+                        <i data-lucide="user-round"></i>
+                    </div>
+
+                    <button class="composer-input" id="openPostComposer">
+                        What's happening? Share something...
+                    </button>
+
+                </div>
+
+
+                <div class="composer-divider"></div>
+
+
+                <div class="composer-actions">
+
+                    <button type="button" id="addPhotoButton">
+                        <i data-lucide="image"></i>
+                        <span>Photo</span>
+                    </button>
+
+                    <button type="button" id="addVideoButton">
+                        <i data-lucide="video"></i>
+                        <span>Video</span>
+                    </button>
+
+                    <button type="button" id="addFeelingButton">
+                        <i data-lucide="smile"></i>
+                        <span>Feeling</span>
+                    </button>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- FEED FILTERS -->
+            <div class="feed-filters">
+
+                <button class="filter-button active" data-filter="for-you">
+                    For You
+                </button>
+
+                <button class="filter-button" data-filter="following">
+                    Following
+                </button>
+
+                <button class="filter-button" data-filter="latest">
+                    Latest
+                </button>
+
+            </div>
+
+
+
+            <!-- POSTS FEED -->
+            <section class="posts-feed" id="postsFeed">
+
+                <!-- Posts will be loaded here using JavaScript and Supabase -->
+
+                <div class="empty-feed">
+
+                    <div class="empty-feed-icon">
+                        <i data-lucide="users-round"></i>
+                    </div>
+
+                    <h2>Your feed starts here</h2>
+
+                    <p>
+                        Follow people, discover communities and connect
+                        with others to see their posts here.
+                    </p>
+
+                    <a href="register.html" class="signup-button">
+                        Join LET'S CONNECT
+                    </a>
+
+                </div>
+
+            </section>
+
+
+        </section>
+
+
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="right-sidebar">
+
+
+            <!-- PEOPLE SUGGESTIONS -->
+            <section class="right-section">
+
+                <div class="section-heading">
+                    <h2>People you may know</h2>
+                    <a href="#">See all</a>
+                </div>
+
+                <div id="suggestedPeople">
+
+                    <div class="suggestion-placeholder">
+                        <i data-lucide="users"></i>
+                        <p>Discover people who share your interests.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- TRENDING -->
+            <section class="right-section">
+
+                <div class="section-heading">
+                    <h2>Trending topics</h2>
+                    <a href="#">Explore</a>
+                </div>
+
+                <div class="trending-list" id="trendingTopics">
+
+                    <div class="trending-placeholder">
+                        <span>#</span>
+                        <p>Trending topics will appear here.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- ONLINE FRIENDS -->
+            <section class="right-section">
+
+                <div class="section-heading">
+                    <h2>Online friends</h2>
+                    <span class="online-indicator"></span>
+                </div>
+
+                <div id="onlineFriends">
+
+                    <p class="empty-message">
+                        Your online friends will appear here.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="sidebar-footer">
+
+                <a href="#">About</a>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Help</a>
+
+                <p>© 2026 LET'S CONNECT</p>
+
+            </footer>
+
+        </aside>
+
+
+    </main>
+
+
+    <!-- CENTRAL SETTINGS PANEL -->
+    <div id="settingsModal" class="lc-settings-modal" aria-hidden="true">
+      <div class="lc-settings-backdrop" data-close-settings></div>
+      <section class="lc-settings-window" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <header class="lc-settings-header">
+          <div><p class="lc-settings-eyebrow">YOUR ACCOUNT</p><h2 id="settingsTitle">Settings & preferences</h2></div>
+          <button type="button" class="lc-settings-close" aria-label="Close settings" data-close-settings><i data-lucide="x"></i></button>
+        </header>
+        <div class="lc-settings-layout">
+          <nav class="lc-settings-nav" aria-label="Settings sections">
+            <button type="button" class="active" data-settings-tab="general"><i data-lucide="sliders-horizontal"></i><span>General</span></button>
+            <button type="button" data-settings-tab="appearance"><i data-lucide="palette"></i><span>Appearance</span></button>
+            <button type="button" data-settings-tab="language"><i data-lucide="languages"></i><span>Language</span></button>
+            <button type="button" data-settings-tab="notifications"><i data-lucide="bell"></i><span>Notifications</span></button>
+            <button type="button" data-settings-tab="privacy"><i data-lucide="shield-check"></i><span>Privacy</span></button>
+          </nav>
+          <div class="lc-settings-content">
+            <section class="lc-settings-pane active" data-settings-pane="general">
+              <h3>General preferences</h3><p class="lc-settings-description">Manage your account and platform preferences.</p>
+              <div class="lc-settings-account-card"><div class="lc-settings-account-avatar" id="lcSettingsAvatar">LC</div><div><strong id="lcSettingsFullName">LET'S CONNECT member</strong><span id="lcSettingsUsername">@member</span><small>Email address is private and never shown on your public profile.</small></div></div>
+              <div class="lc-settings-row"><div><strong>Theme</strong><span>Choose light, dark, or follow your device.</span></div><button type="button" class="lc-settings-inline" data-settings-tab="appearance">Manage <i data-lucide="chevron-right"></i></button></div>
+              <div class="lc-settings-row"><div><strong>Language</strong><span>Choose the language used for supported interface labels.</span></div><button type="button" class="lc-settings-inline" data-settings-tab="language">Manage <i data-lucide="chevron-right"></i></button></div>
+            </section>
+            <section class="lc-settings-pane" data-settings-pane="appearance">
+              <h3>Appearance</h3><p class="lc-settings-description">Personalize your interface.</p>
+              <div class="lc-theme-options">
+                <label class="lc-theme-option"><input type="radio" name="lcThemeChoice" value="light"><span class="lc-theme-preview lc-theme-preview-light"><i data-lucide="sun"></i></span><strong>Light</strong><small>Bright and clear</small></label>
+                <label class="lc-theme-option"><input type="radio" name="lcThemeChoice" value="dark"><span class="lc-theme-preview lc-theme-preview-dark"><i data-lucide="moon"></i></span><strong>Dark</strong><small>Easy on the eyes</small></label>
+                <label class="lc-theme-option"><input type="radio" name="lcThemeChoice" value="system"><span class="lc-theme-preview lc-theme-preview-system"><i data-lucide="monitor"></i></span><strong>System</strong><small>Use device setting</small></label>
+              </div>
+            </section>
+            <section class="lc-settings-pane" data-settings-pane="language">
+              <h3>Language and region</h3><p class="lc-settings-description">Select your preferred language. Your choice is saved on this device.</p>
+              <label class="lc-settings-field" for="lcLanguageSearch">Search languages</label>
+              <input id="lcLanguageSearch" class="lc-settings-select lc-language-search" type="search" placeholder="Type a language name…" autocomplete="off">
+              <label class="lc-settings-field" for="lcLanguageSelect">Choose your language</label>
+              <select id="lcLanguageSelect" class="lc-settings-select" size="8"><option value="en">English (United States)</option><option value="sw">Kiswahili</option></select>
+              <p class="lc-settings-footnote">Some pages and features may remain in English while translations are being completed.</p>
+            </section>
+            <section class="lc-settings-pane" data-settings-pane="notifications">
+              <h3>Notifications</h3><p class="lc-settings-description">Choose notification preferences for this device.</p>
+              <label class="lc-settings-toggle-row"><span><strong>Likes and comments</strong><small>Activity on your posts</small></span><input type="checkbox" id="lcNotifyActivity" checked></label>
+              <label class="lc-settings-toggle-row"><span><strong>Messages</strong><small>New direct messages</small></span><input type="checkbox" id="lcNotifyMessages" checked></label>
+              <label class="lc-settings-toggle-row"><span><strong>Friend requests</strong><small>Requests to connect</small></span><input type="checkbox" id="lcNotifyFriends" checked></label>
+            </section>
+            <section class="lc-settings-pane" data-settings-pane="privacy">
+              <h3>Privacy</h3><p class="lc-settings-description">Review privacy preferences for your experience.</p>
+              <label class="lc-settings-toggle-row"><span><strong>Profile discoverability</strong><small>Choose whether your profile can be found in people search.</small></span><input type="checkbox" id="lcDiscoverable" checked></label>
+              <div class="lc-settings-notice"><i data-lucide="info"></i><span>Email addresses remain private. Public profile cards, posts, comments and chats identify members by username. Device preferences are stored locally until profile settings are added to your Supabase schema.</span></div>
+            </section>
+          </div>
+        </div>
+        <footer class="lc-settings-footer"><span id="lcSettingsSaved" role="status">Preferences are saved on this device.</span><button type="button" class="lc-settings-done" data-close-settings>Done</button></footer>
+      </section>
+    </div>
+
+    <div id="messagesModal" class="messages-modal" aria-hidden="true">
+      <div class="messages-backdrop" data-close-messages></div>
+      <section class="messages-window" role="dialog" aria-modal="true" aria-labelledby="messagesTitle">
+        <header class="messages-header">
+          <div><p class="messages-eyebrow">LET'S CONNECT</p><h2 id="messagesTitle">Messages</h2></div>
+          <div class="messages-header-actions">
+            <button type="button" id="newMessageButton" class="messages-new-button"><i data-lucide="square-pen"></i><span>New message</span></button>
+            <button type="button" class="messages-close-button" data-close-messages aria-label="Close messages"><i data-lucide="x"></i></button>
+          </div>
+        </header>
+        <div class="messages-body">
+          <aside class="messages-inbox">
+            <div class="messages-search"><i data-lucide="search"></i><input id="messagesSearch" type="search" placeholder="Search conversations or people..." autocomplete="off"></div>
+            <div class="messages-filter-tabs" role="tablist" aria-label="Message categories">
+              <button type="button" class="active" data-message-filter="all">All</button><button type="button" data-message-filter="unread">Unread</button><button type="button" data-message-filter="groups">Groups</button><button type="button" data-message-filter="requests">Requests</button>
+            </div>
+            <div id="messagesInboxList" class="messages-inbox-list"><div class="messages-state">Your conversations will appear here.</div></div>
+          </aside>
+          <section class="messages-chat">
+            <div id="messagesChatEmpty" class="messages-chat-empty">
+              <div class="messages-empty-icon"><i data-lucide="message-circle"></i></div><h3>Your conversations, all in one place</h3><p>Select a conversation or start a new message.</p>
+              <button type="button" id="startConversationButton" class="messages-primary-button">Start a conversation</button>
+            </div>
+            <div id="messagesChatActive" class="messages-chat-active" hidden>
+              <header class="messages-chat-header"><div class="messages-person-avatar" id="activeChatAvatar">LC</div><div class="messages-person-meta"><strong id="activeChatName">@member</strong><span id="activeChatStatus">LET'S CONNECT member</span></div><div class="messages-chat-tools"><button type="button" id="voiceCallButton" aria-label="Voice call" title="Voice call"><i data-lucide="phone"></i></button><button type="button" id="videoCallButton" aria-label="Video call" title="Video call"><i data-lucide="video"></i></button><button type="button" id="sharedMediaButton" aria-label="Shared media" title="Shared media"><i data-lucide="images"></i></button></div></header>
+              <div id="messagesThread" class="messages-thread" aria-live="polite"></div>
+              <form id="messageSendForm" class="messages-compose"><textarea id="messageInput" rows="1" maxlength="4000" placeholder="Write a message..." aria-label="Write a message"></textarea><button type="submit" id="sendMessageButton" class="messages-send-button" aria-label="Send message"><i data-lucide="send"></i></button></form>
+              <p class="messages-compose-note">Private messages are only visible to the conversation participants.</p>
+            </div>
+          </section>
+        </div>
+        <p id="messagesNotice" class="messages-notice" role="status"></p>
+      </section>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="app.js"></script>
+
+    <script>
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+
+
+    <nav class="lc-mobile-bottom-nav" aria-label="Mobile navigation">
+      <a href="index.html" class="active"><i data-lucide="house"></i><span>Home</span></a>
+      <button type="button" data-open-messages><i data-lucide="message-circle"></i><span>Messages</span></button>
+      <button type="button" id="lcBottomCreate"><i data-lucide="square-plus"></i><span>Create</span></button>
+      <button type="button" id="lcBottomNotifications"><i data-lucide="bell"></i><span>Notifications</span><b>3</b></button>
+      <a href="profile.html"><i data-lucide="user-round"></i><span>Profile</span></a>
+    </nav>
+    <div class="lc-drawer-scrim" id="lcDrawerScrim"></div>
+</body>
+</html>
