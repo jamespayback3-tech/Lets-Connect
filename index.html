@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +19,7 @@
       window.LETS_CONNECT_SUPABASE_URL = "https://ljmwecbdggvhmtvnntcn.supabase.co";
       window.LETS_CONNECT_SUPABASE_ANON_KEY = "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
     </script>
-    <!-- Lucide icons -->
+
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 
@@ -28,18 +29,19 @@
     <header class="top-header">
 
         <div class="header-left">
-            <button class="lc-menu-toggle" id="lcMenuToggle" type="button" aria-label="Open navigation menu"><i data-lucide="menu"></i></button>
+            <button class="lc-menu-toggle" id="lcMenuToggle"
+                    type="button" aria-label="Open navigation menu">
+                <i data-lucide="menu"></i>
+            </button>
+
             <a href="index.html" class="brand-logo">
                 LET'S <span>CONNECT</span>
             </a>
 
             <div class="search-container">
                 <i data-lucide="search"></i>
-                <input
-                    type="search"
-                    id="globalSearch"
-                    placeholder="Search people, posts and communities..."
-                >
+                <input type="search" id="globalSearch"
+                       placeholder="Search people, posts and communities...">
             </div>
         </div>
 
@@ -53,11 +55,13 @@
                 <i data-lucide="users"></i>
             </a>
 
-            <a href="#moments" class="nav-link" aria-label="Moments" data-feature-nav="Moments">
+            <a href="#moments" class="nav-link"
+               aria-label="Moments" data-feature-nav="Moments">
                 <i data-lucide="play-circle"></i>
             </a>
 
-            <a href="#" class="nav-link" aria-label="Messages" data-open-messages>
+            <a href="#" class="nav-link"
+               aria-label="Messages" data-open-messages>
                 <i data-lucide="message-circle"></i>
             </a>
 
@@ -66,26 +70,47 @@
         <div class="header-right">
 
             <button class="header-icon" id="notificationsButton"
-                    aria-label="Notifications">
+                    type="button" aria-label="Notifications">
                 <i data-lucide="bell"></i>
                 <span class="notification-dot"></span>
             </button>
 
-            <button class="header-icon" id="settingsButton" type="button"
-                    aria-label="Settings" title="Settings" data-open-settings>
+            <button class="header-icon" id="settingsButton"
+                    type="button" aria-label="Settings"
+                    title="Settings" data-open-settings>
                 <i data-lucide="settings"></i>
             </button>
 
             <button class="header-icon" id="themeButton"
-                    aria-label="Change theme" title="Quick theme switch">
+                    type="button" aria-label="Change theme"
+                    title="Quick theme switch">
                 <i data-lucide="moon"></i>
             </button>
 
-            <a href="login.html" class="login-button">
+            <!-- FUNCTIONAL PROFILE NAVIGATION -->
+            <a href="login.html"
+               class="nav-profile-link"
+               id="navProfileLink"
+               aria-label="Open my profile"
+               title="My Profile">
+
+                <img
+                    src="https://placehold.co/100x100/ece4ff/7542d8?text=LC"
+                    alt="My profile photo"
+                    class="nav-profile-avatar"
+                    id="navProfileAvatar">
+
+                <span class="nav-profile-label" id="navProfileUsername">
+                    Profile
+                </span>
+
+            </a>
+
+            <a href="login.html" class="login-button" id="headerLoginButton">
                 Log in
             </a>
 
-            <a href="register.html" class="signup-button">
+            <a href="register.html" class="signup-button" id="headerSignupButton">
                 Sign up
             </a>
 
@@ -97,23 +122,29 @@
     <!-- MAIN APPLICATION LAYOUT -->
     <main class="main-layout">
 
-
         <!-- LEFT SIDEBAR -->
         <aside class="left-sidebar">
 
             <section class="sidebar-profile">
 
-                <div class="profile-avatar">
-                    <i data-lucide="user-round"></i>
-                </div>
+                <!-- Clickable sidebar profile photo -->
+                <a href="login.html"
+                   class="sidebar-profile-link"
+                   id="sidebarProfileLink"
+                   aria-label="Open my profile">
+
+                    <div class="profile-avatar" id="sidebarProfileAvatar">
+                        <i data-lucide="user-round"></i>
+                    </div>
+
+                </a>
 
                 <div class="profile-information">
-                    <h3>Welcome to LET'S CONNECT</h3>
-                    <p>Connect with people around you.</p>
+                    <h3 id="sidebarProfileName">Welcome to LET'S CONNECT</h3>
+                    <p id="sidebarProfileUsername">Connect with people around you.</p>
                 </div>
 
             </section>
-
 
             <nav class="sidebar-navigation">
 
@@ -122,7 +153,10 @@
                     <span>Home</span>
                 </a>
 
-                <a href="#" class="sidebar-link">
+                <!-- Functional My Profile link -->
+                <a href="login.html"
+                   class="sidebar-link"
+                   id="sidebarMyProfileLink">
                     <i data-lucide="user-round"></i>
                     <span>My Profile</span>
                 </a>
@@ -147,22 +181,26 @@
                     <span>Notifications</span>
                 </a>
 
-                <a href="#stories" class="sidebar-link" data-feature-nav="Stories">
+                <a href="#stories" class="sidebar-link"
+                   data-feature-nav="Stories">
                     <i data-lucide="clock"></i>
                     <span>Stories</span>
                 </a>
 
-                <a href="#moments" class="sidebar-link" data-feature-nav="Moments">
+                <a href="#moments" class="sidebar-link"
+                   data-feature-nav="Moments">
                     <i data-lucide="play-circle"></i>
                     <span>Moments</span>
                 </a>
 
-                <a href="#posts" class="sidebar-link" data-feature-nav="Posts">
+                <a href="#posts" class="sidebar-link"
+                   data-feature-nav="Posts">
                     <i data-lucide="file-text"></i>
                     <span>Posts</span>
                 </a>
 
-                <a href="#live" class="sidebar-link" data-feature-nav="Live">
+                <a href="#live" class="sidebar-link"
+                   data-feature-nav="Live">
                     <i data-lucide="radio"></i>
                     <span>Live</span>
                 </a>
@@ -172,7 +210,8 @@
                     <span>Saved Posts</span>
                 </a>
 
-                <a href="#groups" class="sidebar-link" data-feature-nav="Groups">
+                <a href="#groups" class="sidebar-link"
+                   data-feature-nav="Groups">
                     <i data-lucide="users-round"></i>
                     <span>Groups</span>
                 </a>
@@ -183,7 +222,6 @@
                 </a>
 
             </nav>
-
 
             <div class="sidebar-bottom">
 
@@ -202,26 +240,19 @@
         </aside>
 
 
-
         <!-- CENTER FEED -->
         <section class="feed-container">
 
-
-            <!-- WELCOME SECTION -->
             <div class="welcome-section">
-
                 <div>
                     <p class="welcome-label">YOUR SOCIAL SPACE</p>
                     <h1>Connect with the world.</h1>
                     <p>Discover people, share moments and build communities.</p>
                 </div>
-
             </div>
 
-
-
             <!-- STORIES -->
-            <section class="stories-section">
+            <section class="stories-section" id="stories">
 
                 <div class="section-heading">
                     <h2>Stories</h2>
@@ -230,7 +261,7 @@
 
                 <div class="stories-list">
 
-                    <button class="story-item create-story">
+                    <button class="story-item create-story" type="button">
                         <div class="story-image">
                             <i data-lucide="plus"></i>
                         </div>
@@ -262,26 +293,23 @@
 
             </section>
 
-
-
             <!-- POST COMPOSER -->
             <section class="post-composer">
 
                 <div class="composer-top">
 
-                    <div class="composer-avatar">
+                    <div class="composer-avatar" id="composerAvatar">
                         <i data-lucide="user-round"></i>
                     </div>
 
-                    <button class="composer-input" id="openPostComposer">
+                    <button class="composer-input" id="openPostComposer"
+                            type="button">
                         What's happening? Share something...
                     </button>
 
                 </div>
 
-
                 <div class="composer-divider"></div>
-
 
                 <div class="composer-actions">
 
@@ -304,8 +332,6 @@
 
             </section>
 
-
-
             <!-- FEED FILTERS -->
             <div class="feed-filters">
 
@@ -323,12 +349,8 @@
 
             </div>
 
-
-
             <!-- POSTS FEED -->
             <section class="posts-feed" id="postsFeed">
-
-                <!-- Posts will be loaded here using JavaScript and Supabase -->
 
                 <div class="empty-feed">
 
@@ -351,16 +373,12 @@
 
             </section>
 
-
         </section>
-
 
 
         <!-- RIGHT SIDEBAR -->
         <aside class="right-sidebar">
 
-
-            <!-- PEOPLE SUGGESTIONS -->
             <section class="right-section">
 
                 <div class="section-heading">
@@ -369,19 +387,14 @@
                 </div>
 
                 <div id="suggestedPeople">
-
                     <div class="suggestion-placeholder">
                         <i data-lucide="users"></i>
                         <p>Discover people who share your interests.</p>
                     </div>
-
                 </div>
 
             </section>
 
-
-
-            <!-- TRENDING -->
             <section class="right-section">
 
                 <div class="section-heading">
@@ -390,19 +403,14 @@
                 </div>
 
                 <div class="trending-list" id="trendingTopics">
-
                     <div class="trending-placeholder">
                         <span>#</span>
                         <p>Trending topics will appear here.</p>
                     </div>
-
                 </div>
 
             </section>
 
-
-
-            <!-- ONLINE FRIENDS -->
             <section class="right-section">
 
                 <div class="section-heading">
@@ -411,17 +419,13 @@
                 </div>
 
                 <div id="onlineFriends">
-
                     <p class="empty-message">
                         Your online friends will appear here.
                     </p>
-
                 </div>
 
             </section>
 
-
-            <!-- FOOTER -->
             <footer class="sidebar-footer">
 
                 <a href="#">About</a>
@@ -434,7 +438,6 @@
             </footer>
 
         </aside>
-
 
     </main>
 
@@ -495,6 +498,8 @@
       </section>
     </div>
 
+
+    <!-- MESSAGES MODAL -->
     <div id="messagesModal" class="messages-modal" aria-hidden="true">
       <div class="messages-backdrop" data-close-messages></div>
       <section class="messages-window" role="dialog" aria-modal="true" aria-labelledby="messagesTitle">
@@ -530,23 +535,57 @@
       </section>
     </div>
 
+
     <!-- JAVASCRIPT -->
     <script src="app.js"></script>
 
+    <!-- Lucide icons -->
     <script>
         if (window.lucide) {
             lucide.createIcons();
         }
     </script>
 
-
+    <!-- MOBILE BOTTOM NAVIGATION -->
     <nav class="lc-mobile-bottom-nav" aria-label="Mobile navigation">
-      <a href="index.html" class="active"><i data-lucide="house"></i><span>Home</span></a>
-      <button type="button" data-open-messages><i data-lucide="message-circle"></i><span>Messages</span></button>
-      <button type="button" id="lcBottomCreate"><i data-lucide="square-plus"></i><span>Create</span></button>
-      <button type="button" id="lcBottomNotifications"><i data-lucide="bell"></i><span>Notifications</span><b>3</b></button>
-      <a href="profile.html"><i data-lucide="user-round"></i><span>Profile</span></a>
+
+      <a href="index.html" class="active">
+        <i data-lucide="house"></i>
+        <span>Home</span>
+      </a>
+
+      <button type="button" data-open-messages>
+        <i data-lucide="message-circle"></i>
+        <span>Messages</span>
+      </button>
+
+      <button type="button" id="lcBottomCreate">
+        <i data-lucide="square-plus"></i>
+        <span>Create</span>
+      </button>
+
+      <button type="button" id="lcBottomNotifications">
+        <i data-lucide="bell"></i>
+        <span>Notifications</span>
+        <b>3</b>
+      </button>
+
+      <!-- Functional mobile profile icon -->
+      <a href="login.html"
+         id="lcBottomProfileLink"
+         aria-label="Open my profile">
+        <img
+            src="https://placehold.co/100x100/ece4ff/7542d8?text=LC"
+            alt="My profile photo"
+            class="nav-profile-avatar"
+            id="lcBottomProfileAvatar">
+        <span>Profile</span>
+      </a>
+
     </nav>
+
     <div class="lc-drawer-scrim" id="lcDrawerScrim"></div>
+
 </body>
 </html>
+```
