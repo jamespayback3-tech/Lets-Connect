@@ -1548,3 +1548,182 @@ body { background:linear-gradient(180deg,#f1eaff 0,#faf8ff 260px,var(--backgroun
 .messages-filter-tabs{display:flex;gap:6px;padding:8px 0;overflow-x:auto}.messages-filter-tabs button{border:0;border-radius:18px;padding:8px 12px;background:var(--primary-light);color:var(--text);font-weight:650;white-space:nowrap}.messages-filter-tabs button.active{background:var(--primary);color:white}.messages-chat-tools{display:flex;gap:5px;margin-left:auto}.messages-chat-tools button{width:34px;height:34px;border:0;border-radius:9px;background:var(--primary-light);color:var(--primary);display:grid;place-items:center}.messages-chat-tools svg{width:18px;height:18px}
 .username-handle{color:var(--primary);font-weight:750}.post-author strong,.comment-item strong{color:var(--primary)}
 @media(max-width:760px){.lc-settings-modal{padding:0}.lc-settings-window{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.lc-settings-header{padding:14px 16px}.lc-settings-header h2{font-size:20px}.lc-settings-layout{grid-template-columns:120px minmax(0,1fr)}.lc-settings-nav{padding:8px}.lc-settings-nav button{font-size:12px;padding:10px 8px;gap:7px}.lc-settings-nav button span{line-height:1.15}.lc-settings-content{padding:14px}.lc-theme-options{grid-template-columns:1fr}.lc-theme-preview{height:42px}.lc-settings-footer{padding:12px 15px}.lc-settings-footer span{max-width:65%;}.messages-chat-tools button{width:30px;height:30px}}
+
+
+/* ==========================================
+   LET'S CONNECT — PROFILE LINKS
+========================================== */
+
+.post-profile-link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.post-username-link {
+    color: var(--text-color, #222);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.post-username-link:hover {
+    color: #7542d8;
+}
+
+.post-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #7542d8;
+    transition: transform 0.2s ease;
+}
+
+.post-avatar:hover {
+    transform: scale(1.06);
+}
+
+.post-user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* ==========================================
+   POSTS
+========================================== */
+
+.social-post {
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #eeeeee);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.post-content {
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    margin-bottom: 14px;
+}
+
+.social-post > img,
+.social-post > video {
+    width: 100%;
+    max-height: 550px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #f7f7f7;
+    margin-bottom: 15px;
+}
+
+.post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-top: 1px solid var(--border-color, #eeeeee);
+    padding-top: 12px;
+}
+
+.post-actions button {
+    background: transparent;
+    border: none;
+    color: var(--text-color, #333333);
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.post-actions button:hover {
+    background: #f0eaff;
+    color: #7542d8;
+}
+
+/* ==========================================
+   STORIES
+========================================== */
+
+.stories-list {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 12px 4px;
+}
+
+.story-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    min-width: 68px;
+}
+
+.story-image {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, #7542d8, #e1306c, #ffb347);
+}
+
+.story-image img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid white;
+}
+
+.story-item span {
+    font-size: 12px;
+    color: var(--text-color, #333333);
+    max-width: 70px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 600px) {
+    .social-post {
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .post-avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    .post-actions {
+        gap: 4px;
+    }
+
+    .post-actions button {
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    .story-image {
+        width: 56px;
+        height: 56px;
+    }
+}
