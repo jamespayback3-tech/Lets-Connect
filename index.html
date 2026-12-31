@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,585 +7,1322 @@
 
     <title>LET'S CONNECT — Connect. Share. Discover.</title>
 
-    <meta name="description"
-          content="LET'S CONNECT is a modern social networking platform to connect, share and discover people.">
-
+    <meta name="description" content="LET'S CONNECT is a social platform to connect with friends, share moments, discover people and build communities.">
     <meta name="theme-color" content="#ffffff">
 
     <link rel="stylesheet" href="style.css">
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-      window.LETS_CONNECT_SUPABASE_URL = "https://ljmwecbdggvhmtvnntcn.supabase.co";
-      window.LETS_CONNECT_SUPABASE_ANON_KEY = "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
-    </script>
-
+    <!-- Lucide icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- LET'S CONNECT Supabase configuration -->
+    <script>
+        window.LETS_CONNECT_SUPABASE_URL =
+            "https://ljmwecbdggvhmtvnntcn.supabase.co";
+
+        window.LETS_CONNECT_SUPABASE_ANON_KEY =
+            "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
+    </script>
 </head>
 
 <body>
 
-    <!-- APPLICATION HEADER -->
-    <header class="top-header">
+<!-- =========================
+     TOP NAVIGATION
+========================= -->
 
-        <div class="header-left">
-            <button class="lc-menu-toggle" id="lcMenuToggle"
-                    type="button" aria-label="Open navigation menu">
-                <i data-lucide="menu"></i>
+<header class="top-header" id="topHeader">
+
+    <div class="header-left">
+
+        <button class="icon-button mobile-menu-button"
+                id="mobileMenuButton"
+                aria-label="Open menu">
+            <i data-lucide="menu"></i>
+        </button>
+
+        <a href="index.html" class="brand-logo">
+            <span class="brand-icon">
+                <i data-lucide="users"></i>
+            </span>
+            <span>LET'S CONNECT</span>
+        </a>
+
+    </div>
+
+    <div class="header-search">
+        <i data-lucide="search"></i>
+        <input
+            type="search"
+            id="globalSearch"
+            placeholder="Search people, posts and communities..."
+            autocomplete="off"
+        >
+    </div>
+
+    <nav class="header-navigation">
+
+        <a href="#homeSection" class="header-nav-link active"
+           data-section="homeSection">
+            <i data-lucide="house"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="#friendsSection" class="header-nav-link"
+           data-section="friendsSection">
+            <i data-lucide="users"></i>
+            <span>Friends</span>
+        </a>
+
+        <a href="#storiesSection" class="header-nav-link"
+           data-section="storiesSection">
+            <i data-lucide="clapperboard"></i>
+            <span>Moments</span>
+        </a>
+
+        <button class="header-nav-link"
+                id="openMessagesButton">
+            <i data-lucide="message-circle"></i>
+            <span>Messages</span>
+        </button>
+
+    </nav>
+
+    <div class="header-actions">
+
+        <button class="icon-button"
+                id="openNotificationsButton"
+                aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span class="notification-count" id="notificationBadge"></span>
+        </button>
+
+        <button class="icon-button"
+                id="openSettingsButton"
+                aria-label="Settings">
+            <i data-lucide="settings"></i>
+        </button>
+
+        <button class="icon-button"
+                id="themeToggle"
+                aria-label="Toggle dark mode">
+            <i data-lucide="moon"></i>
+        </button>
+
+        <button class="header-profile"
+                id="headerProfileButton"
+                aria-label="Open profile">
+            <img
+                src="https://placehold.co/40x40/e9e1ff/7542d8?text=U"
+                alt="Your profile"
+                id="headerAvatar"
+            >
+        </button>
+
+        <a href="login.html" class="auth-link" id="loginLink">
+            Log in
+        </a>
+
+        <a href="register.html" class="auth-button" id="registerLink">
+            Sign up
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- =========================
+     MAIN APPLICATION
+========================= -->
+
+<div class="app-layout">
+
+    <!-- =========================
+         LEFT SIDEBAR
+    ========================= -->
+
+    <aside class="left-sidebar" id="leftSidebar">
+
+        <div class="sidebar-profile-card">
+
+            <img
+                src="https://placehold.co/80x80/e9e1ff/7542d8?text=U"
+                alt="Profile picture"
+                id="sidebarAvatar"
+                class="sidebar-avatar"
+            >
+
+            <div class="sidebar-profile-info">
+                <h3 id="sidebarUsername">Welcome!</h3>
+                <p id="sidebarHandle">@username</p>
+            </div>
+
+            <button class="icon-button"
+                    id="sidebarProfileMenu"
+                    aria-label="Profile menu">
+                <i data-lucide="more-horizontal"></i>
             </button>
 
-            <a href="index.html" class="brand-logo">
-                LET'S <span>CONNECT</span>
-            </a>
-
-            <div class="search-container">
-                <i data-lucide="search"></i>
-                <input type="search" id="globalSearch"
-                       placeholder="Search people, posts and communities...">
-            </div>
         </div>
 
-        <nav class="main-navigation">
+        <nav class="sidebar-navigation">
 
-            <a href="index.html" class="nav-link active" aria-label="Home">
+            <p class="sidebar-heading">MENU</p>
+
+            <a href="#homeSection" class="sidebar-link active"
+               data-section="homeSection">
                 <i data-lucide="house"></i>
+                <span>Home</span>
             </a>
 
-            <a href="#" class="nav-link" aria-label="Friends">
+            <a href="#profileSection" class="sidebar-link"
+               id="myProfileLink"
+               data-section="profileSection">
+                <i data-lucide="user-round"></i>
+                <span>My Profile</span>
+            </a>
+
+            <a href="#friendsSection" class="sidebar-link"
+               data-section="friendsSection">
                 <i data-lucide="users"></i>
+                <span>Friends</span>
             </a>
 
-            <a href="#moments" class="nav-link"
-               aria-label="Moments" data-feature-nav="Moments">
-                <i data-lucide="play-circle"></i>
+            <a href="#findPeopleSection" class="sidebar-link"
+               data-section="findPeopleSection">
+                <i data-lucide="user-search"></i>
+                <span>Find People</span>
             </a>
 
-            <a href="#" class="nav-link"
-               aria-label="Messages" data-open-messages>
+            <button class="sidebar-link" id="sidebarMessagesButton">
                 <i data-lucide="message-circle"></i>
+                <span>Messages</span>
+            </button>
+
+            <button class="sidebar-link"
+                    id="sidebarNotificationsButton">
+                <i data-lucide="bell"></i>
+                <span>Notifications</span>
+            </button>
+
+            <a href="#storiesSection" class="sidebar-link"
+               data-section="storiesSection">
+                <i data-lucide="circle-play"></i>
+                <span>Stories</span>
             </a>
+
+            <a href="#momentsSection" class="sidebar-link"
+               data-section="momentsSection">
+                <i data-lucide="images"></i>
+                <span>Moments</span>
+            </a>
+
+            <a href="#postsSection" class="sidebar-link"
+               data-section="postsSection">
+                <i data-lucide="newspaper"></i>
+                <span>Posts</span>
+            </a>
+
+            <a href="#liveSection" class="sidebar-link"
+               data-section="liveSection">
+                <i data-lucide="radio"></i>
+                <span>Live</span>
+            </a>
+
+            <a href="#savedSection" class="sidebar-link"
+               data-section="savedSection">
+                <i data-lucide="bookmark"></i>
+                <span>Saved</span>
+            </a>
+
+            <p class="sidebar-heading">COMMUNITY</p>
+
+            <a href="#groupsSection" class="sidebar-link"
+               data-section="groupsSection">
+                <i data-lucide="users-round"></i>
+                <span>Groups</span>
+            </a>
+
+            <a href="#communitiesSection" class="sidebar-link"
+               data-section="communitiesSection">
+                <i data-lucide="globe"></i>
+                <span>Communities</span>
+            </a>
+
+            <p class="sidebar-heading">PREFERENCES</p>
+
+            <button class="sidebar-link" id="sidebarSettingsButton">
+                <i data-lucide="settings"></i>
+                <span>Settings</span>
+            </button>
+
+            <a href="#helpSection" class="sidebar-link"
+               data-section="helpSection">
+                <i data-lucide="circle-help"></i>
+                <span>Help & Support</span>
+            </a>
+
+            <button class="sidebar-link logout-link"
+                    id="logoutButton">
+                <i data-lucide="log-out"></i>
+                <span>Log out</span>
+            </button>
 
         </nav>
 
-        <div class="header-right">
+        <div class="sidebar-footer">
+            <p>LET'S CONNECT</p>
+            <span>Connect. Share. Discover.</span>
+            <small>© 2026 LET'S CONNECT</small>
+        </div>
 
-            <button class="header-icon" id="notificationsButton"
-                    type="button" aria-label="Notifications">
-                <i data-lucide="bell"></i>
-                <span class="notification-dot"></span>
+    </aside>
+
+
+    <!-- =========================
+         MAIN FEED
+    ========================= -->
+
+    <main class="main-content" id="homeSection">
+
+        <section class="welcome-section">
+
+            <div>
+                <p class="welcome-subtitle">YOUR SOCIAL SPACE</p>
+                <h1 id="welcomeHeading">Connect with your world.</h1>
+                <p>Discover people, share moments and stay connected.</p>
+            </div>
+
+            <button class="primary-button"
+                    id="welcomeCreatePostButton">
+                <i data-lucide="plus"></i>
+                Create post
             </button>
 
-            <button class="header-icon" id="settingsButton"
-                    type="button" aria-label="Settings"
-                    title="Settings" data-open-settings>
-                <i data-lucide="settings"></i>
-            </button>
+        </section>
 
-            <button class="header-icon" id="themeButton"
-                    type="button" aria-label="Change theme"
-                    title="Quick theme switch">
-                <i data-lucide="moon"></i>
-            </button>
 
-            <!-- FUNCTIONAL PROFILE NAVIGATION -->
-            <a href="login.html"
-               class="nav-profile-link"
-               id="navProfileLink"
-               aria-label="Open my profile"
-               title="My Profile">
+        <!-- =========================
+             STORIES
+        ========================= -->
+
+        <section class="stories-section" id="storiesSection">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Stories</h2>
+                    <p>See what's happening around you.</p>
+                </div>
+
+                <a href="#storiesSection" id="viewAllStories">
+                    View all
+                </a>
+            </div>
+
+            <div class="stories-list" id="storiesList">
+
+                <button class="story-card create-story"
+                        id="createStoryButton">
+
+                    <div class="story-image-wrapper">
+                        <img
+                            src="https://placehold.co/100x140/e9e1ff/7542d8?text=You"
+                            alt="Your story"
+                            id="createStoryAvatar"
+                        >
+
+                        <span class="create-story-icon">
+                            <i data-lucide="plus"></i>
+                        </span>
+                    </div>
+
+                    <span>Create story</span>
+
+                </button>
+
+                <!-- Stories created by users are rendered here. -->
+
+            </div>
+
+            <input
+                type="file"
+                id="storyFileInput"
+                accept="image/*,video/*"
+                hidden
+            >
+
+        </section>
+
+
+        <!-- =========================
+             POST COMPOSER
+        ========================= -->
+
+        <section class="post-composer" id="postComposer">
+
+            <div class="composer-top">
 
                 <img
-                    src="https://placehold.co/100x100/ece4ff/7542d8?text=LC"
-                    alt="My profile photo"
-                    class="nav-profile-avatar"
-                    id="navProfileAvatar">
+                    src="https://placehold.co/48x48/e9e1ff/7542d8?text=U"
+                    alt="Your avatar"
+                    id="composerAvatar"
+                    class="composer-avatar"
+                >
 
-                <span class="nav-profile-label" id="navProfileUsername">
-                    Profile
-                </span>
+                <button class="composer-input"
+                        id="openPostComposer">
+                    What's on your mind?
+                </button>
 
-            </a>
+            </div>
 
-            <a href="login.html" class="login-button" id="headerLoginButton">
-                Log in
-            </a>
+            <div class="composer-actions">
 
-            <a href="register.html" class="signup-button" id="headerSignupButton">
-                Sign up
-            </a>
+                <button class="composer-action"
+                        id="addPhotoButton">
+                    <i data-lucide="image"></i>
+                    <span>Photo</span>
+                </button>
+
+                <button class="composer-action"
+                        id="addVideoButton">
+                    <i data-lucide="video"></i>
+                    <span>Video</span>
+                </button>
+
+                <button class="composer-action"
+                        id="addFeelingButton">
+                    <i data-lucide="smile"></i>
+                    <span>Feeling</span>
+                </button>
+
+            </div>
+
+            <input
+                type="file"
+                id="postPhotoInput"
+                accept="image/*"
+                multiple
+                hidden
+            >
+
+            <input
+                type="file"
+                id="postVideoInput"
+                accept="video/*"
+                hidden
+            >
+
+        </section>
+
+
+        <!-- =========================
+             POST CREATION MODAL
+        ========================= -->
+
+        <div class="modal-overlay"
+             id="createPostModal"
+             aria-hidden="true">
+
+            <div class="modal-content post-modal">
+
+                <div class="modal-header">
+                    <h2>Create post</h2>
+
+                    <button class="icon-button"
+                            id="closePostModal"
+                            aria-label="Close">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+
+                <form id="createPostForm">
+
+                    <div class="post-author">
+
+                        <img
+                            src="https://placehold.co/48x48/e9e1ff/7542d8?text=U"
+                            alt="Your avatar"
+                            id="postModalAvatar"
+                        >
+
+                        <div>
+                            <strong id="postModalUsername">Your profile</strong>
+
+                            <select id="postPrivacy" name="privacy">
+                                <option value="public">Public</option>
+                                <option value="friends">Friends</option>
+                                <option value="private">Only me</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <textarea
+                        id="postContent"
+                        name="content"
+                        placeholder="What's on your mind?"
+                        rows="5"
+                    ></textarea>
+
+                    <div id="postMediaPreview"
+                         class="post-media-preview"></div>
+
+                    <div class="post-modal-actions">
+
+                        <span>Add to your post</span>
+
+                        <button type="button" id="modalAddPhotoButton">
+                            <i data-lucide="image"></i>
+                        </button>
+
+                        <button type="button" id="modalAddVideoButton">
+                            <i data-lucide="video"></i>
+                        </button>
+
+                        <button type="button" id="modalAddFeelingButton">
+                            <i data-lucide="smile"></i>
+                        </button>
+
+                    </div>
+
+                    <button type="submit"
+                            class="primary-button publish-post-button"
+                            id="publishPostButton">
+                        Publish
+                    </button>
+
+                </form>
+
+            </div>
 
         </div>
 
-    </header>
 
+        <!-- =========================
+             FEED FILTERS
+        ========================= -->
 
-    <!-- MAIN APPLICATION LAYOUT -->
-    <main class="main-layout">
+        <section class="feed-section" id="postsSection">
 
-        <!-- LEFT SIDEBAR -->
-        <aside class="left-sidebar">
-
-            <section class="sidebar-profile">
-
-                <!-- Clickable sidebar profile photo -->
-                <a href="login.html"
-                   class="sidebar-profile-link"
-                   id="sidebarProfileLink"
-                   aria-label="Open my profile">
-
-                    <div class="profile-avatar" id="sidebarProfileAvatar">
-                        <i data-lucide="user-round"></i>
-                    </div>
-
-                </a>
-
-                <div class="profile-information">
-                    <h3 id="sidebarProfileName">Welcome to LET'S CONNECT</h3>
-                    <p id="sidebarProfileUsername">Connect with people around you.</p>
-                </div>
-
-            </section>
-
-            <nav class="sidebar-navigation">
-
-                <a href="index.html" class="sidebar-link active">
-                    <i data-lucide="house"></i>
-                    <span>Home</span>
-                </a>
-
-                <!-- Functional My Profile link -->
-                <a href="login.html"
-                   class="sidebar-link"
-                   id="sidebarMyProfileLink">
-                    <i data-lucide="user-round"></i>
-                    <span>My Profile</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="users"></i>
-                    <span>Friends</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="user-plus"></i>
-                    <span>Find People</span>
-                </a>
-
-                <a href="#" class="sidebar-link" data-open-messages>
-                    <i data-lucide="message-circle"></i>
-                    <span>Messages</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="bell"></i>
-                    <span>Notifications</span>
-                </a>
-
-                <a href="#stories" class="sidebar-link"
-                   data-feature-nav="Stories">
-                    <i data-lucide="clock"></i>
-                    <span>Stories</span>
-                </a>
-
-                <a href="#moments" class="sidebar-link"
-                   data-feature-nav="Moments">
-                    <i data-lucide="play-circle"></i>
-                    <span>Moments</span>
-                </a>
-
-                <a href="#posts" class="sidebar-link"
-                   data-feature-nav="Posts">
-                    <i data-lucide="file-text"></i>
-                    <span>Posts</span>
-                </a>
-
-                <a href="#live" class="sidebar-link"
-                   data-feature-nav="Live">
-                    <i data-lucide="radio"></i>
-                    <span>Live</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="bookmark"></i>
-                    <span>Saved Posts</span>
-                </a>
-
-                <a href="#groups" class="sidebar-link"
-                   data-feature-nav="Groups">
-                    <i data-lucide="users-round"></i>
-                    <span>Groups</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="globe"></i>
-                    <span>Communities</span>
-                </a>
-
-            </nav>
-
-            <div class="sidebar-bottom">
-
-                <a href="#settings" class="sidebar-link" data-open-settings>
-                    <i data-lucide="settings"></i>
-                    <span>Settings</span>
-                </a>
-
-                <a href="#" class="sidebar-link">
-                    <i data-lucide="help-circle"></i>
-                    <span>Help & Support</span>
-                </a>
-
-            </div>
-
-        </aside>
-
-
-        <!-- CENTER FEED -->
-        <section class="feed-container">
-
-            <div class="welcome-section">
+            <div class="feed-heading">
                 <div>
-                    <p class="welcome-label">YOUR SOCIAL SPACE</p>
-                    <h1>Connect with the world.</h1>
-                    <p>Discover people, share moments and build communities.</p>
+                    <h2>Your Feed</h2>
+                    <p>Updates from your community.</p>
                 </div>
             </div>
 
-            <!-- STORIES -->
-            <section class="stories-section" id="stories">
-
-                <div class="section-heading">
-                    <h2>Stories</h2>
-                    <a href="#">See all</a>
-                </div>
-
-                <div class="stories-list">
-
-                    <button class="story-item create-story" type="button">
-                        <div class="story-image">
-                            <i data-lucide="plus"></i>
-                        </div>
-                        <span>Create story</span>
-                    </button>
-
-                    <div class="story-item">
-                        <div class="story-image story-placeholder">
-                            <i data-lucide="user-round"></i>
-                        </div>
-                        <span>Discover</span>
-                    </div>
-
-                    <div class="story-item">
-                        <div class="story-image story-placeholder">
-                            <i data-lucide="user-round"></i>
-                        </div>
-                        <span>Friends</span>
-                    </div>
-
-                    <div class="story-item">
-                        <div class="story-image story-placeholder">
-                            <i data-lucide="user-round"></i>
-                        </div>
-                        <span>Explore</span>
-                    </div>
-
-                </div>
-
-            </section>
-
-            <!-- POST COMPOSER -->
-            <section class="post-composer">
-
-                <div class="composer-top">
-
-                    <div class="composer-avatar" id="composerAvatar">
-                        <i data-lucide="user-round"></i>
-                    </div>
-
-                    <button class="composer-input" id="openPostComposer"
-                            type="button">
-                        What's happening? Share something...
-                    </button>
-
-                </div>
-
-                <div class="composer-divider"></div>
-
-                <div class="composer-actions">
-
-                    <button type="button" id="addPhotoButton">
-                        <i data-lucide="image"></i>
-                        <span>Photo</span>
-                    </button>
-
-                    <button type="button" id="addVideoButton">
-                        <i data-lucide="video"></i>
-                        <span>Video</span>
-                    </button>
-
-                    <button type="button" id="addFeelingButton">
-                        <i data-lucide="smile"></i>
-                        <span>Feeling</span>
-                    </button>
-
-                </div>
-
-            </section>
-
-            <!-- FEED FILTERS -->
             <div class="feed-filters">
 
-                <button class="filter-button active" data-filter="for-you">
-                    For You
+                <button class="feed-filter active"
+                        data-filter="for-you">
+                    For you
                 </button>
 
-                <button class="filter-button" data-filter="following">
+                <button class="feed-filter"
+                        data-filter="following">
                     Following
                 </button>
 
-                <button class="filter-button" data-filter="latest">
+                <button class="feed-filter"
+                        data-filter="latest">
                     Latest
                 </button>
 
             </div>
 
-            <!-- POSTS FEED -->
-            <section class="posts-feed" id="postsFeed">
+            <div id="postsFeed" class="posts-feed">
 
-                <div class="empty-feed">
-
-                    <div class="empty-feed-icon">
-                        <i data-lucide="users-round"></i>
-                    </div>
-
-                    <h2>Your feed starts here</h2>
-
-                    <p>
-                        Follow people, discover communities and connect
-                        with others to see their posts here.
-                    </p>
-
-                    <a href="register.html" class="signup-button">
-                        Join LET'S CONNECT
-                    </a>
-
+                <div class="feed-loading" id="feedLoading">
+                    <i data-lucide="loader-circle"></i>
+                    <p>Loading your feed...</p>
                 </div>
 
-            </section>
+            </div>
 
         </section>
-
-
-        <!-- RIGHT SIDEBAR -->
-        <aside class="right-sidebar">
-
-            <section class="right-section">
-
-                <div class="section-heading">
-                    <h2>People you may know</h2>
-                    <a href="#">See all</a>
-                </div>
-
-                <div id="suggestedPeople">
-                    <div class="suggestion-placeholder">
-                        <i data-lucide="users"></i>
-                        <p>Discover people who share your interests.</p>
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="right-section">
-
-                <div class="section-heading">
-                    <h2>Trending topics</h2>
-                    <a href="#">Explore</a>
-                </div>
-
-                <div class="trending-list" id="trendingTopics">
-                    <div class="trending-placeholder">
-                        <span>#</span>
-                        <p>Trending topics will appear here.</p>
-                    </div>
-                </div>
-
-            </section>
-
-            <section class="right-section">
-
-                <div class="section-heading">
-                    <h2>Online friends</h2>
-                    <span class="online-indicator"></span>
-                </div>
-
-                <div id="onlineFriends">
-                    <p class="empty-message">
-                        Your online friends will appear here.
-                    </p>
-                </div>
-
-            </section>
-
-            <footer class="sidebar-footer">
-
-                <a href="#">About</a>
-                <a href="#">Privacy</a>
-                <a href="#">Terms</a>
-                <a href="#">Help</a>
-
-                <p>© 2026 LET'S CONNECT</p>
-
-            </footer>
-
-        </aside>
 
     </main>
 
 
-    <!-- CENTRAL SETTINGS PANEL -->
-    <div id="settingsModal" class="lc-settings-modal" aria-hidden="true">
-      <div class="lc-settings-backdrop" data-close-settings></div>
-      <section class="lc-settings-window" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-        <header class="lc-settings-header">
-          <div><p class="lc-settings-eyebrow">YOUR ACCOUNT</p><h2 id="settingsTitle">Settings & preferences</h2></div>
-          <button type="button" class="lc-settings-close" aria-label="Close settings" data-close-settings><i data-lucide="x"></i></button>
-        </header>
-        <div class="lc-settings-layout">
-          <nav class="lc-settings-nav" aria-label="Settings sections">
-            <button type="button" class="active" data-settings-tab="general"><i data-lucide="sliders-horizontal"></i><span>General</span></button>
-            <button type="button" data-settings-tab="appearance"><i data-lucide="palette"></i><span>Appearance</span></button>
-            <button type="button" data-settings-tab="language"><i data-lucide="languages"></i><span>Language</span></button>
-            <button type="button" data-settings-tab="notifications"><i data-lucide="bell"></i><span>Notifications</span></button>
-            <button type="button" data-settings-tab="privacy"><i data-lucide="shield-check"></i><span>Privacy</span></button>
-          </nav>
-          <div class="lc-settings-content">
-            <section class="lc-settings-pane active" data-settings-pane="general">
-              <h3>General preferences</h3><p class="lc-settings-description">Manage your account and platform preferences.</p>
-              <div class="lc-settings-account-card"><div class="lc-settings-account-avatar" id="lcSettingsAvatar">LC</div><div><strong id="lcSettingsFullName">LET'S CONNECT member</strong><span id="lcSettingsUsername">@member</span><small>Email address is private and never shown on your public profile.</small></div></div>
-              <div class="lc-settings-row"><div><strong>Theme</strong><span>Choose light, dark, or follow your device.</span></div><button type="button" class="lc-settings-inline" data-settings-tab="appearance">Manage <i data-lucide="chevron-right"></i></button></div>
-              <div class="lc-settings-row"><div><strong>Language</strong><span>Choose the language used for supported interface labels.</span></div><button type="button" class="lc-settings-inline" data-settings-tab="language">Manage <i data-lucide="chevron-right"></i></button></div>
-            </section>
-            <section class="lc-settings-pane" data-settings-pane="appearance">
-              <h3>Appearance</h3><p class="lc-settings-description">Personalize your interface.</p>
-              <div class="lc-theme-options">
-                <label class="lc-theme-option"><input type="radio" name="lcThemeChoice" value="light"><span class="lc-theme-preview lc-theme-preview-light"><i data-lucide="sun"></i></span><strong>Light</strong><small>Bright and clear</small></label>
-                <label class="lc-theme-option"><input type="radio" name="lcThemeChoice" value="dark"><span class="lc-theme-preview lc-theme-preview-dark"><i data-lucide="moon"></i></span><strong>Dark</strong><small>Easy on the eyes</small></label>
-                <label class="lc-theme-option"><input type="radio" name="lcThemeChoice" value="system"><span class="lc-theme-preview lc-theme-preview-system"><i data-lucide="monitor"></i></span><strong>System</strong><small>Use device setting</small></label>
-              </div>
-            </section>
-            <section class="lc-settings-pane" data-settings-pane="language">
-              <h3>Language and region</h3><p class="lc-settings-description">Select your preferred language. Your choice is saved on this device.</p>
-              <label class="lc-settings-field" for="lcLanguageSearch">Search languages</label>
-              <input id="lcLanguageSearch" class="lc-settings-select lc-language-search" type="search" placeholder="Type a language name…" autocomplete="off">
-              <label class="lc-settings-field" for="lcLanguageSelect">Choose your language</label>
-              <select id="lcLanguageSelect" class="lc-settings-select" size="8"><option value="en">English (United States)</option><option value="sw">Kiswahili</option></select>
-              <p class="lc-settings-footnote">Some pages and features may remain in English while translations are being completed.</p>
-            </section>
-            <section class="lc-settings-pane" data-settings-pane="notifications">
-              <h3>Notifications</h3><p class="lc-settings-description">Choose notification preferences for this device.</p>
-              <label class="lc-settings-toggle-row"><span><strong>Likes and comments</strong><small>Activity on your posts</small></span><input type="checkbox" id="lcNotifyActivity" checked></label>
-              <label class="lc-settings-toggle-row"><span><strong>Messages</strong><small>New direct messages</small></span><input type="checkbox" id="lcNotifyMessages" checked></label>
-              <label class="lc-settings-toggle-row"><span><strong>Friend requests</strong><small>Requests to connect</small></span><input type="checkbox" id="lcNotifyFriends" checked></label>
-            </section>
-            <section class="lc-settings-pane" data-settings-pane="privacy">
-              <h3>Privacy</h3><p class="lc-settings-description">Review privacy preferences for your experience.</p>
-              <label class="lc-settings-toggle-row"><span><strong>Profile discoverability</strong><small>Choose whether your profile can be found in people search.</small></span><input type="checkbox" id="lcDiscoverable" checked></label>
-              <div class="lc-settings-notice"><i data-lucide="info"></i><span>Email addresses remain private. Public profile cards, posts, comments and chats identify members by username. Device preferences are stored locally until profile settings are added to your Supabase schema.</span></div>
-            </section>
-          </div>
-        </div>
-        <footer class="lc-settings-footer"><span id="lcSettingsSaved" role="status">Preferences are saved on this device.</span><button type="button" class="lc-settings-done" data-close-settings>Done</button></footer>
-      </section>
+    <!-- =========================
+         RIGHT SIDEBAR
+    ========================= -->
+
+    <aside class="right-sidebar">
+
+        <section class="right-sidebar-card"
+                 id="suggestedPeopleSection">
+
+            <div class="section-heading">
+                <h3>People you may know</h3>
+                <a href="#findPeopleSection">See all</a>
+            </div>
+
+            <div id="suggestedPeople">
+
+                <div class="sidebar-empty-state">
+                    <i data-lucide="users"></i>
+                    <p>Discover people to connect with.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="right-sidebar-card"
+                 id="trendingSection">
+
+            <div class="section-heading">
+                <h3>Trending topics</h3>
+                <i data-lucide="trending-up"></i>
+            </div>
+
+            <div id="trendingTopics">
+
+                <div class="trending-placeholder">
+                    <p>Explore what's popular in your community.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="right-sidebar-card"
+                 id="onlineFriendsSection">
+
+            <div class="section-heading">
+                <h3>Online friends</h3>
+                <span class="online-indicator"></span>
+            </div>
+
+            <div id="onlineFriends">
+
+                <div class="sidebar-empty-state">
+                    <i data-lucide="user-round"></i>
+                    <p>Your online friends will appear here.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </aside>
+
+</div>
+
+
+<!-- =========================
+     PROFILE SECTION
+========================= -->
+
+<section class="secondary-section"
+         id="profileSection"
+         hidden>
+
+    <div class="secondary-section-header">
+        <h1>My Profile</h1>
+        <button class="primary-button"
+                id="editProfileButton">
+            <i data-lucide="edit"></i>
+            Edit profile
+        </button>
     </div>
 
+    <div id="profilePageContent"></div>
 
-    <!-- MESSAGES MODAL -->
-    <div id="messagesModal" class="messages-modal" aria-hidden="true">
-      <div class="messages-backdrop" data-close-messages></div>
-      <section class="messages-window" role="dialog" aria-modal="true" aria-labelledby="messagesTitle">
-        <header class="messages-header">
-          <div><p class="messages-eyebrow">LET'S CONNECT</p><h2 id="messagesTitle">Messages</h2></div>
-          <div class="messages-header-actions">
-            <button type="button" id="newMessageButton" class="messages-new-button"><i data-lucide="square-pen"></i><span>New message</span></button>
-            <button type="button" class="messages-close-button" data-close-messages aria-label="Close messages"><i data-lucide="x"></i></button>
-          </div>
-        </header>
-        <div class="messages-body">
-          <aside class="messages-inbox">
-            <div class="messages-search"><i data-lucide="search"></i><input id="messagesSearch" type="search" placeholder="Search conversations or people..." autocomplete="off"></div>
-            <div class="messages-filter-tabs" role="tablist" aria-label="Message categories">
-              <button type="button" class="active" data-message-filter="all">All</button><button type="button" data-message-filter="unread">Unread</button><button type="button" data-message-filter="groups">Groups</button><button type="button" data-message-filter="requests">Requests</button>
-            </div>
-            <div id="messagesInboxList" class="messages-inbox-list"><div class="messages-state">Your conversations will appear here.</div></div>
-          </aside>
-          <section class="messages-chat">
-            <div id="messagesChatEmpty" class="messages-chat-empty">
-              <div class="messages-empty-icon"><i data-lucide="message-circle"></i></div><h3>Your conversations, all in one place</h3><p>Select a conversation or start a new message.</p>
-              <button type="button" id="startConversationButton" class="messages-primary-button">Start a conversation</button>
-            </div>
-            <div id="messagesChatActive" class="messages-chat-active" hidden>
-              <header class="messages-chat-header"><div class="messages-person-avatar" id="activeChatAvatar">LC</div><div class="messages-person-meta"><strong id="activeChatName">@member</strong><span id="activeChatStatus">LET'S CONNECT member</span></div><div class="messages-chat-tools"><button type="button" id="voiceCallButton" aria-label="Voice call" title="Voice call"><i data-lucide="phone"></i></button><button type="button" id="videoCallButton" aria-label="Video call" title="Video call"><i data-lucide="video"></i></button><button type="button" id="sharedMediaButton" aria-label="Shared media" title="Shared media"><i data-lucide="images"></i></button></div></header>
-              <div id="messagesThread" class="messages-thread" aria-live="polite"></div>
-              <form id="messageSendForm" class="messages-compose"><textarea id="messageInput" rows="1" maxlength="4000" placeholder="Write a message..." aria-label="Write a message"></textarea><button type="submit" id="sendMessageButton" class="messages-send-button" aria-label="Send message"><i data-lucide="send"></i></button></form>
-              <p class="messages-compose-note">Private messages are only visible to the conversation participants.</p>
-            </div>
-          </section>
-        </div>
-        <p id="messagesNotice" class="messages-notice" role="status"></p>
-      </section>
+</section>
+
+
+<!-- =========================
+     FRIENDS SECTION
+========================= -->
+
+<section class="secondary-section"
+         id="friendsSection"
+         hidden>
+
+    <div class="secondary-section-header">
+        <h1>Friends</h1>
+        <p>People you're connected with.</p>
     </div>
 
+    <div id="friendsList"></div>
 
-    <!-- JAVASCRIPT -->
-    <script src="app.js"></script>
+</section>
 
-    <!-- Lucide icons -->
-    <script>
-        if (window.lucide) {
-            lucide.createIcons();
-        }
-    </script>
 
-    <!-- MOBILE BOTTOM NAVIGATION -->
-    <nav class="lc-mobile-bottom-nav" aria-label="Mobile navigation">
+<!-- =========================
+     FIND PEOPLE SECTION
+========================= -->
 
-      <a href="index.html" class="active">
+<section class="secondary-section"
+         id="findPeopleSection"
+         hidden>
+
+    <div class="secondary-section-header">
+        <h1>Find People</h1>
+        <p>Discover new people and make connections.</p>
+    </div>
+
+    <input
+        type="search"
+        id="peopleSearchInput"
+        placeholder="Search by username..."
+    >
+
+    <div id="peopleSearchResults"></div>
+
+</section>
+
+
+<!-- =========================
+     MOMENTS SECTION
+========================= -->
+
+<section class="secondary-section"
+         id="momentsSection"
+         hidden>
+
+    <div class="secondary-section-header">
+        <h1>Moments</h1>
+        <p>Explore photos and videos shared by the community.</p>
+    </div>
+
+    <div id="momentsFeed"></div>
+
+</section>
+
+
+<!-- =========================
+     LIVE SECTION
+========================= -->
+
+<section class="secondary-section"
+         id="liveSection"
+         hidden>
+
+    <div class="secondary-section-header">
+        <h1>Live</h1>
+        <p>Discover live content from your community.</p>
+    </div>
+
+    <div id="liveContent"></div>
+
+</section>
+
+
+<!-- =========================
+     SAVED SECTION
+========================= -->
+
+<section class="secondary-section"
+         id="savedSection"
+         hidden>
+
+    <div class="secondary-section-header">
+        <h1>Saved posts</h1>
+        <p>Your bookmarked content.</p>
+    </div>
+
+    <div id="savedPosts"></div>
+
+</section>
+
+
+<!-- =========================
+     GROUPS SECTION
+========================= -->
+
+<section class="secondary-section"
+         id="groupsSection"
+         hidden>
+
+    <div class="secondary-section-header">
+        <h1>Groups</h1>
+        <p>Find people who share your interests.</p>
+    </div>
+
+    <div id="groupsList"></div>
+
+</section>
+
+
+<!-- =========================
+     COMMUNITIES SECTION
+========================= -->
+
+<section class="secondary-section"
+         id="communitiesSection"
+         hidden>
+
+    <div class="secondary-section-header">
+        <h1>Communities</h1>
+        <p>Join conversations and communities.</p>
+    </div>
+
+    <div id="communitiesList"></div>
+
+</section>
+
+
+<!-- =========================
+     HELP SECTION
+========================= -->
+
+<section class="secondary-section"
+         id="helpSection"
+         hidden>
+
+    <div class="secondary-section-header">
+        <h1>Help & Support</h1>
+        <p>Find help with your LET'S CONNECT account.</p>
+    </div>
+
+</section>
+
+
+<!-- =========================
+     SETTINGS MODAL
+========================= -->
+
+<div class="modal-overlay"
+     id="settingsModal"
+     aria-hidden="true">
+
+    <div class="modal-content settings-modal">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>Settings</h2>
+                <p>Manage your account and preferences.</p>
+            </div>
+
+            <button class="icon-button"
+                    id="closeSettingsButton"
+                    aria-label="Close settings">
+                <i data-lucide="x"></i>
+            </button>
+
+        </div>
+
+        <div class="settings-layout">
+
+            <nav class="settings-tabs">
+
+                <button class="settings-tab active"
+                        data-settings-tab="general">
+                    <i data-lucide="user-round"></i>
+                    General
+                </button>
+
+                <button class="settings-tab"
+                        data-settings-tab="appearance">
+                    <i data-lucide="palette"></i>
+                    Appearance
+                </button>
+
+                <button class="settings-tab"
+                        data-settings-tab="language">
+                    <i data-lucide="languages"></i>
+                    Language
+                </button>
+
+                <button class="settings-tab"
+                        data-settings-tab="notifications">
+                    <i data-lucide="bell"></i>
+                    Notifications
+                </button>
+
+                <button class="settings-tab"
+                        data-settings-tab="privacy">
+                    <i data-lucide="shield"></i>
+                    Privacy
+                </button>
+
+            </nav>
+
+
+            <div class="settings-content">
+
+                <section class="settings-panel active"
+                         id="settings-general">
+
+                    <h3>General settings</h3>
+
+                    <div class="settings-item">
+                        <div>
+                            <strong>Account information</strong>
+                            <p>Manage your profile details.</p>
+                        </div>
+
+                        <button class="secondary-button"
+                                id="settingsEditProfileButton">
+                            Edit profile
+                        </button>
+                    </div>
+
+                    <div class="settings-item">
+                        <div>
+                            <strong>Username</strong>
+                            <p>Your username is visible to other users.</p>
+                        </div>
+                        <span id="settingsUsername">@username</span>
+                    </div>
+
+                </section>
+
+
+                <section class="settings-panel"
+                         id="settings-appearance">
+
+                    <h3>Appearance</h3>
+
+                    <div class="settings-item">
+                        <div>
+                            <strong>Dark mode</strong>
+                            <p>Change the appearance of the platform.</p>
+                        </div>
+
+                        <label class="switch">
+                            <input type="checkbox" id="darkModeSetting">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-item">
+                        <div>
+                            <strong>Theme</strong>
+                            <p>Choose your preferred theme.</p>
+                        </div>
+
+                        <select id="themeSetting">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                            <option value="system">System default</option>
+                        </select>
+                    </div>
+
+                </section>
+
+
+                <section class="settings-panel"
+                         id="settings-language">
+
+                    <h3>Language</h3>
+
+                    <div class="settings-item">
+                        <div>
+                            <strong>Display language</strong>
+                            <p>Choose the language used in the interface.</p>
+                        </div>
+
+                        <select id="languageSetting">
+                            <option value="en">English</option>
+                            <option value="sw">Kiswahili</option>
+                        </select>
+                    </div>
+
+                </section>
+
+
+                <section class="settings-panel"
+                         id="settings-notifications">
+
+                    <h3>Notifications</h3>
+
+                    <div class="settings-item">
+                        <div>
+                            <strong>Push notifications</strong>
+                            <p>Receive updates about your account.</p>
+                        </div>
+
+                        <label class="switch">
+                            <input type="checkbox"
+                                   id="pushNotificationsSetting"
+                                   checked>
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-item">
+                        <div>
+                            <strong>Email notifications</strong>
+                            <p>Receive important updates by email.</p>
+                        </div>
+
+                        <label class="switch">
+                            <input type="checkbox"
+                                   id="emailNotificationsSetting"
+                                   checked>
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                </section>
+
+
+                <section class="settings-panel"
+                         id="settings-privacy">
+
+                    <h3>Privacy</h3>
+
+                    <div class="settings-item">
+                        <div>
+                            <strong>Profile discoverability</strong>
+                            <p>Allow other users to find your profile.</p>
+                        </div>
+
+                        <label class="switch">
+                            <input type="checkbox"
+                                   id="discoverabilitySetting"
+                                   checked>
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-item">
+                        <div>
+                            <strong>Private account</strong>
+                            <p>Control who can see your posts.</p>
+                        </div>
+
+                        <label class="switch">
+                            <input type="checkbox"
+                                   id="privateAccountSetting">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     MESSAGES MODAL
+========================= -->
+
+<div class="modal-overlay"
+     id="messagesModal"
+     aria-hidden="true">
+
+    <div class="modal-content messages-modal">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>Messages</h2>
+                <p>Stay connected with your friends.</p>
+            </div>
+
+            <button class="icon-button"
+                    id="closeMessagesButton"
+                    aria-label="Close messages">
+                <i data-lucide="x"></i>
+            </button>
+
+        </div>
+
+        <div class="messages-layout">
+
+            <aside class="messages-inbox">
+
+                <div class="message-search">
+                    <i data-lucide="search"></i>
+
+                    <input
+                        type="search"
+                        id="messageSearchInput"
+                        placeholder="Search conversations..."
+                    >
+                </div>
+
+                <div class="message-tabs">
+
+                    <button class="message-tab active"
+                            data-message-filter="all">
+                        All
+                    </button>
+
+                    <button class="message-tab"
+                            data-message-filter="unread">
+                        Unread
+                    </button>
+
+                </div>
+
+                <div id="messagesInbox">
+
+                    <div class="messages-empty-state">
+                        <i data-lucide="message-circle"></i>
+                        <p>Your conversations will appear here.</p>
+                    </div>
+
+                </div>
+
+            </aside>
+
+
+            <section class="active-chat"
+                     id="activeChat">
+
+                <div class="chat-empty-state"
+                     id="chatEmptyState">
+
+                    <i data-lucide="messages-square"></i>
+                    <h3>Your messages</h3>
+                    <p>Select a conversation to start chatting.</p>
+
+                </div>
+
+
+                <div class="chat-interface"
+                     id="chatInterface"
+                     hidden>
+
+                    <div class="chat-header">
+
+                        <img
+                            src="https://placehold.co/45x45/e9e1ff/7542d8?text=U"
+                            alt="Chat user"
+                            id="chatUserAvatar"
+                        >
+
+                        <div>
+                            <strong id="chatUserName">Username</strong>
+                            <span id="chatUserStatus">Conversation</span>
+                        </div>
+
+                    </div>
+
+                    <div class="chat-messages"
+                         id="chatMessages"></div>
+
+                    <form id="messageSendForm"
+                          class="message-send-form">
+
+                        <input
+                            type="text"
+                            id="messageInput"
+                            placeholder="Write a message..."
+                            autocomplete="off"
+                            required
+                        >
+
+                        <button type="submit"
+                                class="primary-button"
+                                id="sendMessageButton"
+                                aria-label="Send message">
+                            <i data-lucide="send"></i>
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     NOTIFICATIONS MODAL
+========================= -->
+
+<div class="modal-overlay"
+     id="notificationsModal"
+     aria-hidden="true">
+
+    <div class="modal-content notifications-modal">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>Notifications</h2>
+                <p>Stay updated with your activity.</p>
+            </div>
+
+            <button class="icon-button"
+                    id="closeNotificationsButton"
+                    aria-label="Close notifications">
+                <i data-lucide="x"></i>
+            </button>
+
+        </div>
+
+        <div id="notificationsList">
+
+            <div class="notifications-empty-state">
+                <i data-lucide="bell"></i>
+                <p>You're all caught up.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     EDIT PROFILE MODAL
+========================= -->
+
+<div class="modal-overlay"
+     id="editProfileModal"
+     aria-hidden="true">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>Edit profile</h2>
+
+            <button class="icon-button"
+                    id="closeEditProfileButton"
+                    aria-label="Close">
+                <i data-lucide="x"></i>
+            </button>
+
+        </div>
+
+        <form id="editProfileForm">
+
+            <label for="editFullName">Full name</label>
+            <input
+                type="text"
+                id="editFullName"
+                name="full_name"
+                placeholder="Your full name"
+            >
+
+            <label for="editUsername">Username</label>
+            <input
+                type="text"
+                id="editUsername"
+                name="username"
+                placeholder="Choose a username"
+            >
+
+            <label for="editBio">Bio</label>
+            <textarea
+                id="editBio"
+                name="bio"
+                rows="3"
+                placeholder="Tell people about yourself..."
+            ></textarea>
+
+            <label for="editLocation">Location</label>
+            <input
+                type="text"
+                id="editLocation"
+                name="location"
+                placeholder="Your location"
+            >
+
+            <label for="editAvatarInput">Profile photo</label>
+            <input
+                type="file"
+                id="editAvatarInput"
+                accept="image/*"
+            >
+
+            <label for="editCoverInput">Cover photo</label>
+            <input
+                type="file"
+                id="editCoverInput"
+                accept="image/*"
+            >
+
+            <button type="submit"
+                    class="primary-button"
+                    id="saveProfileButton">
+                Save changes
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     MOBILE BOTTOM NAVIGATION
+========================= -->
+
+<nav class="mobile-bottom-nav">
+
+    <a href="#homeSection"
+       class="mobile-nav-link active"
+       data-section="homeSection">
         <i data-lucide="house"></i>
         <span>Home</span>
-      </a>
+    </a>
 
-      <button type="button" data-open-messages>
+    <a href="#friendsSection"
+       class="mobile-nav-link"
+       data-section="friendsSection">
+        <i data-lucide="users"></i>
+        <span>Friends</span>
+    </a>
+
+    <button class="mobile-nav-link"
+            id="mobileCreatePostButton">
+        <i data-lucide="plus-circle"></i>
+        <span>Create</span>
+    </button>
+
+    <button class="mobile-nav-link"
+            id="mobileMessagesButton">
         <i data-lucide="message-circle"></i>
         <span>Messages</span>
-      </button>
+    </button>
 
-      <button type="button" id="lcBottomCreate">
-        <i data-lucide="square-plus"></i>
-        <span>Create</span>
-      </button>
-
-      <button type="button" id="lcBottomNotifications">
+    <button class="mobile-nav-link"
+            id="mobileNotificationsButton">
         <i data-lucide="bell"></i>
-        <span>Notifications</span>
-        <b>3</b>
-      </button>
+        <span>Alerts</span>
+    </button>
 
-      <!-- Functional mobile profile icon -->
-      <a href="login.html"
-         id="lcBottomProfileLink"
-         aria-label="Open my profile">
-        <img
-            src="https://placehold.co/100x100/ece4ff/7542d8?text=LC"
-            alt="My profile photo"
-            class="nav-profile-avatar"
-            id="lcBottomProfileAvatar">
+    <button class="mobile-nav-link"
+            id="mobileProfileButton">
+        <i data-lucide="user-round"></i>
         <span>Profile</span>
-      </a>
+    </button>
 
-    </nav>
+</nav>
 
-    <div class="lc-drawer-scrim" id="lcDrawerScrim"></div>
+
+<!-- =========================
+     JAVASCRIPT
+========================= -->
+
+<script type="module" src="app.js"></script>
+
+<script>
+    // Render Lucide icons already present in the HTML.
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    });
+</script>
 
 </body>
 </html>
-```
