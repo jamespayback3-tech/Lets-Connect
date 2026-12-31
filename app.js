@@ -2,16 +2,12 @@
    LET'S CONNECT — app.js
    Supabase Social Media Application
    ========================================================= */
-
 import { createClient } from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-/* SUPABASE CONFIGURATION */
-
 const SUPABASE_URL = "https://ljmwecbdggvhmtvnntcn.supabase.co";
 
-// Replace with your Supabase publishable/anon key.
-const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_KEY = "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
