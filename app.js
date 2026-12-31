@@ -1,26 +1,52 @@
+
 /* =========================================================
    LET'S CONNECT — app.js
-   Complete Supabase Social Media Application
+   Supabase Social Media Application
+   Authentication, Profiles, Posts, Stories and Following
    ========================================================= */
 
 import { createClient } from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SUPABASE_URL = "https://ljmwecbdggvhmtvnntcn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
+/* =========================================================
+   SUPABASE CONFIGURATION
+   ========================================================= */
+
+const SUPABASE_URL =
+    "https://ljmwecbdggvhmtvnntcn.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* GLOBAL VARIABLES */
+/* =========================================================
+   GLOBAL VARIABLES
+   ========================================================= */
+
 let currentUser = null;
 let currentProfile = null;
+let viewingProfile = null;
+
 let storyDraftFile = null;
 let storyDraftObjectURL = null;
 let activeStoryViewer = null;
 
+let activeProfileTab = "posts";
+
 const DEFAULT_PROFILE_AVATAR =
-    "https://placehold.co/100x100/ece4ff/7542d8?text=LC";
+    "https://placehold.co/150x150/ece4ff/7542d8?text=LC";
+
+const DEFAULT_COVER =
+    "https://placehold.co/1200x350/7542d8/ffffff?text=LET%27S+CONNECT";
 
 const $ = selector => document.querySelector(selector);
+
+const $$ = selector => [...document.querySelectorAll(selector)];
+
+/* =========================================================
+   GENERAL HELPERS
+   ========================================================= */
 
 function escapeHTML(value = "") {
     return String(value).replace(/[&<>"']/g, character => ({
@@ -44,6 +70,60 @@ function requireLogin() {
     }
 
     return true;
+}
+
+function getUsername() {
+    return currentProfile?.username || "member";
+}
+
+function getProfileURL(username) {
+    return `profile.html?username=${encodeURIComponent(username)}`;
+}
+
+function formatDate(date) {
+    return new Date(date).toLocaleString();
+}
+
+function isImage(file) {
+    return file?.type?.startsWith("image/");
+}
+
+function isVideo(file) {
+    return file?.type?.startsWith("video/");
+}
+
+async function uploadFile(bucket, file, folder, maxSizeMB = 5) {
+    if (!file) return null;
+
+    if (!isImage(file) && !isVideo(file)) {
+        throw new Error("Unsupported file type.");
+    }
+
+    if (file.size > maxSizeMB * 1024 * 1024) {
+        throw new Error(`File must be smaller than ${maxSizeMB} MB.`);
+    }
+
+    const extension = (file.name.split(".").pop() || "bin")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+    const path =
+        `${folder}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+    const { error } = await supabase.storage
+        .from(bucket)
+        .upload(path, file, {
+            upsert: false,
+            contentType: file.type
+        });
+
+    if (error) throw error;
+
+    const { data } = supabase.storage
+        .from(bucket)
+        .getPublicUrl(path);
+
+    return data.publicUrl;
 }
 
 /* =========================================================
@@ -72,20 +152,24 @@ async function initializeAuth() {
         await loadStories();
     }
 
+    await initializeProfilePage();
+
     supabase.auth.onAuthStateChange((event, session) => {
         currentUser = session?.user || null;
 
-        if (!currentUser) {
-            currentProfile = null;
-            setProfileNavigation(null);
-            loadStories();
-            return;
-        }
-
         setTimeout(async () => {
-            await loadProfile();
-            await loadFeed();
-            await loadStories();
+            if (currentUser) {
+                await loadProfile();
+                await loadFeed();
+                await loadStories();
+                await initializeProfilePage();
+            } else {
+                currentProfile = null;
+                viewingProfile = null;
+
+                setProfileNavigation(null);
+                await loadStories();
+            }
         }, 0);
     });
 }
@@ -112,11 +196,14 @@ function setProfileNavigation(profile = null) {
     const isLoggedIn = !!currentUser;
 
     const username = profile?.username || "";
-    const fullName = profile?.full_name || username || "Member";
-    const avatarURL = profile?.avatar_url || DEFAULT_PROFILE_AVATAR;
+    const fullName =
+        profile?.full_name || username || "Member";
+
+    const avatarURL =
+        profile?.avatar_url || DEFAULT_PROFILE_AVATAR;
 
     const profileURL = isLoggedIn && username
-        ? `profile.html?username=${encodeURIComponent(username)}`
+        ? getProfileURL(username)
         : "login.html";
 
     const headerLink = $("#navProfileLink");
@@ -143,9 +230,7 @@ function setProfileNavigation(profile = null) {
     const sidebarLink = $("#sidebarProfileLink");
     const sidebarAvatar = $("#sidebarProfileAvatar");
 
-    if (sidebarLink) {
-        sidebarLink.href = profileURL;
-    }
+    if (sidebarLink) sidebarLink.href = profileURL;
 
     if (sidebarAvatar) {
         const img = document.createElement("img");
@@ -173,17 +258,12 @@ function setProfileNavigation(profile = null) {
 
     const myProfileLink = $("#sidebarMyProfileLink");
 
-    if (myProfileLink) {
-        myProfileLink.href = profileURL;
-    }
+    if (myProfileLink) myProfileLink.href = profileURL;
 
     const mobileLink = $("#lcBottomProfileLink");
     const mobileAvatar = $("#lcBottomProfileAvatar");
 
-    if (mobileLink) {
-        mobileLink.href = profileURL;
-        mobileLink.title = "My Profile";
-    }
+    if (mobileLink) mobileLink.href = profileURL;
 
     if (mobileAvatar) {
         mobileAvatar.src = avatarURL;
@@ -201,7 +281,7 @@ function setProfileNavigation(profile = null) {
         signupButton.style.display = isLoggedIn ? "none" : "";
     }
 
-    document.querySelectorAll(".view-profile-btn").forEach(button => {
+    $$(".view-profile-btn").forEach(button => {
         button.onclick = () => {
             if (!currentUser) {
                 window.location.href = "login.html";
@@ -210,14 +290,14 @@ function setProfileNavigation(profile = null) {
 
             if (currentProfile?.username) {
                 window.location.href =
-                    `profile.html?username=${encodeURIComponent(currentProfile.username)}`;
+                    getProfileURL(currentProfile.username);
             }
         };
     });
 }
 
 /* =========================================================
-   PROFILE
+   LOAD CURRENT USER PROFILE
    ========================================================= */
 
 async function loadProfile() {
@@ -244,107 +324,1154 @@ async function loadProfile() {
 
     if (!data) return;
 
-    document.querySelectorAll(".current-username").forEach(el => {
+    $$(".current-username").forEach(el => {
         el.textContent = "@" + (data.username || "");
     });
 
-    document.querySelectorAll(".current-fullname").forEach(el => {
+    $$(".current-fullname").forEach(el => {
         el.textContent =
             data.full_name || data.username || "Member";
     });
 
-    document.querySelectorAll(".current-avatar").forEach(el => {
+    $$(".current-avatar").forEach(el => {
         el.src = data.avatar_url || DEFAULT_PROFILE_AVATAR;
     });
 }
 
-async function updateProfile({
-    username,
-    full_name,
-    bio,
-    location,
-    avatar_url
-}) {
-    if (!requireLogin()) return;
+/* =========================================================
+   UPDATE PROFILE
+   ========================================================= */
+
+async function updateProfile(fields = {}) {
+    if (!requireLogin()) return false;
 
     const updateData = {
         updated_at: new Date().toISOString()
     };
 
-    if (username !== undefined) {
-        updateData.username = username.trim().toLowerCase();
+    if (fields.username !== undefined) {
+        const username = fields.username.trim().toLowerCase();
+
+        if (!/^[a-z0-9._]{3,30}$/.test(username)) {
+            showMessage(
+                "Username must be 3–30 characters and contain only letters, numbers, dots or underscores."
+            );
+            return false;
+        }
+
+        updateData.username = username;
     }
 
-    if (full_name !== undefined) {
-        updateData.full_name = full_name.trim();
+    if (fields.full_name !== undefined) {
+        updateData.full_name = fields.full_name.trim();
     }
 
-    if (bio !== undefined) {
-        updateData.bio = bio.trim();
+    if (fields.bio !== undefined) {
+        updateData.bio = fields.bio.trim();
     }
 
-    if (location !== undefined) {
-        updateData.location = location.trim();
+    if (fields.location !== undefined) {
+        updateData.location = fields.location.trim();
     }
 
-    if (avatar_url !== undefined) {
-        updateData.avatar_url = avatar_url;
+    if (fields.avatar_url !== undefined) {
+        updateData.avatar_url = fields.avatar_url;
     }
 
-    const { error } = await supabase
+    if (fields.cover_url !== undefined) {
+        updateData.cover_url = fields.cover_url;
+    }
+
+    if (fields.is_private !== undefined) {
+        updateData.is_private = Boolean(fields.is_private);
+    }
+
+    const { data, error } = await supabase
         .from("profiles")
         .update(updateData)
-        .eq("id", currentUser.id);
+        .eq("id", currentUser.id)
+        .select()
+        .maybeSingle();
 
     if (error) {
         showMessage("Profile update failed: " + error.message);
-        return;
+        return false;
     }
+
+    if (!data) {
+        showMessage(
+            "Profile was not updated. Check your profiles table permissions."
+        );
+        return false;
+    }
+
+    currentProfile = data;
+
+    setProfileNavigation(data);
 
     showMessage("Profile updated successfully!");
 
-    await loadProfile();
+    await initializeProfilePage();
+
+    return true;
 }
+
+/* =========================================================
+   PROFILE PHOTO UPLOAD
+   ========================================================= */
 
 async function uploadProfilePhoto(file) {
     if (!requireLogin() || !file) return;
 
-    if (!file.type.startsWith("image/")) {
+    if (!isImage(file)) {
         showMessage("Please select an image.");
         return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-        showMessage("Image must be smaller than 5 MB.");
+    try {
+        const url = await uploadFile(
+            "avatars",
+            file,
+            currentUser.id,
+            5
+        );
+
+        await updateProfile({
+            avatar_url: url
+        });
+    } catch (error) {
+        showMessage("Profile photo upload failed: " + error.message);
+    }
+}
+
+/* =========================================================
+   COVER PHOTO UPLOAD
+   ========================================================= */
+
+async function uploadCoverPhoto(file) {
+    if (!requireLogin() || !file) return;
+
+    if (!isImage(file)) {
+        showMessage("Please select an image.");
         return;
     }
 
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    try {
+        const url = await uploadFile(
+            "covers",
+            file,
+            currentUser.id,
+            5
+        );
 
-    const path = `${currentUser.id}/${Date.now()}.${ext}`;
+        await updateProfile({
+            cover_url: url
+        });
+    } catch (error) {
+        showMessage("Cover photo upload failed: " + error.message);
+    }
+}
 
-    const { error } = await supabase.storage
-        .from("avatars")
-        .upload(path, file, {
-            upsert: false
+/* =========================================================
+   VIEW ANY USER PROFILE
+   ========================================================= */
+
+async function getProfileByUsername(username) {
+    if (!username) return null;
+
+    const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .ilike("username", username)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Profile lookup error:", error);
+        return null;
+    }
+
+    return data;
+}
+
+async function getFollowCounts(userId) {
+    const [followersResult, followingResult] = await Promise.all([
+        supabase
+            .from("followers")
+            .select("id", { count: "exact", head: true })
+            .eq("following_id", userId)
+            .eq("status", "accepted"),
+
+        supabase
+            .from("followers")
+            .select("id", { count: "exact", head: true })
+            .eq("follower_id", userId)
+            .eq("status", "accepted")
+    ]);
+
+    if (followersResult.error) {
+        console.error("Followers count error:", followersResult.error);
+    }
+
+    if (followingResult.error) {
+        console.error("Following count error:", followingResult.error);
+    }
+
+    return {
+        followers: followersResult.count || 0,
+        following: followingResult.count || 0
+    };
+}
+
+async function getUserPostCount(userId) {
+    const { count, error } = await supabase
+        .from("posts")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId);
+
+    if (error) {
+        console.error("Post count error:", error);
+        return 0;
+    }
+
+    return count || 0;
+}
+
+/* =========================================================
+   FOLLOW / UNFOLLOW
+   ========================================================= */
+
+async function getFollowRelationship(userId) {
+    if (!currentUser || !userId || currentUser.id === userId) {
+        return null;
+    }
+
+    const { data, error } = await supabase
+        .from("followers")
+        .select("id,status")
+        .eq("follower_id", currentUser.id)
+        .eq("following_id", userId)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Follow relationship error:", error);
+        return null;
+    }
+
+    return data;
+}
+
+async function followUser(userId) {
+    if (!requireLogin()) return;
+
+    if (userId === currentUser.id) {
+        showMessage("You cannot follow yourself.");
+        return;
+    }
+
+    const existing = await getFollowRelationship(userId);
+
+    if (existing) {
+        showMessage(
+            existing.status === "pending"
+                ? "Your follow request is already pending."
+                : "You are already following this user."
+        );
+        return;
+    }
+
+    const { error } = await supabase
+        .from("followers")
+        .insert({
+            follower_id: currentUser.id,
+            following_id: userId
         });
 
     if (error) {
-        showMessage("Photo upload failed: " + error.message);
+        showMessage("Follow failed: " + error.message);
         return;
     }
 
-    const { data } = supabase.storage
-        .from("avatars")
-        .getPublicUrl(path);
+    await initializeProfilePage();
+}
 
-    await updateProfile({
-        avatar_url: data.publicUrl
+async function unfollowUser(userId) {
+    if (!requireLogin()) return;
+
+    const { error } = await supabase
+        .from("followers")
+        .delete()
+        .eq("follower_id", currentUser.id)
+        .eq("following_id", userId);
+
+    if (error) {
+        showMessage("Unable to unfollow: " + error.message);
+        return;
+    }
+
+    await initializeProfilePage();
+}
+
+async function toggleFollow(userId) {
+    if (!requireLogin()) return;
+
+    const relationship = await getFollowRelationship(userId);
+
+    if (relationship) {
+        if (relationship.status === "pending") {
+            if (confirm("Cancel your follow request?")) {
+                await unfollowUser(userId);
+            }
+        } else {
+            if (confirm("Unfollow this user?")) {
+                await unfollowUser(userId);
+            }
+        }
+
+        return;
+    }
+
+    await followUser(userId);
+}
+
+/* =========================================================
+   FOLLOW REQUESTS
+   ========================================================= */
+
+async function loadFollowRequests() {
+    if (!requireLogin()) return [];
+
+    const { data, error } = await supabase
+        .from("followers")
+        .select(`
+            id,
+            follower_id,
+            status,
+            created_at,
+            profiles!followers_follower_id_fkey(
+                id,
+                username,
+                full_name,
+                avatar_url
+            )
+        `)
+        .eq("following_id", currentUser.id)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Follow requests error:", error);
+        showMessage("Unable to load follow requests: " + error.message);
+        return [];
+    }
+
+    return data || [];
+}
+
+async function approveFollowRequest(requestId) {
+    if (!requireLogin()) return;
+
+    const { error } = await supabase
+        .from("followers")
+        .update({ status: "accepted" })
+        .eq("id", requestId)
+        .eq("following_id", currentUser.id)
+        .eq("status", "pending");
+
+    if (error) {
+        showMessage("Could not approve request: " + error.message);
+        return;
+    }
+
+    showMessage("Follow request approved.");
+
+    await initializeProfilePage();
+    await displayFollowRequests();
+}
+
+async function rejectFollowRequest(requestId) {
+    if (!requireLogin()) return;
+
+    const { error } = await supabase
+        .from("followers")
+        .delete()
+        .eq("id", requestId)
+        .eq("following_id", currentUser.id)
+        .eq("status", "pending");
+
+    if (error) {
+        showMessage("Could not reject request: " + error.message);
+        return;
+    }
+
+    await displayFollowRequests();
+}
+
+async function displayFollowRequests() {
+    const container = $("#followRequests");
+
+    if (!container || !currentUser) return;
+
+    const requests = await loadFollowRequests();
+
+    if (!requests.length) {
+        container.innerHTML = "<p>No pending follow requests.</p>";
+        return;
+    }
+
+    container.innerHTML = requests.map(request => {
+        const person = request.profiles || {};
+
+        return `
+            <div class="follow-request" style="
+                display:flex;
+                align-items:center;
+                gap:12px;
+                padding:12px;
+                border-bottom:1px solid #eee;
+            ">
+                <img
+                    src="${escapeHTML(person.avatar_url || DEFAULT_PROFILE_AVATAR)}"
+                    alt=""
+                    style="width:45px;height:45px;border-radius:50%;object-fit:cover;"
+                >
+
+                <div style="flex:1;">
+                    <strong>@${escapeHTML(person.username || "member")}</strong>
+                    <small style="display:block;">
+                        ${escapeHTML(person.full_name || "")}
+                    </small>
+                </div>
+
+                <button data-approve-request="${escapeHTML(request.id)}">
+                    Accept
+                </button>
+
+                <button data-reject-request="${escapeHTML(request.id)}">
+                    Decline
+                </button>
+            </div>
+        `;
+    }).join("");
+
+    $$("[data-approve-request]").forEach(button => {
+        button.onclick = () =>
+            approveFollowRequest(button.dataset.approveRequest);
+    });
+
+    $$("[data-reject-request]").forEach(button => {
+        button.onclick = () =>
+            rejectFollowRequest(button.dataset.rejectRequest);
     });
 }
 
 /* =========================================================
-   POSTS
+   PROFILE PAGE
+   ========================================================= */
+
+function ensureProfilePage() {
+    let container = $("#lcProfilePage");
+
+    if (container) return container;
+
+    const existing = $("#profilePage");
+
+    if (existing) {
+        existing.id = "lcProfilePage";
+        return existing;
+    }
+
+    if (!window.location.pathname.endsWith("profile.html")) {
+        return null;
+    }
+
+    container = document.createElement("main");
+    container.id = "lcProfilePage";
+    container.style.cssText =
+        "max-width:1000px;margin:30px auto;padding:16px;";
+
+    document.body.appendChild(container);
+
+    return container;
+}
+
+async function initializeProfilePage() {
+    const container = ensureProfilePage();
+
+    if (!container) return;
+
+    const params = new URLSearchParams(window.location.search);
+
+    const requestedUsername = params.get("username");
+
+    if (!requestedUsername && currentProfile?.username) {
+        viewingProfile = currentProfile;
+    } else if (requestedUsername) {
+        viewingProfile = await getProfileByUsername(requestedUsername);
+    } else {
+        container.innerHTML = `
+            <p>Please log in to view your profile.</p>
+            <a href="login.html">Log in</a>
+        `;
+        return;
+    }
+
+    if (!viewingProfile) {
+        container.innerHTML = `
+            <h2>Profile not found</h2>
+            <p>This account may no longer exist.</p>
+            <a href="index.html">Return home</a>
+        `;
+        return;
+    }
+
+    const isOwner =
+        currentUser?.id === viewingProfile.id;
+
+    const relationship = isOwner
+        ? null
+        : await getFollowRelationship(viewingProfile.id);
+
+    const counts = await getFollowCounts(viewingProfile.id);
+
+    const postCount = await getUserPostCount(viewingProfile.id);
+
+    const isPrivate = Boolean(viewingProfile.is_private);
+
+    const canViewPrivateContent =
+        !isPrivate ||
+        isOwner ||
+        relationship?.status === "accepted";
+
+    renderProfilePage({
+        profile: viewingProfile,
+        isOwner,
+        relationship,
+        counts,
+        postCount,
+        canViewPrivateContent
+    });
+
+    if (canViewPrivateContent) {
+        await loadProfilePosts(viewingProfile.id, activeProfileTab);
+    } else {
+        const feed = $("#lcProfilePosts");
+
+        if (feed) {
+            feed.innerHTML = `
+                <div style="text-align:center;padding:40px 15px;">
+                    <h3>This account is private</h3>
+                    <p>Follow this account to see its posts, photos and videos.</p>
+                </div>
+            `;
+        }
+    }
+
+    if (isOwner) {
+        await displayFollowRequests();
+    }
+}
+
+function renderProfilePage({
+    profile,
+    isOwner,
+    relationship,
+    counts,
+    postCount,
+    canViewPrivateContent
+}) {
+    const container = ensureProfilePage();
+
+    if (!container) return;
+
+    const username = profile.username || "member";
+
+    let followText = "Follow";
+
+    if (relationship?.status === "accepted") {
+        followText = "Following";
+    } else if (relationship?.status === "pending") {
+        followText = "Requested";
+    }
+
+    const messageButton = isOwner
+        ? ""
+        : `
+            <button type="button" id="lcMessageProfile">
+                Message
+            </button>
+        `;
+
+    const ownerButtons = isOwner
+        ? `
+            <button type="button" id="lcEditProfile">
+                Edit Profile
+            </button>
+
+            <button type="button" id="lcPrivacyToggle">
+                ${profile.is_private ? "Make Account Public" : "Make Account Private"}
+            </button>
+        `
+        : `
+            <button
+                type="button"
+                id="lcFollowProfile"
+                data-user-id="${escapeHTML(profile.id)}"
+            >
+                ${followText}
+            </button>
+
+            ${messageButton}
+        `;
+
+    container.innerHTML = `
+        <section class="lc-profile-card" style="
+            background:var(--card-bg,#fff);
+            border-radius:18px;
+            overflow:hidden;
+            box-shadow:0 2px 15px rgba(0,0,0,.08);
+        ">
+
+            <div style="
+                height:260px;
+                background:#7542d8;
+                background-image:url('${escapeHTML(profile.cover_url || DEFAULT_COVER)}');
+                background-size:cover;
+                background-position:center;
+                position:relative;
+            ">
+                ${
+                    isOwner
+                        ? `
+                            <label for="lcCoverInput" style="
+                                position:absolute;
+                                right:15px;
+                                bottom:15px;
+                                background:white;
+                                color:#222;
+                                padding:9px 14px;
+                                border-radius:9px;
+                                cursor:pointer;
+                            ">
+                                Change Cover
+                            </label>
+                            <input
+                                type="file"
+                                id="lcCoverInput"
+                                accept="image/*"
+                                hidden
+                            >
+                        `
+                        : ""
+                }
+            </div>
+
+            <div style="padding:0 24px 24px;">
+
+                <div style="
+                    display:flex;
+                    align-items:flex-end;
+                    justify-content:space-between;
+                    flex-wrap:wrap;
+                    gap:15px;
+                    margin-top:-65px;
+                ">
+
+                    <div style="position:relative;">
+                        <img
+                            src="${escapeHTML(profile.avatar_url || DEFAULT_PROFILE_AVATAR)}"
+                            alt="Profile picture"
+                            style="
+                                width:135px;
+                                height:135px;
+                                border-radius:50%;
+                                border:5px solid white;
+                                object-fit:cover;
+                                background:#eee;
+                            "
+                        >
+
+                        ${
+                            isOwner
+                                ? `
+                                    <label for="lcAvatarInput" style="
+                                        position:absolute;
+                                        bottom:5px;
+                                        right:5px;
+                                        background:#7542d8;
+                                        color:white;
+                                        width:35px;
+                                        height:35px;
+                                        display:grid;
+                                        place-items:center;
+                                        border-radius:50%;
+                                        cursor:pointer;
+                                    ">+</label>
+
+                                    <input
+                                        type="file"
+                                        id="lcAvatarInput"
+                                        accept="image/*"
+                                        hidden
+                                    >
+                                `
+                                : ""
+                        }
+                    </div>
+
+                    <div style="
+                        display:flex;
+                        gap:9px;
+                        flex-wrap:wrap;
+                        margin-bottom:8px;
+                    ">
+                        ${ownerButtons}
+                    </div>
+
+                </div>
+
+                <div style="margin-top:12px;">
+
+                    <h2 style="margin:0;">
+                        ${escapeHTML(profile.full_name || username)}
+                    </h2>
+
+                    <p style="margin:4px 0;color:#7542d8;">
+                        @${escapeHTML(username)}
+                    </p>
+
+                    ${
+                        profile.is_private
+                            ? `<small>🔒 Private account</small>`
+                            : ""
+                    }
+
+                    <p style="white-space:pre-wrap;">
+                        ${escapeHTML(profile.bio || "No bio added yet.")}
+                    </p>
+
+                    ${
+                        profile.location
+                            ? `<p>📍 ${escapeHTML(profile.location)}</p>`
+                            : ""
+                    }
+
+                </div>
+
+                <div style="
+                    display:flex;
+                    gap:35px;
+                    flex-wrap:wrap;
+                    margin:22px 0;
+                    padding:15px 0;
+                    border-top:1px solid #eee;
+                    border-bottom:1px solid #eee;
+                ">
+
+                    <div>
+                        <strong>${postCount}</strong>
+                        <span>Posts</span>
+                    </div>
+
+                    <div>
+                        <strong>${counts.followers}</strong>
+                        <span>Followers</span>
+                    </div>
+
+                    <div>
+                        <strong>${counts.following}</strong>
+                        <span>Following</span>
+                    </div>
+
+                </div>
+
+                <nav style="
+                    display:flex;
+                    gap:25px;
+                    border-bottom:1px solid #eee;
+                    padding-bottom:12px;
+                ">
+
+                    <button data-profile-tab="posts">Posts</button>
+                    <button data-profile-tab="photos">Photos</button>
+                    <button data-profile-tab="videos">Videos</button>
+
+                </nav>
+
+                <div id="lcProfilePosts"
+                    style="
+                        display:grid;
+                        grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+                        gap:15px;
+                        padding-top:20px;
+                    ">
+                    Loading posts...
+                </div>
+
+                ${
+                    isOwner
+                        ? `
+                            <section style="margin-top:30px;">
+                                <h3>Follow requests</h3>
+                                <div id="followRequests">
+                                    Loading requests...
+                                </div>
+                            </section>
+                        `
+                        : ""
+                }
+
+            </div>
+
+        </section>
+    `;
+
+    const followButton = $("#lcFollowProfile");
+
+    if (followButton) {
+        followButton.onclick = () =>
+            toggleFollow(profile.id);
+    }
+
+    const editButton = $("#lcEditProfile");
+
+    if (editButton) {
+        editButton.onclick = openEditProfileModal;
+    }
+
+    const privacyButton = $("#lcPrivacyToggle");
+
+    if (privacyButton) {
+        privacyButton.onclick = toggleAccountPrivacy;
+    }
+
+    const avatarInput = $("#lcAvatarInput");
+
+    if (avatarInput) {
+        avatarInput.onchange = async event => {
+            const file = event.target.files?.[0];
+
+            if (file) await uploadProfilePhoto(file);
+        };
+    }
+
+    const coverInput = $("#lcCoverInput");
+
+    if (coverInput) {
+        coverInput.onchange = async event => {
+            const file = event.target.files?.[0];
+
+            if (file) await uploadCoverPhoto(file);
+        };
+    }
+
+    const messageButtonElement = $("#lcMessageProfile");
+
+    if (messageButtonElement) {
+        messageButtonElement.onclick = () =>
+            openMessageConversation(profile);
+    }
+
+    $$("[data-profile-tab]").forEach(button => {
+        button.onclick = async () => {
+            activeProfileTab = button.dataset.profileTab;
+
+            if (canViewPrivateContent) {
+                await loadProfilePosts(
+                    profile.id,
+                    activeProfileTab
+                );
+            }
+        };
+    });
+}
+
+/* =========================================================
+   EDIT PROFILE MODAL
+   ========================================================= */
+
+function openEditProfileModal() {
+    if (!requireLogin()) return;
+
+    let modal = $("#lcEditProfileModal");
+
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "lcEditProfileModal";
+
+        modal.style.cssText = `
+            position:fixed;
+            inset:0;
+            z-index:99990;
+            background:rgba(0,0,0,.65);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:15px;
+        `;
+
+        modal.innerHTML = `
+            <form id="lcEditProfileForm" style="
+                width:min(500px,100%);
+                max-height:90vh;
+                overflow:auto;
+                background:white;
+                color:#222;
+                border-radius:16px;
+                padding:22px;
+            ">
+
+                <h2>Edit Profile</h2>
+
+                <label>Username</label>
+                <input
+                    name="username"
+                    id="lcEditUsername"
+                    maxlength="30"
+                    required
+                    style="width:100%;padding:12px;margin:7px 0 15px;"
+                >
+
+                <label>Full name</label>
+                <input
+                    name="full_name"
+                    id="lcEditFullName"
+                    style="width:100%;padding:12px;margin:7px 0 15px;"
+                >
+
+                <label>Bio</label>
+                <textarea
+                    name="bio"
+                    id="lcEditBio"
+                    maxlength="300"
+                    rows="4"
+                    style="width:100%;padding:12px;margin:7px 0 15px;"
+                ></textarea>
+
+                <label>Location</label>
+                <input
+                    name="location"
+                    id="lcEditLocation"
+                    style="width:100%;padding:12px;margin:7px 0 15px;"
+                >
+
+                <div style="display:flex;gap:10px;">
+                    <button type="submit"
+                        style="flex:1;padding:12px;background:#7542d8;color:white;border:0;border-radius:8px;">
+                        Save Changes
+                    </button>
+
+                    <button type="button"
+                        id="lcCloseEditProfile"
+                        style="padding:12px;border:1px solid #ddd;border-radius:8px;">
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+        `;
+
+        document.body.appendChild(modal);
+
+        $("#lcCloseEditProfile").onclick = () => modal.remove();
+
+        modal.onclick = event => {
+            if (event.target === modal) modal.remove();
+        };
+
+        $("#lcEditProfileForm").onsubmit = async event => {
+            event.preventDefault();
+
+            const form = event.currentTarget;
+
+            const success = await updateProfile({
+                username: form.username.value,
+                full_name: form.full_name.value,
+                bio: form.bio.value,
+                location: form.location.value
+            });
+
+            if (success) modal.remove();
+        };
+    }
+
+    $("#lcEditUsername").value =
+        currentProfile?.username || "";
+
+    $("#lcEditFullName").value =
+        currentProfile?.full_name || "";
+
+    $("#lcEditBio").value =
+        currentProfile?.bio || "";
+
+    $("#lcEditLocation").value =
+        currentProfile?.location || "";
+
+    modal.style.display = "flex";
+}
+
+/* =========================================================
+   PUBLIC / PRIVATE ACCOUNT
+   ========================================================= */
+
+async function toggleAccountPrivacy() {
+    if (!requireLogin()) return;
+
+    const currentlyPrivate = Boolean(currentProfile?.is_private);
+
+    const newValue = !currentlyPrivate;
+
+    const confirmation = confirm(
+        newValue
+            ? "Make your account private? New followers will need your approval."
+            : "Make your account public? Anyone may view your public posts."
+    );
+
+    if (!confirmation) return;
+
+    const success = await updateProfile({
+        is_private: newValue
+    });
+
+    if (success) {
+        showMessage(
+            newValue
+                ? "Your account is now private."
+                : "Your account is now public."
+        );
+    }
+}
+
+/* =========================================================
+   PROFILE POSTS / PHOTOS / VIDEOS
+   ========================================================= */
+
+async function loadProfilePosts(userId, tab = "posts") {
+    const container = $("#lcProfilePosts");
+
+    if (!container) return;
+
+    container.innerHTML = "<p>Loading...</p>";
+
+    let query = supabase
+        .from("posts")
+        .select(`
+            id,
+            user_id,
+            content,
+            media_url,
+            media_type,
+            privacy,
+            created_at
+        `)
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+    if (tab === "photos") {
+        query = query.eq("media_type", "image");
+    }
+
+    if (tab === "videos") {
+        query = query.eq("media_type", "video");
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+        console.error("Profile posts error:", error);
+        container.innerHTML =
+            "<p>Unable to load profile posts. Check your database permissions.</p>";
+        return;
+    }
+
+    const visiblePosts = (data || []).filter(post => {
+        if (post.privacy === "public") return true;
+
+        return currentUser?.id === userId;
+    });
+
+    if (!visiblePosts.length) {
+        container.innerHTML = "<p>No posts to display.</p>";
+        return;
+    }
+
+    container.innerHTML = visiblePosts.map(post => {
+        const media = post.media_url
+            ? post.media_type === "video"
+                ? `
+                    <video
+                        src="${escapeHTML(post.media_url)}"
+                        controls
+                        style="width:100%;max-height:320px;object-fit:cover;">
+                    </video>
+                `
+                : `
+                    <img
+                        src="${escapeHTML(post.media_url)}"
+                        alt="Post photo"
+                        style="width:100%;max-height:320px;object-fit:cover;">
+                `
+            : "";
+
+        return `
+            <article style="
+                border:1px solid #eee;
+                border-radius:12px;
+                overflow:hidden;
+                padding:10px;
+            ">
+                ${media}
+
+                <p style="white-space:pre-wrap;">
+                    ${escapeHTML(post.content || "")}
+                </p>
+
+                <small>${formatDate(post.created_at)}</small>
+            </article>
+        `;
+    }).join("");
+}
+
+/* =========================================================
+   MESSAGE BUTTON
+   ========================================================= */
+
+function openMessageConversation(profile) {
+    if (!requireLogin()) return;
+
+    if (profile.id === currentUser.id) return;
+
+    /*
+      This opens the existing messages section/modal.
+      The actual message sending is handled by the existing
+      messaging system when connected to its database schema.
+    */
+
+    const messagesLink =
+        $("#messagesLink") ||
+        $("#navMessagesLink") ||
+        $('[data-section="messages"]');
+
+    if (messagesLink) {
+        messagesLink.click();
+    }
+
+    window.dispatchEvent(
+        new CustomEvent("lc:open-conversation", {
+            detail: {
+                userId: profile.id,
+                username: profile.username
+            }
+        })
+    );
+
+    if (!messagesLink) {
+        window.location.href =
+            `index.html?message=${encodeURIComponent(profile.username)}`;
+    }
+}
+
+/* =========================================================
+   CREATE POSTS
    ========================================================= */
 
 async function createPost(content, file = null) {
@@ -361,26 +1488,24 @@ async function createPost(content, file = null) {
     let mediaType = null;
 
     if (file) {
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-
-        const path = `${currentUser.id}/${Date.now()}-${safeName}`;
-
-        const { error: uploadError } = await supabase.storage
-            .from("post-media")
-            .upload(path, file);
-
-        if (uploadError) {
-            showMessage("Media upload failed: " + uploadError.message);
+        if (!isImage(file) && !isVideo(file)) {
+            showMessage("Please choose an image or video.");
             return;
         }
 
-        mediaUrl = supabase.storage
-            .from("post-media")
-            .getPublicUrl(path).data.publicUrl;
+        try {
+            mediaUrl = await uploadFile(
+                "post-media",
+                file,
+                currentUser.id,
+                50
+            );
 
-        mediaType = file.type.startsWith("video/")
-            ? "video"
-            : "image";
+            mediaType = isVideo(file) ? "video" : "image";
+        } catch (error) {
+            showMessage("Media upload failed: " + error.message);
+            return;
+        }
     }
 
     const { error } = await supabase
@@ -401,7 +1526,12 @@ async function createPost(content, file = null) {
     showMessage("Post published!");
 
     await loadFeed();
+    await initializeProfilePage();
 }
+
+/* =========================================================
+   LOAD FEED
+   ========================================================= */
 
 async function loadFeed() {
     const feed = $("#postsFeed");
@@ -423,9 +1553,7 @@ async function loadFeed() {
             post_comments(id)
         `)
         .eq("privacy", "public")
-        .order("created_at", {
-            ascending: false
-        })
+        .order("created_at", { ascending: false })
         .limit(100);
 
     if (error) {
@@ -458,6 +1586,10 @@ function rankPosts(posts) {
     });
 }
 
+/* =========================================================
+   RENDER POSTS
+   ========================================================= */
+
 function renderPosts(posts) {
     const feed = $("#postsFeed");
 
@@ -473,8 +1605,7 @@ function renderPosts(posts) {
 
         const username = profile.username || "member";
 
-        const profileURL =
-            `profile.html?username=${encodeURIComponent(username)}`;
+        const profileURL = getProfileURL(username);
 
         const avatarURL =
             profile.avatar_url || DEFAULT_PROFILE_AVATAR;
@@ -484,11 +1615,9 @@ function renderPosts(posts) {
         );
 
         const media = post.media_url
-            ? (
-                post.media_type === "video"
-                    ? `<video src="${escapeHTML(post.media_url)}" controls class="post-media"></video>`
-                    : `<img src="${escapeHTML(post.media_url)}" alt="Post image" class="post-media">`
-            )
+            ? post.media_type === "video"
+                ? `<video src="${escapeHTML(post.media_url)}" controls class="post-media"></video>`
+                : `<img src="${escapeHTML(post.media_url)}" alt="Post image" class="post-media">`
             : "";
 
         const likeCount = post.post_likes?.length || 0;
@@ -502,12 +1631,11 @@ function renderPosts(posts) {
                 <div class="post-header">
 
                     <a href="${escapeHTML(profileURL)}"
-                        class="post-profile-link"
-                        aria-label="View @${escapeHTML(username)} profile">
+                        class="post-profile-link">
 
                         <img src="${escapeHTML(avatarURL)}"
                             class="post-avatar"
-                            alt="@${escapeHTML(username)} profile photo">
+                            alt="@${escapeHTML(username)}">
                     </a>
 
                     <div class="post-user-details">
@@ -518,9 +1646,7 @@ function renderPosts(posts) {
                             <strong>@${escapeHTML(username)}</strong>
                         </a>
 
-                        <small>
-                            ${new Date(post.created_at).toLocaleString()}
-                        </small>
+                        <small>${formatDate(post.created_at)}</small>
 
                     </div>
                 </div>
@@ -557,15 +1683,15 @@ function renderPosts(posts) {
 }
 
 function bindPostButtons() {
-    document.querySelectorAll("[data-like]").forEach(button => {
+    $$("[data-like]").forEach(button => {
         button.onclick = () => likePost(button.dataset.like);
     });
 
-    document.querySelectorAll("[data-comment]").forEach(button => {
+    $$("[data-comment]").forEach(button => {
         button.onclick = () => commentOnPost(button.dataset.comment);
     });
 
-    document.querySelectorAll("[data-share]").forEach(button => {
+    $$("[data-share]").forEach(button => {
         button.onclick = () => sharePost(button.dataset.share);
     });
 }
@@ -670,7 +1796,7 @@ async function sharePost(postId) {
 }
 
 /* =========================================================
-   STORIES — CREATE, PREVIEW, PUBLISH, VIEW, NAVIGATE, DELETE
+   STORIES — COMPOSER
    ========================================================= */
 
 function ensureStoryComposer() {
@@ -679,7 +1805,6 @@ function ensureStoryComposer() {
     if (modal) return modal;
 
     modal = document.createElement("div");
-
     modal.id = "lcStoryComposer";
 
     modal.style.cssText = `
@@ -708,25 +1833,9 @@ function ensureStoryComposer() {
                 display:flex;
                 justify-content:space-between;
                 align-items:center;
-                gap:12px;
             ">
-
-                <h2 style="margin:0;font-size:20px;">
-                    Create Story
-                </h2>
-
-                <button type="button"
-                    id="lcStoryClose"
-                    aria-label="Close story composer"
-                    style="
-                        font-size:26px;
-                        border:0;
-                        background:transparent;
-                        cursor:pointer;
-                    ">
-                    ×
-                </button>
-
+                <h2 style="margin:0;">Create Story</h2>
+                <button type="button" id="lcStoryClose">×</button>
             </header>
 
             <input
@@ -745,11 +1854,7 @@ function ensureStoryComposer() {
                 border-radius:12px;
                 overflow:hidden;
             ">
-
-                <span style="color:#777;padding:20px;">
-                    Choose a photo or video to preview
-                </span>
-
+                <span>Choose a photo or video to preview</span>
             </div>
 
             <textarea
@@ -757,60 +1862,15 @@ function ensureStoryComposer() {
                 rows="3"
                 maxlength="500"
                 placeholder="Add a caption (optional)"
-                style="
-                    box-sizing:border-box;
-                    width:100%;
-                    margin-top:12px;
-                    padding:12px;
-                    border:1px solid #ddd;
-                    border-radius:10px;
-                    resize:vertical;
-                "
+                style="box-sizing:border-box;width:100%;margin-top:12px;padding:12px;"
             ></textarea>
 
-            <div style="
-                display:flex;
-                gap:10px;
-                margin-top:14px;
-            ">
-
-                <button
-                    type="button"
-                    id="lcStoryCancel"
-                    style="
-                        flex:1;
-                        padding:12px;
-                        border:1px solid #ddd;
-                        background:#fff;
-                        border-radius:10px;
-                        cursor:pointer;
-                    ">
-                    Cancel
-                </button>
-
-                <button
-                    type="button"
-                    id="lcStoryPublish"
-                    style="
-                        flex:1;
-                        padding:12px;
-                        border:0;
-                        background:#7542d8;
-                        color:#fff;
-                        border-radius:10px;
-                        font-weight:700;
-                        cursor:pointer;
-                    ">
-                    Share Story
-                </button>
-
+            <div style="display:flex;gap:10px;margin-top:14px;">
+                <button type="button" id="lcStoryCancel">Cancel</button>
+                <button type="button" id="lcStoryPublish">Share Story</button>
             </div>
 
-            <p id="lcStoryStatus"
-                role="status"
-                style="margin:10px 0 0;color:#666;font-size:13px;">
-            </p>
-
+            <p id="lcStoryStatus" role="status"></p>
         </section>
     `;
 
@@ -820,20 +1880,11 @@ function ensureStoryComposer() {
     $("#lcStoryCancel").onclick = closeStoryComposer;
 
     modal.addEventListener("click", event => {
-        if (event.target === modal) {
-            closeStoryComposer();
-        }
+        if (event.target === modal) closeStoryComposer();
     });
 
-    $("#lcStoryFile").addEventListener(
-        "change",
-        previewStoryFile
-    );
-
-    $("#lcStoryPublish").addEventListener(
-        "click",
-        publishStoryDraft
-    );
+    $("#lcStoryFile").onchange = previewStoryFile;
+    $("#lcStoryPublish").onclick = publishStoryDraft;
 
     return modal;
 }
@@ -862,20 +1913,15 @@ function clearStoryDraftPreview() {
     const preview = $("#lcStoryPreview");
 
     if (preview) {
-        preview.innerHTML = `
-            <span style="color:#777;padding:20px;">
-                Choose a photo or video to preview
-            </span>
-        `;
+        preview.innerHTML =
+            "<span>Choose a photo or video to preview</span>";
     }
 }
 
 function closeStoryComposer() {
     const modal = $("#lcStoryComposer");
 
-    if (modal) {
-        modal.style.display = "none";
-    }
+    if (modal) modal.style.display = "none";
 
     clearStoryDraftPreview();
 }
@@ -887,10 +1933,7 @@ function previewStoryFile(event) {
 
     if (!file) return;
 
-    const image = file.type.startsWith("image/");
-    const video = file.type.startsWith("video/");
-
-    if (!image && !video) {
+    if (!isImage(file) && !isVideo(file)) {
         showMessage("Choose an image or video file.");
         event.target.value = "";
         return;
@@ -903,40 +1946,32 @@ function previewStoryFile(event) {
     }
 
     storyDraftFile = file;
-
     storyDraftObjectURL = URL.createObjectURL(file);
 
     const preview = $("#lcStoryPreview");
 
-    if (image) {
-        preview.innerHTML = `
-            <img
-                src="${escapeHTML(storyDraftObjectURL)}"
-                alt="Story preview"
-                style="
-                    max-width:100%;
-                    max-height:55vh;
-                    object-fit:contain;
-                "
-            >
-        `;
-    } else {
-        preview.innerHTML = `
-            <video
-                src="${escapeHTML(storyDraftObjectURL)}"
-                controls
-                muted
+    preview.innerHTML = isVideo(file)
+        ? `
+            <video src="${escapeHTML(storyDraftObjectURL)}"
+                controls muted
                 style="max-width:100%;max-height:55vh;">
             </video>
+        `
+        : `
+            <img src="${escapeHTML(storyDraftObjectURL)}"
+                alt="Story preview"
+                style="max-width:100%;max-height:55vh;object-fit:contain;">
         `;
-    }
 }
+
+/* =========================================================
+   PUBLISH STORY
+   ========================================================= */
 
 async function publishStoryDraft() {
     if (!requireLogin()) return;
 
     const file = storyDraftFile;
-
     const caption = ($("#lcStoryCaption")?.value || "").trim();
 
     const status = $("#lcStoryStatus");
@@ -948,56 +1983,38 @@ async function publishStoryDraft() {
     }
 
     publishButton.disabled = true;
-    publishButton.textContent = "Uploading…";
+    publishButton.textContent = "Uploading...";
 
-    if (status) {
-        status.textContent = "Uploading your story…";
-    }
+    if (status) status.textContent = "Uploading your story...";
 
-    const extension = (file.name.split(".").pop() || "bin")
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, "");
+    let mediaURL;
 
-    const path =
-        `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
-
-    const { error: uploadError } = await supabase.storage
-        .from("stories")
-        .upload(path, file, {
-            upsert: false,
-            contentType: file.type || undefined
-        });
-
-    if (uploadError) {
-        if (status) status.textContent = "";
-
+    try {
+        mediaURL = await uploadFile(
+            "stories",
+            file,
+            currentUser.id,
+            50
+        );
+    } catch (error) {
         publishButton.disabled = false;
         publishButton.textContent = "Share Story";
 
-        showMessage("Story upload failed: " + uploadError.message);
+        showMessage("Story upload failed: " + error.message);
         return;
     }
-
-    const mediaURL = supabase.storage
-        .from("stories")
-        .getPublicUrl(path).data.publicUrl;
 
     const row = {
         user_id: currentUser.id,
         media_url: mediaURL,
-        media_type: file.type.startsWith("video/")
-            ? "video"
-            : "image",
+        media_type: isVideo(file) ? "video" : "image",
         visibility: "public",
         expires_at: new Date(
             Date.now() + 24 * 60 * 60 * 1000
         ).toISOString()
     };
 
-    // Caption is saved only if the stories table has a caption column.
-    if (caption) {
-        row.caption = caption;
-    }
+    if (caption) row.caption = caption;
 
     let { error } = await supabase
         .from("stories")
@@ -1011,12 +2028,6 @@ async function publishStoryDraft() {
             .insert(row);
 
         error = retry.error;
-
-        if (!error) {
-            showMessage(
-                "Story published. Note: caption isn't saved because the stories table has no caption column."
-            );
-        }
     }
 
     publishButton.disabled = false;
@@ -1034,18 +2045,17 @@ async function publishStoryDraft() {
     }
 
     await loadStories();
-
     closeStoryComposer();
 
-    if (!caption) {
-        showMessage("Your story is live for 24 hours!");
-    }
+    showMessage("Your story is live for 24 hours!");
 }
 
 async function createStory(file, caption = "") {
     if (!requireLogin() || !file) return;
 
     ensureStoryComposer();
+
+    clearStoryDraftPreview();
 
     storyDraftFile = file;
 
@@ -1055,18 +2065,15 @@ async function createStory(file, caption = "") {
 
     const preview = $("#lcStoryPreview");
 
-    preview.innerHTML = file.type.startsWith("video/")
+    preview.innerHTML = isVideo(file)
         ? `
-            <video
-                src="${escapeHTML(storyDraftObjectURL)}"
-                controls
-                muted
+            <video src="${escapeHTML(storyDraftObjectURL)}"
+                controls muted
                 style="max-width:100%;max-height:55vh;">
             </video>
         `
         : `
-            <img
-                src="${escapeHTML(storyDraftObjectURL)}"
+            <img src="${escapeHTML(storyDraftObjectURL)}"
                 alt="Story preview"
                 style="max-width:100%;max-height:55vh;object-fit:contain;">
         `;
@@ -1075,67 +2082,16 @@ async function createStory(file, caption = "") {
 }
 
 /* =========================================================
-   STORY CREATION BUTTONS
+   STORY CREATE BUTTONS
    ========================================================= */
 
 function bindStoryCreateTriggers() {
-    document.querySelectorAll(
-        ".create-story, [data-create-story], #addStoryBtn"
-    ).forEach(el => {
+    $$(".create-story, [data-create-story], #addStoryBtn").forEach(el => {
         el.onclick = event => {
             event.preventDefault();
             openStoryComposer();
         };
     });
-
-    const storiesContainer = $(".stories-list");
-
-    if (
-        storiesContainer &&
-        !storiesContainer.querySelector(
-            ".create-story, [data-create-story], #addStoryBtn"
-        )
-    ) {
-        const add = document.createElement("button");
-
-        add.type = "button";
-        add.className = "story-item create-story";
-
-        add.innerHTML = `
-            <div class="story-image" style="position:relative;">
-
-                <img
-                    src="${escapeHTML(currentProfile?.avatar_url || DEFAULT_PROFILE_AVATAR)}"
-                    alt="Your profile"
-                >
-
-                <span style="
-                    position:absolute;
-                    right:-2px;
-                    bottom:-2px;
-                    background:#7542d8;
-                    color:#fff;
-                    border:2px solid white;
-                    border-radius:50%;
-                    width:23px;
-                    height:23px;
-                    display:grid;
-                    place-items:center;
-                    font-weight:bold;
-                ">+</span>
-
-            </div>
-
-            <span>Add Your Story</span>
-        `;
-
-        add.onclick = event => {
-            event.preventDefault();
-            openStoryComposer();
-        };
-
-        storiesContainer.prepend(add);
-    }
 }
 
 /* =========================================================
@@ -1161,14 +2117,11 @@ async function loadStories() {
         `)
         .gt("expires_at", new Date().toISOString())
         .eq("visibility", "public")
-        .order("created_at", {
-            ascending: false
-        });
+        .order("created_at", { ascending: false });
 
     if (error) {
         console.error("Stories error:", error);
 
-        // Retry without caption if the column is absent.
         if (/caption|column/i.test(error.message)) {
             const fallback = await supabase
                 .from("stories")
@@ -1183,15 +2136,10 @@ async function loadStories() {
                 `)
                 .gt("expires_at", new Date().toISOString())
                 .eq("visibility", "public")
-                .order("created_at", {
-                    ascending: false
-                });
+                .order("created_at", { ascending: false });
 
             if (fallback.error) {
-                console.error(
-                    "Stories fallback error:",
-                    fallback.error
-                );
+                console.error("Stories fallback error:", fallback.error);
                 return;
             }
 
@@ -1206,7 +2154,7 @@ async function loadStories() {
 }
 
 /* =========================================================
-   DISPLAY STORIES
+   RENDER STORIES
    ========================================================= */
 
 function renderStories(stories) {
@@ -1223,12 +2171,10 @@ function renderStories(stories) {
 
     add.innerHTML = `
         <div class="story-image" style="position:relative;">
-
             <img
                 src="${escapeHTML(currentProfile?.avatar_url || DEFAULT_PROFILE_AVATAR)}"
                 alt="Your profile"
             >
-
             <span style="
                 position:absolute;
                 right:-2px;
@@ -1243,16 +2189,11 @@ function renderStories(stories) {
                 place-items:center;
                 font-weight:bold;
             ">+</span>
-
         </div>
-
         <span>Add Your Story</span>
     `;
 
-    add.onclick = event => {
-        event.preventDefault();
-        openStoryComposer();
-    };
+    add.onclick = openStoryComposer;
 
     container.appendChild(add);
 
@@ -1264,57 +2205,28 @@ function renderStories(stories) {
 
         button.innerHTML = `
             <div class="story-image">
-
                 <img
                     src="${escapeHTML(story.profiles?.avatar_url || DEFAULT_PROFILE_AVATAR)}"
                     alt="@${escapeHTML(story.profiles?.username || "member")}"
                 >
-
             </div>
-
-            <span>
-                @${escapeHTML(story.profiles?.username || "member")}
-            </span>
+            <span>@${escapeHTML(story.profiles?.username || "member")}</span>
         `;
 
-        button.onclick = () => {
-            openStoryById(story.id, stories);
-        };
+        button.onclick = () => openStory(stories, stories.indexOf(story));
 
         container.appendChild(button);
     });
 }
 
 /* =========================================================
-   OPEN STORY
-   ========================================================= */
-
-function openStoryById(storyId, storyList) {
-    const index = storyList.findIndex(
-        item => String(item.id) === String(storyId)
-    );
-
-    if (index >= 0) {
-        openStory(storyList, index);
-    }
-}
-
-/* =========================================================
    STORY VIEWER
-   Previous / Next / Close / Delete
    ========================================================= */
 
-function openStory(storyOrList, startIndex = 0) {
-    const stories = Array.isArray(storyOrList)
-        ? storyOrList
-        : [storyOrList];
+function openStory(stories, startIndex = 0) {
+    if (!stories?.length) return;
 
-    if (!stories.length) return;
-
-    let index = Math.max(
-        0,
-        Math.min(startIndex, stories.length - 1)
-    );
+    let index = Math.max(0, Math.min(startIndex, stories.length - 1));
 
     if (activeStoryViewer) {
         activeStoryViewer.remove();
@@ -1335,39 +2247,37 @@ function openStory(storyOrList, startIndex = 0) {
         padding:12px;
     `;
 
+    function closeViewer() {
+        viewer.remove();
+
+        if (activeStoryViewer === viewer) {
+            activeStoryViewer = null;
+        }
+
+        document.removeEventListener("keydown", keyHandler);
+    }
+
     function draw() {
         const story = stories[index];
-
-        const isVideo = story.media_type === "video";
 
         const isOwner =
             currentUser && story.user_id === currentUser.id;
 
-        const media = isVideo
+        const media = story.media_type === "video"
             ? `
                 <video
-                    id="lcStoryViewerMedia"
                     src="${escapeHTML(story.media_url)}"
                     autoplay
                     controls
                     playsinline
-                    style="
-                        max-width:100%;
-                        max-height:78vh;
-                        object-fit:contain;
-                    ">
+                    style="max-width:100%;max-height:78vh;object-fit:contain;">
                 </video>
             `
             : `
                 <img
-                    id="lcStoryViewerMedia"
                     src="${escapeHTML(story.media_url)}"
                     alt="Story"
-                    style="
-                        max-width:100%;
-                        max-height:78vh;
-                        object-fit:contain;
-                    ">
+                    style="max-width:100%;max-height:78vh;object-fit:contain;">
             `;
 
         viewer.innerHTML = `
@@ -1377,16 +2287,10 @@ function openStory(storyOrList, startIndex = 0) {
                 display:flex;
                 flex-direction:column;
                 justify-content:center;
-                position:relative;
                 color:white;
             ">
 
-                <div style="
-                    display:flex;
-                    gap:4px;
-                    margin:0 0 12px;
-                ">
-
+                <div style="display:flex;gap:4px;margin-bottom:12px;">
                     ${stories.map((_, i) => `
                         <span style="
                             height:3px;
@@ -1395,7 +2299,6 @@ function openStory(storyOrList, startIndex = 0) {
                             border-radius:4px;
                         "></span>
                     `).join("")}
-
                 </div>
 
                 <header style="
@@ -1408,33 +2311,15 @@ function openStory(storyOrList, startIndex = 0) {
                     <img
                         src="${escapeHTML(story.profiles?.avatar_url || DEFAULT_PROFILE_AVATAR)}"
                         alt=""
-                        style="
-                            width:36px;
-                            height:36px;
-                            border-radius:50%;
-                            object-fit:cover;
-                        "
+                        style="width:36px;height:36px;border-radius:50%;object-fit:cover;"
                     >
 
-                    <strong>
-                        @${escapeHTML(story.profiles?.username || "member")}
-                    </strong>
+                    <strong>@${escapeHTML(story.profiles?.username || "member")}</strong>
 
-                    <small style="opacity:.75;">
-                        ${new Date(story.created_at).toLocaleString()}
-                    </small>
+                    <small>${formatDate(story.created_at)}</small>
 
-                    <button
-                        id="lcStoryViewerClose"
-                        aria-label="Close story"
-                        style="
-                            margin-left:auto;
-                            color:white;
-                            font-size:30px;
-                            background:none;
-                            border:0;
-                            cursor:pointer;
-                        ">
+                    <button id="lcStoryViewerClose"
+                        style="margin-left:auto;color:white;font-size:30px;background:none;border:0;">
                         ×
                     </button>
 
@@ -1447,22 +2332,12 @@ function openStory(storyOrList, startIndex = 0) {
                     justify-content:center;
                     min-height:0;
                 ">
-
                     ${media}
-
                 </div>
 
                 ${
                     story.caption
-                        ? `
-                            <p style="
-                                text-align:center;
-                                white-space:pre-wrap;
-                                margin:12px 0;
-                            ">
-                                ${escapeHTML(story.caption)}
-                            </p>
-                        `
+                        ? `<p style="text-align:center;white-space:pre-wrap;">${escapeHTML(story.caption)}</p>`
                         : ""
                 }
 
@@ -1473,53 +2348,22 @@ function openStory(storyOrList, startIndex = 0) {
                     margin-top:10px;
                 ">
 
-                    <button
-                        id="lcStoryPrev"
-                        style="
-                            padding:10px 16px;
-                            border-radius:10px;
-                            border:0;
-                            cursor:pointer;
-                        "
-                        ${index === 0 ? "disabled" : ""}
-                    >
+                    <button id="lcStoryPrev" ${index === 0 ? "disabled" : ""}>
                         ‹ Previous
                     </button>
 
                     ${
                         isOwner
-                            ? `
-                                <button
-                                    id="lcStoryDelete"
-                                    style="
-                                        padding:10px 16px;
-                                        border-radius:10px;
-                                        border:0;
-                                        background:#b42318;
-                                        color:white;
-                                        cursor:pointer;
-                                    ">
-                                    Delete Story
-                                </button>
-                            `
+                            ? `<button id="lcStoryDelete">Delete Story</button>`
                             : ""
                     }
 
-                    <button
-                        id="lcStoryNext"
-                        style="
-                            padding:10px 16px;
-                            border-radius:10px;
-                            border:0;
-                            cursor:pointer;
-                        "
-                        ${index === stories.length - 1 ? "disabled" : ""}
-                    >
+                    <button id="lcStoryNext"
+                        ${index === stories.length - 1 ? "disabled" : ""}>
                         Next ›
                     </button>
 
                 </footer>
-
             </section>
         `;
 
@@ -1546,59 +2390,25 @@ function openStory(storyOrList, startIndex = 0) {
         }
     }
 
-    function closeViewer() {
-        viewer.remove();
+    function keyHandler(event) {
+        if (event.key === "Escape") closeViewer();
 
-        if (activeStoryViewer === viewer) {
-            activeStoryViewer = null;
-        }
-
-        document.removeEventListener(
-            "keydown",
-            viewerKeyHandler
-        );
-    }
-
-    viewer.addEventListener("click", event => {
-        if (event.target === viewer) {
-            closeViewer();
-        }
-    });
-
-    function viewerKeyHandler(event) {
-        if (!viewer.isConnected) {
-            document.removeEventListener(
-                "keydown",
-                viewerKeyHandler
-            );
-            return;
-        }
-
-        if (event.key === "Escape") {
-            closeViewer();
-        }
-
-        if (
-            event.key === "ArrowRight" &&
-            index < stories.length - 1
-        ) {
+        if (event.key === "ArrowRight" && index < stories.length - 1) {
             index++;
             draw();
         }
 
-        if (
-            event.key === "ArrowLeft" &&
-            index > 0
-        ) {
+        if (event.key === "ArrowLeft" && index > 0) {
             index--;
             draw();
         }
     }
 
-    document.addEventListener(
-        "keydown",
-        viewerKeyHandler
-    );
+    viewer.addEventListener("click", event => {
+        if (event.target === viewer) closeViewer();
+    });
+
+    document.addEventListener("keydown", keyHandler);
 
     document.body.appendChild(viewer);
 
@@ -1620,9 +2430,6 @@ async function deleteStory(story) {
     if (!confirm("Delete this story? This cannot be undone.")) {
         return;
     }
-
-    // Remove database row.
-    // Storage cleanup requires storing the storage path separately.
 
     const { error } = await supabase
         .from("stories")
@@ -1649,9 +2456,7 @@ async function deleteStory(story) {
    EVENT LISTENERS
    ========================================================= */
 
-document.querySelectorAll(
-    "#logoutBtn, .logout-btn"
-).forEach(button => {
+$$("#logoutBtn, .logout-btn").forEach(button => {
     button.addEventListener("click", logoutUser);
 });
 
@@ -1676,17 +2481,12 @@ if (postForm) {
             mediaInput?.files?.[0] || null
         );
 
-        if (contentInput) {
-            contentInput.value = "";
-        }
-
-        if (mediaInput) {
-            mediaInput.value = "";
-        }
+        if (contentInput) contentInput.value = "";
+        if (mediaInput) mediaInput.value = "";
     });
 }
 
-/* STORY FILE INPUT */
+/* STORY FILE INPUTS */
 
 const storyInput = $("#storyUpload");
 
@@ -1694,9 +2494,7 @@ if (storyInput) {
     storyInput.addEventListener("change", event => {
         const file = event.target.files?.[0];
 
-        if (file) {
-            createStory(file);
-        }
+        if (file) createStory(file);
 
         event.target.value = "";
     });
@@ -1712,15 +2510,13 @@ if (avatarInput) {
     avatarInput.addEventListener("change", async event => {
         const file = event.target.files?.[0];
 
-        if (file) {
-            await uploadProfilePhoto(file);
-        }
+        if (file) await uploadProfilePhoto(file);
 
         event.target.value = "";
     });
 }
 
-/* EDIT PROFILE FORM */
+/* EDIT PROFILE FORM — EXISTING HTML */
 
 const profileForm = $("#editProfileForm");
 
@@ -1728,42 +2524,48 @@ if (profileForm) {
     profileForm.addEventListener("submit", async event => {
         event.preventDefault();
 
-        await updateProfile({
-            username: profileForm.querySelector(
-                '[name="username"]'
-            )?.value,
-
-            full_name: profileForm.querySelector(
-                '[name="full_name"]'
-            )?.value,
-
-            bio: profileForm.querySelector(
-                '[name="bio"]'
-            )?.value,
-
-            location: profileForm.querySelector(
-                '[name="location"]'
-            )?.value
+        const success = await updateProfile({
+            username: profileForm.querySelector('[name="username"]')?.value,
+            full_name: profileForm.querySelector('[name="full_name"]')?.value,
+            bio: profileForm.querySelector('[name="bio"]')?.value,
+            location: profileForm.querySelector('[name="location"]')?.value
         });
+
+        if (success) {
+            const modal = profileForm.closest(".modal");
+
+            if (modal) modal.style.display = "none";
+        }
     });
 }
 
-/* VIEW PROFILE BUTTONS */
+/* PROFILE COVER INPUT — EXISTING HTML */
 
-document.querySelectorAll(".view-profile-btn").forEach(button => {
+const coverInput = $("#coverUpload");
+
+if (coverInput) {
+    coverInput.addEventListener("change", async event => {
+        const file = event.target.files?.[0];
+
+        if (file) await uploadCoverPhoto(file);
+
+        event.target.value = "";
+    });
+}
+
+/* PROFILE BUTTONS */
+
+$$(".view-profile-btn").forEach(button => {
     button.addEventListener("click", () => {
         if (!currentUser) {
             window.location.href = "login.html";
             return;
         }
 
-        if (!currentProfile?.username) {
-            showMessage("Your profile username is not available.");
-            return;
+        if (currentProfile?.username) {
+            window.location.href =
+                getProfileURL(currentProfile.username);
         }
-
-        window.location.href =
-            `profile.html?username=${encodeURIComponent(currentProfile.username)}`;
     });
 });
 
@@ -1794,6 +2596,7 @@ window.loadProfile = loadProfile;
 
 window.updateProfile = updateProfile;
 window.uploadProfilePhoto = uploadProfilePhoto;
+window.uploadCoverPhoto = uploadCoverPhoto;
 
 window.likePost = likePost;
 window.commentOnPost = commentOnPost;
@@ -1804,5 +2607,21 @@ window.logoutUser = logoutUser;
 window.setProfileNavigation = setProfileNavigation;
 
 window.deleteStory = deleteStory;
+
+window.followUser = followUser;
+window.unfollowUser = unfollowUser;
+window.toggleFollow = toggleFollow;
+
+window.loadFollowRequests = loadFollowRequests;
+window.approveFollowRequest = approveFollowRequest;
+window.rejectFollowRequest = rejectFollowRequest;
+
+window.initializeProfilePage = initializeProfilePage;
+window.loadProfilePosts = loadProfilePosts;
+
+window.openEditProfileModal = openEditProfileModal;
+window.toggleAccountPrivacy = toggleAccountPrivacy;
+
+window.getProfileByUsername = getProfileByUsername;
 
 console.log("LET'S CONNECT application initialized.");
