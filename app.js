@@ -1,7 +1,9 @@
+```javascript
 /* =========================================================
    LET'S CONNECT — app.js
-   Supabase Social Media Application
+   Complete Supabase Social Media Application
    ========================================================= */
+
 import { createClient } from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
@@ -11,12 +13,19 @@ const SUPABASE_KEY = "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* GLOBAL VARIABLES */
+/* =========================================================
+   GLOBAL VARIABLES
+   ========================================================= */
 
 let currentUser = null;
 let currentProfile = null;
 
-/* HELPERS */
+const DEFAULT_PROFILE_AVATAR =
+    "https://placehold.co/100x100/ece4ff/7542d8?text=LC";
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
 
 const $ = selector => document.querySelector(selector);
 
@@ -55,7 +64,7 @@ async function initializeAuth() {
     } = await supabase.auth.getSession();
 
     if (error) {
-        console.error(error);
+        console.error("Session error:", error);
     }
 
     currentUser = session?.user || null;
@@ -64,18 +73,33 @@ async function initializeAuth() {
         await loadProfile();
         await loadFeed();
         await loadStories();
+    } else {
+        currentProfile = null;
+        setProfileNavigation(null);
     }
 
-    supabase.auth.onAuthStateChange(async (event, session) => {
+    supabase.auth.onAuthStateChange((event, session) => {
         currentUser = session?.user || null;
 
-        if (currentUser) {
+        if (!currentUser) {
+            currentProfile = null;
+            setProfileNavigation(null);
+            return;
+        }
+
+        /*
+         * Run Supabase database calls after the auth callback
+         * to avoid interfering with the auth lock.
+         */
+        setTimeout(async () => {
             await loadProfile();
             await loadFeed();
             await loadStories();
-        }
+        }, 0);
     });
 }
+
+/* LOGOUT */
 
 async function logoutUser() {
     const { error } = await supabase.auth.signOut();
@@ -85,7 +109,144 @@ async function logoutUser() {
         return;
     }
 
+    currentUser = null;
+    currentProfile = null;
+
     window.location.href = "login.html";
+}
+
+/* =========================================================
+   PROFILE NAVIGATION
+   HEADER, SIDEBAR AND MOBILE PROFILE ICONS
+   ========================================================= */
+
+function setProfileNavigation(profile = null) {
+    const isLoggedIn = !!currentUser;
+
+    const username = profile?.username || "";
+    const fullName = profile?.full_name || username || "Member";
+    const avatarURL = profile?.avatar_url || DEFAULT_PROFILE_AVATAR;
+
+    const profileURL =
+        isLoggedIn && username
+            ? `profile.html?username=${encodeURIComponent(username)}`
+            : "login.html";
+
+    /* HEADER PROFILE LINK */
+
+    const headerProfileLink = $("#navProfileLink");
+    const headerProfileAvatar = $("#navProfileAvatar");
+    const headerProfileUsername = $("#navProfileUsername");
+
+    if (headerProfileLink) {
+        headerProfileLink.href = profileURL;
+
+        headerProfileLink.title = isLoggedIn
+            ? `View @${username} profile`
+            : "Log in to view your profile";
+    }
+
+    if (headerProfileAvatar) {
+        headerProfileAvatar.src = avatarURL;
+        headerProfileAvatar.alt = "My profile photo";
+    }
+
+    if (headerProfileUsername) {
+        headerProfileUsername.textContent =
+            isLoggedIn && username
+                ? `@${username}`
+                : "Profile";
+    }
+
+    /* SIDEBAR PROFILE PHOTO */
+
+    const sidebarProfileLink = $("#sidebarProfileLink");
+    const sidebarProfileAvatar = $("#sidebarProfileAvatar");
+
+    if (sidebarProfileLink) {
+        sidebarProfileLink.href = profileURL;
+    }
+
+    if (sidebarProfileAvatar) {
+        const avatar = document.createElement("img");
+
+        avatar.src = avatarURL;
+        avatar.alt = "My profile photo";
+        avatar.className = "current-avatar";
+
+        sidebarProfileAvatar.replaceChildren(avatar);
+    }
+
+    /* SIDEBAR NAME */
+
+    const sidebarProfileName = $("#sidebarProfileName");
+    const sidebarProfileUsername = $("#sidebarProfileUsername");
+
+    if (sidebarProfileName) {
+        sidebarProfileName.textContent =
+            isLoggedIn ? fullName : "Welcome";
+    }
+
+    if (sidebarProfileUsername) {
+        sidebarProfileUsername.textContent =
+            isLoggedIn && username
+                ? `@${username}`
+                : "Log in to continue";
+    }
+
+    /* SIDEBAR MY PROFILE LINK */
+
+    const sidebarMyProfileLink = $("#sidebarMyProfileLink");
+
+    if (sidebarMyProfileLink) {
+        sidebarMyProfileLink.href = profileURL;
+    }
+
+    /* MOBILE PROFILE LINK */
+
+    const mobileProfileLink = $("#lcBottomProfileLink");
+    const mobileProfileAvatar = $("#lcBottomProfileAvatar");
+
+    if (mobileProfileLink) {
+        mobileProfileLink.href = profileURL;
+        mobileProfileLink.title = "My Profile";
+    }
+
+    if (mobileProfileAvatar) {
+        mobileProfileAvatar.src = avatarURL;
+        mobileProfileAvatar.alt = "My profile photo";
+    }
+
+    /* LOGIN AND SIGNUP BUTTONS */
+
+    const loginButton = $("#headerLoginButton");
+    const signupButton = $("#headerSignupButton");
+
+    if (loginButton) {
+        loginButton.style.display = isLoggedIn ? "none" : "";
+    }
+
+    if (signupButton) {
+        signupButton.style.display = isLoggedIn ? "none" : "";
+    }
+
+    /* OTHER VIEW PROFILE BUTTONS */
+
+    document.querySelectorAll(".view-profile-btn").forEach(button => {
+        button.onclick = () => {
+            if (!currentUser) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (currentProfile?.username) {
+                window.location.href =
+                    `profile.html?username=${encodeURIComponent(
+                        currentProfile.username
+                    )}`;
+            }
+        };
+    });
 }
 
 /* =========================================================
@@ -93,7 +254,11 @@ async function logoutUser() {
    ========================================================= */
 
 async function loadProfile() {
-    if (!currentUser) return;
+    if (!currentUser) {
+        currentProfile = null;
+        setProfileNavigation(null);
+        return;
+    }
 
     const { data, error } = await supabase
         .from("profiles")
@@ -108,28 +273,31 @@ async function loadProfile() {
 
     currentProfile = data;
 
+    setProfileNavigation(data);
+
     if (!data) return;
 
-    const username = document.querySelectorAll(".current-username");
+    /* CURRENT USERNAME */
 
-    username.forEach(element => {
-        element.textContent = "@" + data.username;
+    document.querySelectorAll(".current-username").forEach(element => {
+        element.textContent = "@" + (data.username || "");
     });
 
-    const fullName = document.querySelectorAll(".current-fullname");
+    /* CURRENT FULL NAME */
 
-    fullName.forEach(element => {
-        element.textContent = data.full_name || data.username;
+    document.querySelectorAll(".current-fullname").forEach(element => {
+        element.textContent =
+            data.full_name || data.username || "Member";
     });
 
-    const avatarElements = document.querySelectorAll(".current-avatar");
+    /* CURRENT AVATAR */
 
-    avatarElements.forEach(element => {
-        if (data.avatar_url) {
-            element.src = data.avatar_url;
-        }
+    document.querySelectorAll(".current-avatar").forEach(element => {
+        element.src = data.avatar_url || DEFAULT_PROFILE_AVATAR;
     });
 }
+
+/* UPDATE PROFILE */
 
 async function updateProfile({
     username,
@@ -179,7 +347,9 @@ async function updateProfile({
     await loadProfile();
 }
 
-/* PROFILE PHOTO UPLOAD */
+/* =========================================================
+   PROFILE PHOTO UPLOAD
+   ========================================================= */
 
 async function uploadProfilePhoto(file) {
     if (!requireLogin()) return;
@@ -198,7 +368,8 @@ async function uploadProfilePhoto(file) {
 
     const extension = file.name.split(".").pop();
 
-    const path = `${currentUser.id}/${Date.now()}.${extension}`;
+    const path =
+        `${currentUser.id}/${Date.now()}.${extension}`;
 
     const { error } = await supabase.storage
         .from("avatars")
@@ -216,11 +387,15 @@ async function uploadProfilePhoto(file) {
     await updateProfile({
         avatar_url: data.publicUrl
     });
+
+    await loadProfile();
 }
 
 /* =========================================================
    POSTS
    ========================================================= */
+
+/* CREATE POST */
 
 async function createPost(content, file = null) {
     if (!requireLogin()) return;
@@ -236,14 +411,17 @@ async function createPost(content, file = null) {
     let mediaType = null;
 
     if (file) {
-        const path = `${currentUser.id}/${Date.now()}-${file.name}`;
+        const path =
+            `${currentUser.id}/${Date.now()}-${file.name}`;
 
         const { error: uploadError } = await supabase.storage
             .from("post-media")
             .upload(path, file);
 
         if (uploadError) {
-            showMessage("Media upload failed: " + uploadError.message);
+            showMessage(
+                "Media upload failed: " + uploadError.message
+            );
             return;
         }
 
@@ -252,7 +430,10 @@ async function createPost(content, file = null) {
             .getPublicUrl(path);
 
         mediaUrl = data.publicUrl;
-        mediaType = file.type.startsWith("video/") ? "video" : "image";
+
+        mediaType = file.type.startsWith("video/")
+            ? "video"
+            : "image";
     }
 
     const { error } = await supabase
@@ -275,7 +456,9 @@ async function createPost(content, file = null) {
     await loadFeed();
 }
 
-/* LOAD FEED */
+/* =========================================================
+   LOAD FEED
+   ========================================================= */
 
 async function loadFeed() {
     const feed = $("#postsFeed");
@@ -319,7 +502,9 @@ async function loadFeed() {
     renderPosts(rankedPosts);
 }
 
-/* FEED RANKING */
+/* =========================================================
+   FEED RANKING
+   ========================================================= */
 
 function rankPosts(posts) {
     const now = Date.now();
@@ -342,10 +527,13 @@ function rankPosts(posts) {
     });
 }
 
-/* RENDER POSTS */
+/* =========================================================
+   RENDER POSTS
+   ========================================================= */
 
 function renderPosts(posts) {
     const feed = $("#postsFeed");
+
     if (!feed) return;
 
     if (!posts.length) {
@@ -355,9 +543,14 @@ function renderPosts(posts) {
 
     feed.innerHTML = posts.map(post => {
         const profile = post.profiles || {};
+
         const username = profile.username || "member";
-        const profileURL = `profile.html?username=${encodeURIComponent(username)}`;
-        const avatarURL = profile.avatar_url || "https://placehold.co/100x100/ece4ff/7542d8?text=LC";
+
+        const profileURL =
+            `profile.html?username=${encodeURIComponent(username)}`;
+
+        const avatarURL =
+            profile.avatar_url || DEFAULT_PROFILE_AVATAR;
 
         const liked = post.post_likes?.some(
             like => like.user_id === currentUser?.id
@@ -365,41 +558,88 @@ function renderPosts(posts) {
 
         const media = post.media_url
             ? post.media_type === "video"
-                ? `<video src="${escapeHTML(post.media_url)}" controls></video>`
-                : `<img src="${escapeHTML(post.media_url)}" alt="Post image">`
+                ? `
+                    <video
+                        src="${escapeHTML(post.media_url)}"
+                        controls
+                        class="post-media"
+                    ></video>
+                `
+                : `
+                    <img
+                        src="${escapeHTML(post.media_url)}"
+                        alt="Post image"
+                        class="post-media"
+                    >
+                `
             : "";
 
         const likeCount = post.post_likes?.length || 0;
         const commentCount = post.post_comments?.length || 0;
 
         return `
-            <article class="social-post" data-post="${escapeHTML(post.id)}">
+            <article
+                class="social-post"
+                data-post="${escapeHTML(post.id)}"
+                id="post-${escapeHTML(post.id)}"
+            >
                 <div class="post-header">
-                    <a href="${escapeHTML(profileURL)}" class="post-profile-link" aria-label="View @${escapeHTML(username)} profile">
-                        <img src="${escapeHTML(avatarURL)}" class="post-avatar" alt="@${escapeHTML(username)} profile photo">
+
+                    <a
+                        href="${escapeHTML(profileURL)}"
+                        class="post-profile-link"
+                        aria-label="View @${escapeHTML(username)} profile"
+                    >
+                        <img
+                            src="${escapeHTML(avatarURL)}"
+                            class="post-avatar"
+                            alt="@${escapeHTML(username)} profile photo"
+                        >
                     </a>
+
                     <div class="post-user-details">
-                        <a href="${escapeHTML(profileURL)}" class="post-username-link">
-                            <strong>@${escapeHTML(username)}</strong>
+
+                        <a
+                            href="${escapeHTML(profileURL)}"
+                            class="post-username-link"
+                        >
+                            <strong>
+                                @${escapeHTML(username)}
+                            </strong>
                         </a>
-                        <small>${new Date(post.created_at).toLocaleString()}</small>
+
+                        <small>
+                            ${new Date(post.created_at).toLocaleString()}
+                        </small>
+
                     </div>
                 </div>
 
-                <div class="post-content">${escapeHTML(post.content || "")}</div>
+                <div class="post-content">
+                    ${escapeHTML(post.content || "")}
+                </div>
+
                 ${media}
 
                 <div class="post-actions">
+
                     <button data-like="${escapeHTML(post.id)}">
-                        ${liked ? "❤️ Liked" : "🤍 Like"} (${likeCount})
+                        ${liked ? "❤️ Liked" : "🤍 Like"}
+                        (${likeCount})
                     </button>
+
                     <button data-comment="${escapeHTML(post.id)}">
                         💬 Comment (${commentCount})
                     </button>
-                    <button data-share="${escapeHTML(post.id)}">🔗 Share</button>
+
+                    <button data-share="${escapeHTML(post.id)}">
+                        🔗 Share
+                    </button>
+
                 </div>
 
                 <div id="comments-${escapeHTML(post.id)}"></div>
+
             </article>
         `;
     }).join("");
@@ -407,7 +647,9 @@ function renderPosts(posts) {
     bindPostButtons();
 }
 
-/* POST BUTTONS */
+/* =========================================================
+   POST BUTTONS
+   ========================================================= */
 
 function bindPostButtons() {
     document.querySelectorAll("[data-like]").forEach(button => {
@@ -423,7 +665,9 @@ function bindPostButtons() {
     });
 }
 
-/* LIKE POST */
+/* =========================================================
+   LIKE POST
+   ========================================================= */
 
 async function likePost(postId) {
     if (!requireLogin()) return;
@@ -468,7 +712,9 @@ async function likePost(postId) {
     await loadFeed();
 }
 
-/* COMMENT */
+/* =========================================================
+   COMMENT ON POST
+   ========================================================= */
 
 async function commentOnPost(postId) {
     if (!requireLogin()) return;
@@ -495,10 +741,13 @@ async function commentOnPost(postId) {
     await loadFeed();
 }
 
-/* SHARE POST */
+/* =========================================================
+   SHARE POST
+   ========================================================= */
 
 async function sharePost(postId) {
-    const url = `${window.location.origin}${window.location.pathname}#post-${postId}`;
+    const url =
+        `${window.location.origin}${window.location.pathname}#post-${postId}`;
 
     try {
         if (navigator.share) {
@@ -511,13 +760,15 @@ async function sharePost(postId) {
             showMessage("Post link copied!");
         }
     } catch (error) {
-        console.error(error);
+        console.error("Share error:", error);
     }
 }
 
 /* =========================================================
    STORIES
    ========================================================= */
+
+/* CREATE STORY */
 
 async function createStory(file) {
     if (!requireLogin()) return;
@@ -538,14 +789,17 @@ async function createStory(file) {
 
     const extension = file.name.split(".").pop();
 
-    const path = `${currentUser.id}/${Date.now()}.${extension}`;
+    const path =
+        `${currentUser.id}/${Date.now()}.${extension}`;
 
     const { error: uploadError } = await supabase.storage
         .from("stories")
         .upload(path, file);
 
     if (uploadError) {
-        showMessage("Story upload failed: " + uploadError.message);
+        showMessage(
+            "Story upload failed: " + uploadError.message
+        );
         return;
     }
 
@@ -566,7 +820,9 @@ async function createStory(file) {
         });
 
     if (error) {
-        showMessage("Story creation failed: " + error.message);
+        showMessage(
+            "Story creation failed: " + error.message
+        );
         return;
     }
 
@@ -575,7 +831,9 @@ async function createStory(file) {
     await loadStories();
 }
 
-/* LOAD STORIES */
+/* =========================================================
+   LOAD STORIES
+   ========================================================= */
 
 async function loadStories() {
     const storiesContainer = $(".stories-list");
@@ -605,7 +863,8 @@ async function loadStories() {
         return;
     }
 
-    const createStoryButton = storiesContainer.querySelector(".create-story");
+    const createStoryButton =
+        storiesContainer.querySelector(".create-story");
 
     storiesContainer.innerHTML = "";
 
@@ -620,10 +879,14 @@ async function loadStories() {
 
         button.innerHTML = `
             <div class="story-image">
+
                 <img
-                    src="${escapeHTML(story.profiles?.avatar_url || story.media_url)}"
+                    src="${escapeHTML(
+                        story.profiles?.avatar_url || story.media_url
+                    )}"
                     alt=""
                 >
+
             </div>
 
             <span>
@@ -637,7 +900,9 @@ async function loadStories() {
     });
 }
 
-/* OPEN STORY */
+/* =========================================================
+   OPEN STORY
+   ========================================================= */
 
 function openStory(story) {
     const viewer = document.createElement("div");
@@ -653,8 +918,21 @@ function openStory(story) {
     `;
 
     const media = story.media_type === "video"
-        ? `<video src="${escapeHTML(story.media_url)}" autoplay controls style="max-width:90%;max-height:90%"></video>`
-        : `<img src="${escapeHTML(story.media_url)}" style="max-width:90%;max-height:90%;object-fit:contain">`;
+        ? `
+            <video
+                src="${escapeHTML(story.media_url)}"
+                autoplay
+                controls
+                style="max-width:90%;max-height:90%"
+            ></video>
+        `
+        : `
+            <img
+                src="${escapeHTML(story.media_url)}"
+                style="max-width:90%;max-height:90%;object-fit:contain"
+                alt="Story"
+            >
+        `;
 
     viewer.innerHTML = `
         <button style="
@@ -688,7 +966,7 @@ document.querySelectorAll("#logoutBtn, .logout-btn").forEach(button => {
 
 /* CREATE POST FORM */
 
-const postForm = document.querySelector("#createPostForm");
+const postForm = $("#createPostForm");
 
 if (postForm) {
     postForm.addEventListener("submit", async event => {
@@ -719,7 +997,7 @@ if (postForm) {
 
 /* CREATE STORY FORM */
 
-const storyInput = document.querySelector("#storyUpload");
+const storyInput = $("#storyUpload");
 
 if (storyInput) {
     storyInput.addEventListener("change", async event => {
@@ -735,7 +1013,7 @@ if (storyInput) {
 
 /* PROFILE PHOTO INPUT */
 
-const avatarInput = document.querySelector("#avatarUpload");
+const avatarInput = $("#avatarUpload");
 
 if (avatarInput) {
     avatarInput.addEventListener("change", async event => {
@@ -751,7 +1029,7 @@ if (avatarInput) {
 
 /* PROFILE UPDATE FORM */
 
-const profileForm = document.querySelector("#editProfileForm");
+const profileForm = $("#editProfileForm");
 
 if (profileForm) {
     profileForm.addEventListener("submit", async event => {
@@ -779,15 +1057,25 @@ if (profileForm) {
 }
 
 /* =========================================================
-   PROFILE NAVIGATION
+   PROFILE NAVIGATION EVENT LISTENERS
    ========================================================= */
 
 document.querySelectorAll(".view-profile-btn").forEach(button => {
     button.addEventListener("click", () => {
-        if (!currentProfile?.username) return;
+        if (!currentUser) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (!currentProfile?.username) {
+            showMessage("Your profile username is not available.");
+            return;
+        }
 
         window.location.href =
-            `profile.html?username=${encodeURIComponent(currentProfile.username)}`;
+            `profile.html?username=${encodeURIComponent(
+                currentProfile.username
+            )}`;
     });
 });
 
@@ -816,5 +1104,7 @@ window.likePost = likePost;
 window.commentOnPost = commentOnPost;
 window.sharePost = sharePost;
 window.logoutUser = logoutUser;
+window.setProfileNavigation = setProfileNavigation;
 
 console.log("LET'S CONNECT application initialized.");
+```
