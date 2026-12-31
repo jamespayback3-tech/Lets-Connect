@@ -1,529 +1,635 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile | LET'S CONNECT</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7542d8">
 
-    <link rel="stylesheet" href="style.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
+<title>Member Profile | LET'S CONNECT</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        body {
-            margin: 0;
-            background: var(--bg, #f5f5f8);
-            color: var(--text, #20202a);
-            font-family: Arial, sans-serif;
-        }
+<style>
+:root {
+    --primary: #7542d8;
+    --primary-dark: #5c2eb5;
+    --primary-light: #f2ebff;
+    --background: #f7f5fc;
+    --white: #ffffff;
+    --text: #1e1930;
+    --muted: #777187;
+    --border: #e8e2f2;
+}
 
-        .profile-container {
-            max-width: 1050px;
-            margin: 30px auto;
-            padding: 0 18px;
-        }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        .profile-card {
-            background: var(--card, #fff);
-            border-radius: 15px;
-            overflow: hidden;
-            border: 1px solid var(--border, #e8e8ee);
-        }
+body {
+    font-family: Inter, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
 
-        .cover {
-            height: 240px;
-            background: linear-gradient(120deg, #673de6, #a78bfa);
-            position: relative;
-        }
+header {
+    background: white;
+    padding: 18px 7%;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
 
-        .cover img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+.logo {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--primary);
+    text-decoration: none;
+}
 
-        .profile-main {
-            padding: 0 30px 25px;
-        }
+.logo span {
+    color: var(--text);
+}
 
-        .profile-top {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
+.nav-links {
+    display: flex;
+    gap: 22px;
+}
 
-        .avatar {
-            width: 145px;
-            height: 145px;
-            border-radius: 50%;
-            border: 5px solid var(--card, #fff);
-            background: #e8e0ff;
-            object-fit: cover;
-            margin-top: -75px;
-            position: relative;
-        }
+.nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
 
-        .profile-actions {
-            display: flex;
-            gap: 10px;
-            margin: 15px 0;
-            flex-wrap: wrap;
-        }
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 16px;
+}
 
-        .btn {
-            border: none;
-            border-radius: 9px;
-            padding: 11px 19px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-        }
+.profile-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+}
 
-        .btn-primary {
-            background: #7045e8;
-            color: white;
-        }
+.cover {
+    height: 260px;
+    background: linear-gradient(135deg, #7542d8, #b69aff);
+    background-size: cover;
+    background-position: center;
+}
 
-        .btn-secondary {
-            background: var(--soft, #efedf6);
-            color: var(--text, #222);
-        }
+.profile-info {
+    padding: 0 30px 30px;
+}
 
-        .profile-name {
-            margin: 12px 0 5px;
-            font-size: 27px;
-        }
+.profile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+}
 
-        .username {
-            color: var(--muted, #777);
-            margin: 0;
-        }
+.avatar {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid white;
+    background: var(--primary-light);
+    margin-top: -65px;
+}
 
-        .interest-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 21px;
-            height: 21px;
-            background: #e9e9ed;
-            color: #555;
-            border-radius: 50%;
-            vertical-align: middle;
-            margin-left: 5px;
-        }
+.profile-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
 
-        .interest-badge svg {
-            width: 12px;
-            height: 12px;
-        }
+.btn {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-weight: 700;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
 
-        .bio {
-            margin: 18px 0;
-            line-height: 1.6;
-            max-width: 650px;
-        }
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
 
-        .profile-stats {
-            display: flex;
-            gap: 28px;
-            flex-wrap: wrap;
-            padding: 17px 0;
-            border-top: 1px solid var(--border, #eee);
-            border-bottom: 1px solid var(--border, #eee);
-        }
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
 
-        .stat strong {
-            font-size: 19px;
-        }
+.btn-secondary {
+    background: var(--primary-light);
+    color: var(--primary);
+}
 
-        .stat span {
-            color: var(--muted, #777);
-            font-size: 14px;
-            margin-left: 4px;
-        }
+.profile-name {
+    font-size: 27px;
+    font-weight: 800;
+    margin-top: 15px;
+}
 
-        .profile-details {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-top: 20px;
-        }
+.username {
+    color: var(--muted);
+    margin-top: 5px;
+    font-size: 14px;
+}
 
-        .detail {
-            background: var(--soft, #f7f6fa);
-            padding: 13px;
-            border-radius: 10px;
-            font-size: 14px;
-        }
+.bio {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
 
-        .detail i {
-            color: #7045e8;
-            margin-right: 7px;
-        }
+.location {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 12px;
+}
 
-        .interests {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 12px;
-        }
+.stats {
+    display: flex;
+    gap: 28px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
 
-        .interest {
-            background: var(--soft, #f0edf8);
-            padding: 8px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-        }
+.stat {
+    font-size: 14px;
+    color: var(--muted);
+}
 
-        .section-card {
-            background: var(--card, #fff);
-            border: 1px solid var(--border, #e8e8ee);
-            border-radius: 14px;
-            padding: 20px;
-            margin-top: 20px;
-        }
+.stat strong {
+    color: var(--text);
+    font-size: 17px;
+}
 
-        .section-title {
-            margin: 0 0 15px;
-            font-size: 19px;
-        }
+.content-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    margin-top: 24px;
+    padding: 25px;
+}
 
-        .profile-tabs {
-            display: flex;
-            gap: 25px;
-            overflow-x: auto;
-            border-bottom: 1px solid var(--border, #eee);
-            margin-top: 25px;
-        }
+.content-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
 
-        .tab {
-            padding: 14px 3px;
-            border: none;
-            background: none;
-            color: var(--muted, #777);
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-            border-bottom: 3px solid transparent;
-        }
+.posts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
 
-        .tab.active {
-            color: #7045e8;
-            border-color: #7045e8;
-        }
+.post {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
 
-        .tab-content {
-            display: none;
-            padding-top: 20px;
-        }
+.post-media {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    background: #f2ebff;
+}
 
-        .tab-content.active {
-            display: block;
-        }
+.post-content {
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
 
-        .empty-state {
-            text-align: center;
-            padding: 45px 15px;
-            color: var(--muted, #777);
-        }
+.post-date {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+}
 
-        .empty-state i {
-            width: 35px;
-            height: 35px;
-            color: #8b70dc;
-        }
+.message {
+    padding: 30px;
+    text-align: center;
+    color: var(--muted);
+}
 
-        .group-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border, #eee);
-        }
+footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 12px;
+}
 
-        .group-item:last-child {
-            border-bottom: none;
-        }
+@media (max-width: 600px) {
+    header {
+        padding: 16px 5%;
+    }
 
-        .group-icon {
-            width: 45px;
-            height: 45px;
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-            background: #eee8ff;
-            color: #7045e8;
-            flex-shrink: 0;
-        }
+    .nav-links {
+        gap: 12px;
+    }
 
-        .group-info {
-            flex: 1;
-        }
+    .cover {
+        height: 180px;
+    }
 
-        .group-info p {
-            margin: 5px 0 0;
-            font-size: 13px;
-            color: var(--muted, #777);
-        }
+    .profile-info {
+        padding: 0 18px 24px;
+    }
 
-        .privacy-label {
-            font-size: 12px;
-            color: var(--muted, #777);
-            background: var(--soft, #f0edf8);
-            padding: 6px 9px;
-            border-radius: 15px;
-        }
+    .avatar {
+        width: 105px;
+        height: 105px;
+        margin-top: -52px;
+    }
 
-        @media (max-width: 600px) {
-            .cover {
-                height: 165px;
-            }
+    .profile-name {
+        font-size: 23px;
+    }
 
-            .profile-main {
-                padding: 0 17px 20px;
-            }
+    .posts-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 
-            .avatar {
-                width: 115px;
-                height: 115px;
-                margin-top: -58px;
-            }
-
-            .profile-name {
-                font-size: 23px;
-            }
-
-            .profile-details {
-                grid-template-columns: 1fr;
-            }
-
-            .profile-stats {
-                gap: 16px;
-            }
-        }
-    </style>
+    .content-card {
+        padding: 16px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <main class="profile-container">
+<header>
+    <a href="index.html" class="logo">
+        LET'S <span>CONNECT</span>
+    </a>
+
+    <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="messages.html">Messages</a>
+        <a href="login.html" id="loginLink">Login</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <div id="loading" class="content-card message">
+        Loading profile...
+    </div>
+
+    <div id="profilePage" style="display:none">
 
         <section class="profile-card">
 
-            <div class="cover">
-                <img id="coverImage"
-                     src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1400"
-                     alt="Profile cover">
-            </div>
+            <div class="cover" id="coverPhoto"></div>
 
-            <div class="profile-main">
+            <div class="profile-info">
 
                 <div class="profile-top">
 
-                    <img id="profileImage"
-                         class="avatar"
-                         src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300"
-                         alt="Profile picture">
+                    <img
+                        id="avatar"
+                        class="avatar"
+                        alt="Profile photo"
+                    >
 
                     <div class="profile-actions">
-                        <button class="btn btn-primary" id="followButton">
-                            <i data-lucide="user-plus"></i>
+
+                        <a
+                            href="profile-edit.html"
+                            class="btn btn-secondary"
+                            id="editButton"
+                            style="display:none"
+                        >
+                            Edit Profile
+                        </a>
+
+                        <button
+                            class="btn btn-primary"
+                            id="followButton"
+                            style="display:none"
+                        >
                             Follow
                         </button>
 
-                        <button class="btn btn-secondary" id="messageButton">
-                            <i data-lucide="message-circle"></i>
+                        <a
+                            href="messages.html"
+                            class="btn btn-secondary"
+                            id="messageButton"
+                            style="display:none"
+                        >
                             Message
-                        </button>
+                        </a>
 
-                        <button class="btn btn-secondary" id="editProfileButton">
-                            <i data-lucide="settings"></i>
-                            Edit Profile
-                        </button>
                     </div>
 
                 </div>
 
-                <h1 class="profile-name">
-                    Alex Mwangi
-                    <span class="interest-badge" title="Gaming">
-                        <i data-lucide="gamepad-2"></i>
-                    </span>
+                <h1 class="profile-name" id="fullName">
+                    Member
                 </h1>
 
-                <p class="username">@alexmwangi</p>
+                <div class="username" id="username">
+                    @member
+                </div>
 
-                <p class="bio">
-                    Welcome to my profile! I enjoy technology, gaming,
-                    photography and meeting new people.
-                    Let's connect and share ideas.
-                </p>
+                <div class="bio" id="bio"></div>
 
-                <div class="profile-stats">
-                    <div class="stat">
-                        <strong id="postCount">128</strong>
-                        <span>Posts</span>
-                    </div>
+                <div class="location" id="location"></div>
+
+                <div class="stats">
 
                     <div class="stat">
-                        <strong id="followerCount">2,450</strong>
-                        <span>Followers</span>
+                        <strong id="postCount">0</strong> Posts
                     </div>
 
                     <div class="stat">
-                        <strong id="followingCount">380</strong>
-                        <span>Following</span>
-                    </div>
-                </div>
-
-                <div class="profile-details">
-
-                    <div class="detail">
-                        <i data-lucide="map-pin"></i>
-                        Nakuru, Kenya
-                    </div>
-
-                    <div class="detail">
-                        <i data-lucide="calendar-days"></i>
-                        Joined LET'S CONNECT
-                    </div>
-
-                </div>
-
-                <h3>My Interests</h3>
-
-                <div class="interests">
-                    <span class="interest">🎮 Gaming</span>
-                    <span class="interest">💻 Technology</span>
-                    <span class="interest">📸 Photography</span>
-                    <span class="interest">🎵 Music</span>
-                    <span class="interest">⚽ Sports</span>
-                </div>
-
-                <nav class="profile-tabs">
-                    <button class="tab active" data-tab="posts">Posts</button>
-                    <button class="tab" data-tab="reels">Reels</button>
-                    <button class="tab" data-tab="photos">Photos</button>
-                    <button class="tab" data-tab="groups">Groups</button>
-                </nav>
-
-                <div class="tab-content active" id="posts">
-                    <div class="empty-state">
-                        <i data-lucide="newspaper"></i>
-                        <h3>Posts will appear here</h3>
-                        <p>Share your thoughts, photos and videos with your community.</p>
-                    </div>
-                </div>
-
-                <div class="tab-content" id="reels">
-                    <div class="empty-state">
-                        <i data-lucide="clapperboard"></i>
-                        <h3>No Reels yet</h3>
-                        <p>Your short videos will appear here.</p>
-                    </div>
-                </div>
-
-                <div class="tab-content" id="photos">
-                    <div class="empty-state">
-                        <i data-lucide="image"></i>
-                        <h3>No photos yet</h3>
-                        <p>Your shared photos will appear here.</p>
-                    </div>
-                </div>
-
-                <div class="tab-content" id="groups">
-                    <h3>My Groups & Communities</h3>
-
-                    <div class="group-item">
-                        <div class="group-icon">
-                            <i data-lucide="users"></i>
-                        </div>
-                        <div class="group-info">
-                            <strong>Gaming Community</strong>
-                            <p>1,250 members</p>
-                        </div>
-                        <span class="privacy-label">Public</span>
-                    </div>
-
-                    <div class="group-item">
-                        <div class="group-icon">
-                            <i data-lucide="lock"></i>
-                        </div>
-                        <div class="group-info">
-                            <strong>Private Tech Circle</strong>
-                            <p>85 members</p>
-                        </div>
-                        <span class="privacy-label">Private</span>
+                        <strong id="joinedDate">—</strong> Joined
                     </div>
 
                 </div>
 
             </div>
+
         </section>
 
-    </main>
+        <section class="content-card">
 
-    <script>
-        lucide.createIcons();
+            <h2 class="content-title">Posts</h2>
 
-        // Profile tabs
-        document.querySelectorAll(".tab").forEach(button => {
-            button.addEventListener("click", () => {
-                document.querySelectorAll(".tab").forEach(tab => {
-                    tab.classList.remove("active");
-                });
+            <div id="postsGrid" class="posts-grid"></div>
 
-                document.querySelectorAll(".tab-content").forEach(content => {
-                    content.classList.remove("active");
-                });
+            <div id="noPosts" class="message" style="display:none">
+                This member hasn't shared any posts yet.
+            </div>
 
-                button.classList.add("active");
+        </section>
 
-                document.getElementById(button.dataset.tab)
-                    .classList.add("active");
-            });
+    </div>
+
+</div>
+
+<footer>
+    © 2026 LET'S CONNECT. Connect. Share. Belong.
+</footer>
+
+<script type="module">
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL =
+"https://ljmwecbdggvhmtvnntcn.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const $ = selector => document.querySelector(selector);
+
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    }[character]));
+}
+
+function defaultAvatar() {
+    return "https://placehold.co/300x300/ece4ff/7542d8?text=LC";
+}
+
+function formatDate(date) {
+    if (!date) return "—";
+
+    return new Date(date).toLocaleDateString(undefined, {
+        month: "short",
+        year: "numeric"
+    });
+}
+
+async function initializeProfile() {
+    const { data: authData, error: authError } =
+        await supabase.auth.getUser();
+
+    if (authError) {
+        console.error(authError);
+    }
+
+    const currentUser = authData?.user || null;
+
+    const params = new URLSearchParams(window.location.search);
+    const requestedUsername = params.get("username");
+
+    let profileQuery = supabase
+        .from("profiles")
+        .select("*");
+
+    if (requestedUsername) {
+        profileQuery = profileQuery.eq(
+            "username",
+            requestedUsername.toLowerCase()
+        );
+    } else if (currentUser) {
+        profileQuery = profileQuery.eq(
+            "id",
+            currentUser.id
+        );
+    } else {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const { data: profile, error } =
+        await profileQuery.maybeSingle();
+
+    if (error) {
+        console.error("Profile error:", error);
+        $("#loading").textContent =
+            "Unable to load profile. Please try again.";
+        return;
+    }
+
+    if (!profile) {
+        $("#loading").textContent =
+            "This profile could not be found.";
+        return;
+    }
+
+    const isOwnProfile =
+        currentUser && currentUser.id === profile.id;
+
+    $("#loading").style.display = "none";
+    $("#profilePage").style.display = "block";
+
+    $("#fullName").textContent =
+        profile.full_name || profile.username || "Member";
+
+    $("#username").textContent =
+        "@" + (profile.username || "member");
+
+    $("#bio").textContent =
+        profile.bio || "No bio added yet.";
+
+    $("#location").textContent =
+        profile.location ? "📍 " + profile.location : "";
+
+    $("#avatar").src =
+        profile.avatar_url || defaultAvatar();
+
+    if (profile.cover_url) {
+        $("#coverPhoto").style.backgroundImage =
+            `url("${profile.cover_url}")`;
+    }
+
+    $("#joinedDate").textContent =
+        formatDate(profile.created_at);
+
+    $("#editButton").style.display =
+        isOwnProfile ? "inline-block" : "none";
+
+    $("#followButton").style.display =
+        isOwnProfile ? "none" : "inline-block";
+
+    $("#messageButton").style.display =
+        isOwnProfile ? "none" : "inline-block";
+
+    $("#loginLink").textContent =
+        currentUser ? "Logout" : "Login";
+
+    if (currentUser) {
+        $("#loginLink").href = "#";
+
+        $("#loginLink").addEventListener("click", async event => {
+            event.preventDefault();
+
+            await supabase.auth.signOut();
+
+            window.location.href = "login.html";
         });
+    }
 
-        // Demo follow button
-        const followButton = document.getElementById("followButton");
-        const followerCount = document.getElementById("followerCount");
+    await loadUserPosts(profile.id, isOwnProfile);
+}
 
-        let following = false;
-        let followers = 2450;
+async function loadUserPosts(userId, isOwnProfile) {
+    let query = supabase
+        .from("posts")
+        .select(`
+            id,
+            user_id,
+            content,
+            media_url,
+            media_type,
+            privacy,
+            created_at
+        `)
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
 
-        followButton.addEventListener("click", () => {
-            following = !following;
+    if (!isOwnProfile) {
+        query = query.eq("privacy", "public");
+    }
 
-            followers += following ? 1 : -1;
+    const { data: posts, error } = await query;
 
-            followerCount.textContent = followers.toLocaleString();
+    if (error) {
+        console.error("Posts loading error:", error);
 
-            followButton.innerHTML = following
-                ? '<i data-lucide="check"></i> Following'
-                : '<i data-lucide="user-plus"></i> Follow';
+        $("#postsGrid").innerHTML =
+            "<p>Unable to load posts.</p>";
 
-            lucide.createIcons();
-        });
+        return;
+    }
 
-        // Demo action buttons
-        document.getElementById("messageButton").addEventListener("click", () => {
-            alert("Messaging will be connected to the LET'S CONNECT messaging system.");
-        });
+    const allPosts = posts || [];
 
-        document.getElementById("editProfileButton").addEventListener("click", () => {
-            alert("Profile editing will be connected to your account settings.");
-        });
-    </script>
+    $("#postCount").textContent = allPosts.length;
+
+    if (allPosts.length === 0) {
+        $("#noPosts").style.display = "block";
+        return;
+    }
+
+    $("#noPosts").style.display = "none";
+
+    $("#postsGrid").innerHTML = allPosts.map(post => {
+
+        let media = "";
+
+        if (post.media_url) {
+            if (post.media_type === "video") {
+                media = `
+                    <video
+                        class="post-media"
+                        src="${escapeHTML(post.media_url)}"
+                        controls
+                    ></video>
+                `;
+            } else {
+                media = `
+                    <img
+                        class="post-media"
+                        src="${escapeHTML(post.media_url)}"
+                        alt="Post media"
+                        loading="lazy"
+                    >
+                `;
+            }
+        }
+
+        return `
+            <article class="post">
+
+                ${media}
+
+                <div class="post-content">
+
+                    ${escapeHTML(post.content || "")}
+
+                    <div class="post-date">
+                        ${formatDate(post.created_at)}
+                    </div>
+
+                </div>
+
+            </article>
+        `;
+    }).join("");
+}
+
+initializeProfile();
+</script>
 
 </body>
 </html>
-
+```
