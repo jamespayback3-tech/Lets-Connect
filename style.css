@@ -1727,3 +1727,81 @@ body { background:linear-gradient(180deg,#f1eaff 0,#faf8ff 260px,var(--backgroun
         height: 56px;
     }
 }
+
+
+
+```css
+/* =========================================================
+   LET'S CONNECT — FUNCTIONAL PROFILE NAVIGATION
+   ========================================================= */
+
+.nav-profile-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+#navProfileAvatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #7542d8;
+}
+
+#navProfileUsername {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#sidebarProfileLink {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#sidebarProfileAvatar {
+    overflow: hidden;
+    cursor: pointer;
+}
+
+#sidebarProfileAvatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+#sidebarMyProfileLink,
+#lcBottomProfileLink {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+#lcBottomProfileAvatar {
+    width: 27px;
+    height: 27px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #7542d8;
+}
+
+.nav-profile-link:hover,
+#sidebarMyProfileLink:hover {
+    opacity: 0.8;
+}
+
+@media (max-width: 768px) {
+    #navProfileUsername {
+        display: none;
+    }
+
+    #navProfileAvatar {
+        width: 34px;
+        height: 34px;
+    }
+}
+```
