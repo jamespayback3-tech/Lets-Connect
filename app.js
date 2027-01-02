@@ -1087,6 +1087,56 @@ async function followUser(userId) {
         return;
     }
 
+    const { data, error } = await supabase
+        .from("followers")
+        .insert({
+            follower_id: currentUser.id,
+            following_id: userId
+        })
+        .select("id,status")
+        .single();
+
+    if (error) {
+        showMessage("Follow failed: " + error.message);
+        console.error("Follow error:", error);
+        return;
+    }
+
+    const isPending = data?.status === "pending";
+
+    await createNotification(
+        userId,
+        "follow",
+        isPending
+            ? "Someone sent you a follow request."
+            : "Someone started following you."
+    );
+
+    showMessage(
+        isPending
+            ? "Follow request sent successfully!"
+            : "You are now following this user!"
+    );
+
+    await initializeProfilePage();
+}
+
+    if (userId === currentUser.id) {
+        showMessage("You cannot follow yourself.");
+        return;
+    }
+
+    const existing = await getFollowRelationship(userId);
+
+    if (existing) {
+        showMessage(
+            existing.status === "pending"
+                ? "Your follow request is already pending."
+                : "You are already following this user."
+        );
+        return;
+    }
+
     const { error } = await supabase
         .from("followers")
         .insert({
