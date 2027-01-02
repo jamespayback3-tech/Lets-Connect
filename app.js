@@ -174,8 +174,94 @@ async function uploadFile(bucket, file, folder, maxSizeMB = 5) {
    ========================================================= */
 
 /* =========================================================
-   NOTIFICATIONS SYSTEM
+   NOTIFICATIONS
    ========================================================= */
+
+async function loadNotifications() {
+    if (!currentUser) return;
+
+    const { data, error } = await supabase
+        .from("notifications")
+        .select(`
+            id,
+            actor_id,
+            type,
+            message,
+            post_id,
+            is_read,
+            created_at
+        `)
+        .eq("recipient_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Notifications error:", error);
+        return;
+    }
+
+    const list = document.getElementById("notificationsList");
+
+    if (!list) return;
+
+    if (!data || data.length === 0) {
+        list.innerHTML = `
+            <div class="notifications-empty-state">
+                <i data-lucide="bell"></i>
+                <p>You're all caught up.</p>
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = data.map(notification => `
+        <div class="notification-item ${notification.is_read ? "" : "unread"}"
+             data-id="${notification.id}">
+            <p>${escapeHTML(notification.message)}</p>
+            <small>${formatDate(notification.created_at)}</small>
+        </div>
+    `).join("");
+
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+}
+
+async function markNotificationAsRead(notificationId) {
+    if (!currentUser) return;
+
+    const { error } = await supabase
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("id", notificationId)
+        .eq("recipient_id", currentUser.id);
+
+    if (error) {
+        console.error("Unable to mark notification as read:", error);
+        return;
+    }
+
+    await loadNotifications();
+}
+
+async function createNotification(recipientId, type, message, postId = null) {
+    if (!currentUser || !recipientId) return;
+
+    if (recipientId === currentUser.id) return;
+
+    const { error } = await supabase
+        .from("notifications")
+        .insert({
+            recipient_id: recipientId,
+            actor_id: currentUser.id,
+            type,
+            message,
+            post_id: postId
+        });
+
+    if (error) {
+        console.error("Notification creation failed:", error);
+    }
+}
 
 async function createNotification(recipientId, type, message, postId = null) {
     if (!currentUser || !recipientId || recipientId === currentUser.id) {
