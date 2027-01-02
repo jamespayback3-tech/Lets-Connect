@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,6 +9,7 @@
 <title>Member Profile | LET'S CONNECT</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <style>
 :root {
@@ -20,6 +21,8 @@
     --text: #1e1930;
     --muted: #777187;
     --border: #e8e2f2;
+    --danger: #dc3545;
+    --success: #198754;
 }
 
 * {
@@ -32,15 +35,19 @@ body {
     font-family: Inter, sans-serif;
     background: var(--background);
     color: var(--text);
+    min-height: 100vh;
 }
 
 header {
     background: white;
-    padding: 18px 7%;
+    padding: 16px 7%;
     border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 20;
 }
 
 .logo {
@@ -57,6 +64,7 @@ header {
 .nav-links {
     display: flex;
     gap: 22px;
+    align-items: center;
 }
 
 .nav-links a {
@@ -66,13 +74,18 @@ header {
     font-weight: 600;
 }
 
+.nav-links a:hover {
+    color: var(--primary);
+}
+
 .container {
     max-width: 1000px;
     margin: 30px auto;
     padding: 0 16px;
 }
 
-.profile-card {
+.profile-card,
+.content-card {
     background: white;
     border: 1px solid var(--border);
     border-radius: 20px;
@@ -84,6 +97,7 @@ header {
     background: linear-gradient(135deg, #7542d8, #b69aff);
     background-size: cover;
     background-position: center;
+    position: relative;
 }
 
 .profile-info {
@@ -103,27 +117,35 @@ header {
     height: 130px;
     border-radius: 50%;
     object-fit: cover;
+    object-position: center;
     border: 5px solid white;
     background: var(--primary-light);
     margin-top: -65px;
+    display: block;
+    flex-shrink: 0;
 }
 
 .profile-actions {
     display: flex;
     gap: 10px;
     margin-top: 18px;
+    flex-wrap: wrap;
 }
 
 .btn {
     border: none;
     border-radius: 10px;
-    padding: 12px 22px;
+    padding: 12px 20px;
     font-weight: 700;
     font-family: inherit;
     font-size: 13px;
     cursor: pointer;
     text-decoration: none;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: .2s;
 }
 
 .btn-primary {
@@ -140,10 +162,20 @@ header {
     color: var(--primary);
 }
 
+.btn-secondary:hover {
+    background: #e7dafa;
+}
+
+.btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .profile-name {
     font-size: 27px;
     font-weight: 800;
     margin-top: 15px;
+    overflow-wrap: anywhere;
 }
 
 .username {
@@ -157,6 +189,7 @@ header {
     font-size: 14px;
     line-height: 1.8;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .location {
@@ -180,12 +213,26 @@ header {
 .stat strong {
     color: var(--text);
     font-size: 17px;
+    margin-right: 3px;
+}
+
+.stat-button {
+    border: none;
+    background: transparent;
+    font: inherit;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.stat-button strong {
+    color: var(--text);
+}
+
+.stat-button:hover strong {
+    color: var(--primary);
 }
 
 .content-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 18px;
     margin-top: 24px;
     padding: 25px;
 }
@@ -207,6 +254,7 @@ header {
     border-radius: 12px;
     overflow: hidden;
     background: #fff;
+    min-width: 0;
 }
 
 .post-media {
@@ -217,11 +265,20 @@ header {
     background: #f2ebff;
 }
 
+.post-video {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    background: #17131f;
+}
+
 .post-content {
     padding: 12px;
     font-size: 13px;
     line-height: 1.6;
     overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }
 
 .post-date {
@@ -234,6 +291,52 @@ header {
     padding: 30px;
     text-align: center;
     color: var(--muted);
+    line-height: 1.7;
+}
+
+.message i {
+    margin-bottom: 12px;
+    font-size: 24px;
+    color: var(--primary);
+}
+
+.status {
+    padding: 12px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    display: none;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.status.error {
+    display: block;
+    color: #a5212d;
+    background: #fff0f0;
+}
+
+.status.success {
+    display: block;
+    color: #176c37;
+    background: #eaf8ef;
+}
+
+.private-message {
+    text-align: center;
+    padding: 45px 20px;
+    color: var(--muted);
+}
+
+.private-message i {
+    font-size: 35px;
+    color: var(--primary);
+    margin-bottom: 15px;
+}
+
+.private-message h3 {
+    color: var(--text);
+    margin-bottom: 8px;
 }
 
 footer {
@@ -245,11 +348,19 @@ footer {
 
 @media (max-width: 600px) {
     header {
-        padding: 16px 5%;
+        padding: 15px 5%;
+    }
+
+    .logo {
+        font-size: 19px;
     }
 
     .nav-links {
         gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
     }
 
     .cover {
@@ -268,6 +379,19 @@ footer {
 
     .profile-name {
         font-size: 23px;
+    }
+
+    .profile-actions {
+        margin-top: 10px;
+        width: 100%;
+    }
+
+    .profile-actions .btn {
+        flex: 1;
+    }
+
+    .stats {
+        gap: 17px;
     }
 
     .posts-grid {
@@ -295,11 +419,14 @@ footer {
     </nav>
 </header>
 
-<div class="container">
+<main class="container">
 
     <div id="loading" class="content-card message">
-        Loading profile...
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <p>Loading profile...</p>
     </div>
+
+    <div id="profileError" class="content-card message" style="display:none"></div>
 
     <div id="profilePage" style="display:none">
 
@@ -325,6 +452,7 @@ footer {
                             id="editButton"
                             style="display:none"
                         >
+                            <i class="fa-solid fa-pen"></i>
                             Edit Profile
                         </a>
 
@@ -342,6 +470,7 @@ footer {
                             id="messageButton"
                             style="display:none"
                         >
+                            <i class="fa-regular fa-comment"></i>
                             Message
                         </a>
 
@@ -349,13 +478,9 @@ footer {
 
                 </div>
 
-                <h1 class="profile-name" id="fullName">
-                    Member
-                </h1>
+                <h1 class="profile-name" id="fullName">Member</h1>
 
-                <div class="username" id="username">
-                    @member
-                </div>
+                <div class="username" id="username">@member</div>
 
                 <div class="bio" id="bio"></div>
 
@@ -367,6 +492,14 @@ footer {
                         <strong id="postCount">0</strong> Posts
                     </div>
 
+                    <button class="stat-button" id="followersButton">
+                        <strong id="followerCount">0</strong> Followers
+                    </button>
+
+                    <button class="stat-button" id="followingButton">
+                        <strong id="followingCount">0</strong> Following
+                    </button>
+
                     <div class="stat">
                         <strong id="joinedDate">—</strong> Joined
                     </div>
@@ -374,12 +507,16 @@ footer {
                 </div>
 
             </div>
-
         </section>
+
+        <div id="pageStatus" class="status" style="margin-top:18px"></div>
 
         <section class="content-card">
 
-            <h2 class="content-title">Posts</h2>
+            <h2 class="content-title">
+                <i class="fa-regular fa-images"></i>
+                Posts
+            </h2>
 
             <div id="postsGrid" class="posts-grid"></div>
 
@@ -387,32 +524,49 @@ footer {
                 This member hasn't shared any posts yet.
             </div>
 
+            <div id="privatePosts" class="private-message" style="display:none">
+                <i class="fa-solid fa-lock"></i>
+                <h3>This account is private</h3>
+                <p>Follow this member to see their posts.</p>
+            </div>
+
         </section>
 
     </div>
 
-</div>
+</main>
 
 <footer>
-    © 2026 LET'S CONNECT. Connect. Share. Belong.
+    © 2027 LET'S CONNECT. Connect. Share. Belong.
 </footer>
 
 <script type="module">
+
 import { createClient } from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
+/* =========================================
+   SUPABASE CONFIGURATION
+========================================= */
+
 const SUPABASE_URL =
-"https://ljmwecbdggvhmtvnntcn.supabase.co";
+    "https://ljmwecbdggvhmtvnntcn.supabase.co";
 
 const SUPABASE_KEY =
-"sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
+    "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
 
 const supabase = createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
+/* =========================================
+   HELPERS
+========================================= */
+
 const $ = selector => document.querySelector(selector);
+
+const params = new URLSearchParams(window.location.search);
 
 function escapeHTML(value = "") {
     return String(value).replace(/[&<>"']/g, character => ({
@@ -431,64 +585,138 @@ function defaultAvatar() {
 function formatDate(date) {
     if (!date) return "—";
 
-    return new Date(date).toLocaleDateString(undefined, {
+    const parsed = new Date(date);
+
+    if (Number.isNaN(parsed.getTime())) return "—";
+
+    return parsed.toLocaleDateString(undefined, {
         month: "short",
         year: "numeric"
     });
 }
 
+function showPageError(message) {
+    $("#loading").style.display = "none";
+    $("#profilePage").style.display = "none";
+    $("#profileError").style.display = "block";
+
+    $("#profileError").textContent = message;
+}
+
+function showStatus(message, type = "error") {
+    const element = $("#pageStatus");
+
+    element.className = "status " + type;
+    element.textContent = message;
+    element.style.display = "block";
+}
+
+function setFollowButton(text, disabled = false) {
+    const button = $("#followButton");
+
+    button.textContent = text;
+    button.disabled = disabled;
+}
+
+let currentUser = null;
+let viewedProfile = null;
+let currentFollowStatus = null;
+let isOwnProfile = false;
+
+/* =========================================
+   LOAD PROFILE
+========================================= */
+
 async function initializeProfile() {
-    const { data: authData, error: authError } =
-        await supabase.auth.getUser();
 
-    if (authError) {
-        console.error(authError);
-    }
+    try {
 
-    const currentUser = authData?.user || null;
+        const { data: authData, error: authError } =
+            await supabase.auth.getUser();
 
-    const params = new URLSearchParams(window.location.search);
-    const requestedUsername = params.get("username");
+        if (authError) throw authError;
 
-    let profileQuery = supabase
-        .from("profiles")
-        .select("*");
+        currentUser = authData?.user || null;
 
-    if (requestedUsername) {
-        profileQuery = profileQuery.eq(
-            "username",
-            requestedUsername.toLowerCase()
+        const requestedUsername = params.get("username");
+        const requestedId = params.get("id");
+
+        let profileQuery = supabase
+            .from("profiles")
+            .select("*");
+
+        if (requestedUsername) {
+
+            profileQuery = profileQuery.eq(
+                "username",
+                requestedUsername.toLowerCase()
+            );
+
+        } else if (requestedId) {
+
+            profileQuery = profileQuery.eq(
+                "id",
+                requestedId
+            );
+
+        } else if (currentUser) {
+
+            profileQuery = profileQuery.eq(
+                "id",
+                currentUser.id
+            );
+
+        } else {
+
+            window.location.href = "login.html";
+            return;
+        }
+
+        const { data: profile, error } =
+            await profileQuery.maybeSingle();
+
+        if (error) throw error;
+
+        if (!profile) {
+            showPageError("This profile could not be found.");
+            return;
+        }
+
+        viewedProfile = profile;
+
+        isOwnProfile =
+            !!currentUser && currentUser.id === profile.id;
+
+        renderProfile(profile);
+
+        await updateNavigation();
+
+        if (!isOwnProfile && currentUser) {
+            await loadFollowRelationship();
+        }
+
+        await loadFollowCounts();
+
+        await loadUserPosts();
+
+    } catch (error) {
+
+        console.error("Profile initialization error:", error);
+
+        showPageError(
+            "Unable to load this profile: " + error.message
         );
-    } else if (currentUser) {
-        profileQuery = profileQuery.eq(
-            "id",
-            currentUser.id
-        );
-    } else {
-        window.location.href = "login.html";
-        return;
     }
+}
 
-    const { data: profile, error } =
-        await profileQuery.maybeSingle();
+/* =========================================
+   RENDER PROFILE INFORMATION
+========================================= */
 
-    if (error) {
-        console.error("Profile error:", error);
-        $("#loading").textContent =
-            "Unable to load profile. Please try again.";
-        return;
-    }
-
-    if (!profile) {
-        $("#loading").textContent =
-            "This profile could not be found.";
-        return;
-    }
-
-    const isOwnProfile =
-        currentUser && currentUser.id === profile.id;
+function renderProfile(profile) {
 
     $("#loading").style.display = "none";
+    $("#profileError").style.display = "none";
     $("#profilePage").style.display = "block";
 
     $("#fullName").textContent =
@@ -506,6 +734,10 @@ async function initializeProfile() {
     $("#avatar").src =
         profile.avatar_url || defaultAvatar();
 
+    $("#avatar").onerror = () => {
+        $("#avatar").src = defaultAvatar();
+    };
+
     if (profile.cover_url) {
         $("#coverPhoto").style.backgroundImage =
             `url("${profile.cover_url}")`;
@@ -515,33 +747,281 @@ async function initializeProfile() {
         formatDate(profile.created_at);
 
     $("#editButton").style.display =
-        isOwnProfile ? "inline-block" : "none";
+        isOwnProfile ? "inline-flex" : "none";
 
     $("#followButton").style.display =
-        isOwnProfile ? "none" : "inline-block";
+        !isOwnProfile && currentUser ? "inline-flex" : "none";
 
     $("#messageButton").style.display =
-        isOwnProfile ? "none" : "inline-block";
+        !isOwnProfile && currentUser ? "inline-flex" : "none";
 
-    $("#loginLink").textContent =
-        currentUser ? "Logout" : "Login";
+    if (profile.username) {
+        $("#editButton").href = "profile-edit.html";
 
-    if (currentUser) {
-        $("#loginLink").href = "#";
-
-        $("#loginLink").addEventListener("click", async event => {
-            event.preventDefault();
-
-            await supabase.auth.signOut();
-
-            window.location.href = "login.html";
-        });
+        $("#messageButton").href =
+            "messages.html?username=" +
+            encodeURIComponent(profile.username);
     }
 
-    await loadUserPosts(profile.id, isOwnProfile);
+    if (!currentUser && !isOwnProfile) {
+        $("#followButton").style.display = "inline-flex";
+        setFollowButton("Login to Follow");
+    }
+
 }
 
-async function loadUserPosts(userId, isOwnProfile) {
+/* =========================================
+   NAVIGATION AND LOGOUT
+========================================= */
+
+async function updateNavigation() {
+
+    const loginLink = $("#loginLink");
+
+    if (!currentUser) {
+        loginLink.textContent = "Login";
+        loginLink.href = "login.html";
+        return;
+    }
+
+    loginLink.textContent = "Logout";
+    loginLink.href = "#";
+
+    loginLink.onclick = async event => {
+
+        event.preventDefault();
+
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+            showStatus(error.message);
+            return;
+        }
+
+        window.location.href = "login.html";
+    };
+}
+
+/* =========================================
+   FOLLOWER / FOLLOWING COUNTS
+========================================= */
+
+async function loadFollowCounts() {
+
+    const userId = viewedProfile.id;
+
+    const [followersResult, followingResult] =
+        await Promise.all([
+
+            supabase
+                .from("followers")
+                .select("*", { count: "exact", head: true })
+                .eq("following_id", userId)
+                .eq("status", "accepted"),
+
+            supabase
+                .from("followers")
+                .select("*", { count: "exact", head: true })
+                .eq("follower_id", userId)
+                .eq("status", "accepted")
+
+        ]);
+
+    if (followersResult.error) {
+        console.error(
+            "Follower count error:",
+            followersResult.error
+        );
+    } else {
+        $("#followerCount").textContent =
+            followersResult.count ?? 0;
+    }
+
+    if (followingResult.error) {
+        console.error(
+            "Following count error:",
+            followingResult.error
+        );
+    } else {
+        $("#followingCount").textContent =
+            followingResult.count ?? 0;
+    }
+}
+
+/* =========================================
+   CHECK FOLLOW RELATIONSHIP
+========================================= */
+
+async function loadFollowRelationship() {
+
+    if (!currentUser || isOwnProfile) return;
+
+    const { data, error } = await supabase
+        .from("followers")
+        .select("*")
+        .eq("follower_id", currentUser.id)
+        .eq("following_id", viewedProfile.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Follow relationship error:", error);
+        showStatus(
+            "Unable to check follow status: " + error.message
+        );
+        return;
+    }
+
+    currentFollowStatus = data?.status || null;
+
+    updateFollowButton();
+}
+
+/* =========================================
+   UPDATE FOLLOW BUTTON
+========================================= */
+
+function updateFollowButton() {
+
+    if (!currentUser) {
+        setFollowButton("Login to Follow");
+        return;
+    }
+
+    if (currentFollowStatus === "accepted") {
+        setFollowButton("Following");
+        $("#followButton").className =
+            "btn btn-secondary";
+        return;
+    }
+
+    if (currentFollowStatus === "pending") {
+        setFollowButton("Request Sent");
+        $("#followButton").className =
+            "btn btn-secondary";
+        return;
+    }
+
+    setFollowButton("Follow");
+    $("#followButton").className =
+        "btn btn-primary";
+}
+
+/* =========================================
+   FOLLOW / UNFOLLOW
+========================================= */
+
+$("#followButton").addEventListener("click", async () => {
+
+    if (!currentUser) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    if (!viewedProfile || isOwnProfile) return;
+
+    const button = $("#followButton");
+
+    button.disabled = true;
+
+    try {
+
+        /* UNFOLLOW */
+
+        if (
+            currentFollowStatus === "accepted" ||
+            currentFollowStatus === "pending"
+        ) {
+
+            const { error } = await supabase
+                .from("followers")
+                .delete()
+                .eq("follower_id", currentUser.id)
+                .eq("following_id", viewedProfile.id);
+
+            if (error) throw error;
+
+            currentFollowStatus = null;
+
+            showStatus(
+                "You have unfollowed this member.",
+                "success"
+            );
+
+        } else {
+
+            /* FOLLOW OR SEND REQUEST */
+
+            const status = viewedProfile.is_private
+                ? "pending"
+                : "accepted";
+
+            const { error } = await supabase
+                .from("followers")
+                .insert({
+                    follower_id: currentUser.id,
+                    following_id: viewedProfile.id,
+                    status: status
+                });
+
+            if (error) throw error;
+
+            currentFollowStatus = status;
+
+            showStatus(
+                status === "pending"
+                    ? "Your follow request has been sent."
+                    : "You are now following this member.",
+                "success"
+            );
+        }
+
+        updateFollowButton();
+
+        await loadFollowCounts();
+
+        await loadUserPosts();
+
+    } catch (error) {
+
+        console.error("Follow action error:", error);
+
+        showStatus(
+            "Unable to update follow status: " + error.message
+        );
+
+    } finally {
+
+        button.disabled = false;
+    }
+});
+
+/* =========================================
+   LOAD USER POSTS
+========================================= */
+
+async function loadUserPosts() {
+
+    $("#postsGrid").innerHTML = "";
+    $("#noPosts").style.display = "none";
+    $("#privatePosts").style.display = "none";
+
+    const isAcceptedFollower =
+        currentFollowStatus === "accepted";
+
+    const canViewPrivatePosts =
+        isOwnProfile || isAcceptedFollower;
+
+    if (
+        !isOwnProfile &&
+        viewedProfile.is_private &&
+        !canViewPrivatePosts
+    ) {
+
+        $("#privatePosts").style.display = "block";
+        $("#postCount").textContent = "—";
+        return;
+    }
+
     let query = supabase
         .from("posts")
         .select(`
@@ -553,20 +1033,21 @@ async function loadUserPosts(userId, isOwnProfile) {
             privacy,
             created_at
         `)
-        .eq("user_id", userId)
+        .eq("user_id", viewedProfile.id)
         .order("created_at", { ascending: false });
 
-    if (!isOwnProfile) {
+    if (!isOwnProfile && !viewedProfile.is_private) {
         query = query.eq("privacy", "public");
     }
 
     const { data: posts, error } = await query;
 
     if (error) {
+
         console.error("Posts loading error:", error);
 
         $("#postsGrid").innerHTML =
-            "<p>Unable to load posts.</p>";
+            "<p>Unable to load posts. Please try again.</p>";
 
         return;
     }
@@ -587,15 +1068,20 @@ async function loadUserPosts(userId, isOwnProfile) {
         let media = "";
 
         if (post.media_url) {
+
             if (post.media_type === "video") {
+
                 media = `
                     <video
-                        class="post-media"
+                        class="post-video"
                         src="${escapeHTML(post.media_url)}"
                         controls
+                        preload="metadata"
                     ></video>
                 `;
+
             } else {
+
                 media = `
                     <img
                         class="post-media"
@@ -624,12 +1110,39 @@ async function loadUserPosts(userId, isOwnProfile) {
 
             </article>
         `;
+
     }).join("");
 }
 
+/* =========================================
+   FOLLOWER / FOLLOWING BUTTONS
+========================================= */
+
+$("#followersButton").addEventListener("click", () => {
+
+    showStatus(
+        "Follower totals are displayed here. A dedicated followers list can be added next.",
+        "success"
+    );
+
+});
+
+$("#followingButton").addEventListener("click", () => {
+
+    showStatus(
+        "Following totals are displayed here. A dedicated following list can be added next.",
+        "success"
+    );
+
+});
+
+/* =========================================
+   START
+========================================= */
+
 initializeProfile();
+
 </script>
 
 </body>
 </html>
-```
