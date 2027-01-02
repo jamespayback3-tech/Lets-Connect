@@ -2,465 +2,397 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#7542d8">
-
-    <title>Edit Profile | LET'S CONNECT</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --primary: #7542d8;
-            --primary-dark: #6132bd;
-            --primary-light: #f1eaff;
-            --background: #f7f6fa;
-            --surface: #ffffff;
-            --text: #20202a;
-            --muted: #777584;
-            --border: #e9e6ef;
-            --danger: #dc3545;
-            --success: #16834b;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--background);
-            color: var(--text);
-            min-height: 100vh;
-        }
-
-        header {
-            height: 70px;
-            background: white;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 7%;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .brand {
-            color: var(--primary);
-            font-size: 23px;
-            font-weight: 800;
-            text-decoration: none;
-            letter-spacing: -1px;
-        }
-
-        .back-link {
-            text-decoration: none;
-            color: var(--muted);
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        main {
-            max-width: 850px;
-            margin: 38px auto;
-            padding: 0 18px;
-        }
-
-        .page-heading {
-            margin-bottom: 24px;
-        }
-
-        .page-heading h1 {
-            font-size: 27px;
-            margin-bottom: 8px;
-        }
-
-        .page-heading p {
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.6;
-        }
-
-        .editor-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 17px;
-            padding: 26px;
-            box-shadow: 0 5px 25px rgba(35, 20, 70, 0.04);
-        }
-
-        .section-title {
-            font-size: 17px;
-            font-weight: 700;
-            margin-bottom: 18px;
-        }
-
-        /* COVER PHOTO */
-
-        .cover-area {
-            position: relative;
-            width: 100%;
-            height: 190px;
-            background: linear-gradient(135deg, #7542d8, #b69af0);
-            border-radius: 13px;
-            overflow: hidden;
-            margin-bottom: 65px;
-        }
-
-        .cover-area img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center;
-            display: none;
-        }
-
-        .cover-upload {
-            position: absolute;
-            right: 13px;
-            bottom: 13px;
-            background: white;
-            color: var(--text);
-            border: none;
-            border-radius: 8px;
-            padding: 10px 13px;
-            font-weight: 600;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        /* PERFECT CIRCULAR PROFILE PHOTO */
-
-        .avatar-area {
-            position: absolute;
-            bottom: -48px;
-            left: 22px;
-
-            width: 105px;
-            height: 105px;
-            min-width: 105px;
-            min-height: 105px;
-
-            border: 5px solid white;
-            border-radius: 50%;
-
-            overflow: hidden;
-            background: var(--primary-light);
-
-            aspect-ratio: 1 / 1;
-            flex-shrink: 0;
-
-            display: block;
-            isolation: isolate;
-        }
-
-        .avatar-area img {
-            position: absolute;
-            inset: 0;
-
-            display: none;
-            width: 100%;
-            height: 100%;
-
-            max-width: none;
-            max-height: none;
-
-            border-radius: 50%;
-            object-fit: cover;
-            object-position: center;
-
-            aspect-ratio: 1 / 1;
-        }
-
-        .avatar-placeholder {
-            position: absolute;
-            inset: 0;
-
-            width: 100%;
-            height: 100%;
-
-            border-radius: 50%;
-            overflow: hidden;
-
-            display: grid;
-            place-items: center;
-
-            color: var(--primary);
-            background: var(--primary-light);
-            font-size: 36px;
-            font-weight: 800;
-        }
-
-        .avatar-upload {
-            margin-top: -48px;
-            margin-left: 145px;
-            margin-bottom: 38px;
-            display: block;
-            color: var(--primary);
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-
-        /* FORM */
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 9px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 13px 14px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            outline: none;
-            font-family: inherit;
-            font-size: 14px;
-            color: var(--text);
-            background: white;
-            transition: 0.2s;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(117, 66, 216, 0.09);
-        }
-
-        .form-group textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        .form-hint {
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 7px;
-        }
-
-        /* BUTTONS */
-
-        .actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            margin-top: 27px;
-        }
-
-        .btn {
-            padding: 12px 20px;
-            border-radius: 9px;
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            border: none;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .cancel-btn {
-            background: #f1eff5;
-            color: var(--text);
-        }
-
-        .save-btn {
-            background: var(--primary);
-            color: white;
-        }
-
-        .save-btn:hover {
-            background: var(--primary-dark);
-        }
-
-        .save-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        /* STATUS */
-
-        #statusMessage {
-            display: none;
-            padding: 13px;
-            border-radius: 9px;
-            font-size: 13px;
-            line-height: 1.5;
-            margin-bottom: 20px;
-        }
-
-        #statusMessage.success {
-            display: block;
-            background: #e9f8ef;
-            color: var(--success);
-        }
-
-        #statusMessage.error {
-            display: block;
-            background: #fff0f0;
-            color: var(--danger);
-        }
-
-        #statusMessage.info {
-            display: block;
-            background: var(--primary-light);
-            color: var(--primary-dark);
-        }
-
-        /* MOBILE */
-
-        @media(max-width: 600px) {
-            header {
-                padding: 0 17px;
-                height: 62px;
-            }
-
-            .brand {
-                font-size: 20px;
-            }
-
-            main {
-                margin: 24px auto;
-            }
-
-            .editor-card {
-                padding: 17px;
-            }
-
-            .cover-area {
-                height: 150px;
-            }
-
-            .avatar-area {
-                width: 100px;
-                height: 100px;
-                min-width: 100px;
-                min-height: 100px;
-                bottom: -45px;
-            }
-
-            .avatar-upload {
-                margin-top: -43px;
-                margin-left: 135px;
-            }
-
-            .page-heading h1 {
-                font-size: 23px;
-            }
-
-            .actions {
-                flex-direction: column-reverse;
-            }
-
-            .btn {
-                width: 100%;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7542d8">
+<title>Edit Profile | LET'S CONNECT</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #7542d8;
+    --primary-dark: #6132bd;
+    --light: #f1eaff;
+    --background: #f7f6fa;
+    --text: #20202a;
+    --muted: #777584;
+    --border: #e9e6ef;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Inter, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+header {
+    height: 68px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7%;
+}
+
+.brand {
+    color: var(--primary);
+    font-size: 22px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.back {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+main {
+    max-width: 800px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.heading {
+    margin-bottom: 22px;
+}
+
+.heading h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 5px 25px rgba(35,20,70,.04);
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.cover {
+    height: 190px;
+    width: 100%;
+    position: relative;
+    border-radius: 13px;
+    background: linear-gradient(135deg,#7542d8,#b69af0);
+    margin-bottom: 65px;
+}
+
+.cover img {
+    width: 100%;
+    height: 100%;
+    display: none;
+    object-fit: cover;
+    border-radius: 13px;
+}
+
+.cover-button {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    border: 0;
+    padding: 10px 13px;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.avatar {
+    position: absolute;
+    left: 22px;
+    bottom: -48px;
+    width: 105px;
+    height: 105px;
+    min-width: 105px;
+    min-height: 105px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 5px solid white;
+    background: var(--light);
+    aspect-ratio: 1 / 1;
+    isolation: isolate;
+}
+
+.avatar img {
+    position: absolute;
+    inset: 0;
+    display: none;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+    aspect-ratio: 1 / 1;
+}
+
+.placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    font-size: 35px;
+    font-weight: 800;
+    border-radius: 50%;
+}
+
+.avatar-label {
+    display: block;
+    margin: -48px 0 38px 145px;
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+input[type=file] {
+    display: none;
+}
+
+.group {
+    margin-bottom: 19px;
+}
+
+.group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.group input,
+.group textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    padding: 13px;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.group input:focus,
+.group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(117,66,216,.09);
+}
+
+.group textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 13px 20px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.cancel {
+    background: #f1eff5;
+    color: var(--text);
+}
+
+.save {
+    background: var(--primary);
+    color: white;
+}
+
+.save:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.status {
+    display: none;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
+
+.status.success {
+    display: block;
+    color: #16834b;
+    background: #e9f8ef;
+}
+
+.status.error {
+    display: block;
+    color: #dc3545;
+    background: #fff0f0;
+}
+
+.status.info {
+    display: block;
+    color: var(--primary-dark);
+    background: var(--light);
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 0 16px;
+        height: 62px;
+    }
+
+    .brand {
+        font-size: 19px;
+    }
+
+    main {
+        margin: 24px auto;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .cover {
+        height: 150px;
+    }
+
+    .avatar {
+        width: 100px;
+        height: 100px;
+        min-width: 100px;
+        min-height: 100px;
+        bottom: -45px;
+    }
+
+    .avatar-label {
+        margin-top: -43px;
+        margin-left: 135px;
+    }
+
+    .actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
     <a href="index.html" class="brand">LET'S CONNECT</a>
-    <a href="profile.html" class="back-link">← Back to profile</a>
+    <a href="profile.html" class="back">← Back to profile</a>
 </header>
 
 <main>
 
-    <div class="page-heading">
+    <div class="heading">
         <h1>Edit your profile</h1>
         <p>Update your personal information and how people see you on LET'S CONNECT.</p>
     </div>
 
-    <div class="editor-card">
+    <div class="card">
 
-        <div id="statusMessage" role="status" aria-live="polite"></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
 
         <h2 class="section-title">Profile appearance</h2>
 
-        <div class="cover-area">
+        <div class="cover">
+            <img id="coverPreview" alt="Cover photo preview">
 
-            <img id="coverPreview" alt="Cover preview">
-
-            <button type="button" class="cover-upload"
-                    onclick="document.getElementById('coverInput').click()">
+            <button type="button" class="cover-button"
+                id="chooseCover">
                 Change cover photo
             </button>
 
-            <div class="avatar-area">
-                <div class="avatar-placeholder" id="avatarPlaceholder">?</div>
+            <div class="avatar">
+                <div class="placeholder" id="placeholder">?</div>
                 <img id="avatarPreview" alt="Profile photo preview">
             </div>
-
         </div>
 
-        <input type="file" id="coverInput"
-               accept="image/png,image/jpeg,image/webp">
+        <input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp">
 
-        <label class="avatar-upload" for="avatarInput">
+        <label for="avatarInput" class="avatar-label">
             Change profile photo
         </label>
 
-        <input type="file" id="avatarInput"
-               accept="image/png,image/jpeg,image/webp">
+        <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp">
 
-        <form id="editProfileForm">
+        <form id="profileForm">
 
             <h2 class="section-title">Personal information</h2>
 
-            <div class="form-group">
+            <div class="group">
                 <label for="fullName">Full name</label>
-                <input type="text" id="fullName" maxlength="100"
-                       placeholder="Enter your full name">
+                <input type="text" id="fullName" maxlength="100">
             </div>
 
-            <div class="form-group">
+            <div class="group">
                 <label for="username">Username</label>
-                <input type="text" id="username" maxlength="30"
-                       placeholder="Enter your username" required>
-                <p class="form-hint">
-                    Your username must be unique.
-                </p>
+                <input type="text" id="username" maxlength="30" required>
+                <p class="hint">Use 3–30 letters, numbers, underscores or periods.</p>
             </div>
 
-            <div class="form-group">
+            <div class="group">
                 <label for="bio">Bio</label>
                 <textarea id="bio" maxlength="500"
-                          placeholder="Tell people something about yourself..."></textarea>
-                <p class="form-hint">Maximum 500 characters.</p>
+                    placeholder="Tell people something about yourself..."></textarea>
             </div>
 
-            <div class="form-group">
+            <div class="group">
                 <label for="location">Location</label>
                 <input type="text" id="location" maxlength="100"
-                       placeholder="e.g. Eldoret, Kenya">
+                    placeholder="e.g. Eldoret, Kenya">
             </div>
 
             <div class="actions">
-                <a href="profile.html" class="btn cancel-btn">Cancel</a>
-
-                <button type="submit" class="btn save-btn" id="saveButton">
+                <a href="profile.html" class="btn cancel">Cancel</a>
+                <button type="submit" class="btn save" id="saveButton">
                     Save changes
                 </button>
             </div>
@@ -473,8 +405,6 @@
 import { createClient } from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-/* SUPABASE CONFIGURATION */
-
 const SUPABASE_URL =
     "https://ljmwecbdggvhmtvnntcn.supabase.co";
 
@@ -483,40 +413,40 @@ const SUPABASE_KEY =
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* ELEMENTS */
+const $ = id => document.getElementById(id);
 
-const form = document.getElementById("editProfileForm");
-const statusMessage = document.getElementById("statusMessage");
-const saveButton = document.getElementById("saveButton");
-
-const fullNameInput = document.getElementById("fullName");
-const usernameInput = document.getElementById("username");
-const bioInput = document.getElementById("bio");
-const locationInput = document.getElementById("location");
-
-const avatarInput = document.getElementById("avatarInput");
-const coverInput = document.getElementById("coverInput");
-
-const avatarPreview = document.getElementById("avatarPreview");
-const coverPreview = document.getElementById("coverPreview");
-const avatarPlaceholder = document.getElementById("avatarPlaceholder");
+const form = $("profileForm");
+const statusBox = $("status");
+const saveButton = $("saveButton");
 
 let currentUser = null;
 let currentProfile = null;
 
-/* STATUS MESSAGE */
-
 function showStatus(message, type = "info") {
-    statusMessage.textContent = message;
-    statusMessage.className = type;
+    statusBox.textContent = message;
+    statusBox.className = "status " + type;
 }
 
-/* GET CURRENT USER */
+function explainError(stage, error) {
+    console.error(stage, error);
 
-async function getCurrentUser() {
+    const details = [
+        `Operation: ${stage}`,
+        `Error: ${error.message || "Unknown error"}`,
+        error.code ? `Code: ${error.code}` : "",
+        error.details ? `Details: ${error.details}` : "",
+        error.hint ? `Hint: ${error.hint}` : ""
+    ].filter(Boolean).join("\n");
+
+    showStatus(details, "error");
+}
+
+async function getUser() {
     const { data, error } = await supabase.auth.getUser();
 
-    if (error || !data.user) {
+    if (error) throw error;
+
+    if (!data.user) {
         window.location.href = "login.html";
         return null;
     }
@@ -524,25 +454,21 @@ async function getCurrentUser() {
     return data.user;
 }
 
-/* DISPLAY AVATAR */
-
 function displayAvatar(url) {
     if (url) {
-        avatarPreview.src = url;
-        avatarPreview.style.display = "block";
-        avatarPlaceholder.style.display = "none";
+        $("avatarPreview").src = url;
+        $("avatarPreview").style.display = "block";
+        $("placeholder").style.display = "none";
     } else {
-        avatarPreview.removeAttribute("src");
-        avatarPreview.style.display = "none";
-        avatarPlaceholder.style.display = "grid";
+        $("avatarPreview").removeAttribute("src");
+        $("avatarPreview").style.display = "none";
+        $("placeholder").style.display = "grid";
     }
 }
 
-/* LOAD PROFILE */
-
 async function loadProfile() {
     try {
-        currentUser = await getCurrentUser();
+        currentUser = await getUser();
 
         if (!currentUser) return;
 
@@ -552,144 +478,120 @@ async function loadProfile() {
             .eq("id", currentUser.id)
             .single();
 
-        if (error) throw error;
+        if (error) {
+            explainError("Loading profile", error);
+            return;
+        }
 
         currentProfile = data;
 
-        fullNameInput.value = data.full_name || "";
-        usernameInput.value = data.username || "";
-        bioInput.value = data.bio || "";
-        locationInput.value = data.location || "";
+        $("fullName").value = data.full_name || "";
+        $("username").value = data.username || "";
+        $("bio").value = data.bio || "";
+        $("location").value = data.location || "";
+
+        $("placeholder").textContent =
+            (data.full_name || data.username || "?").charAt(0).toUpperCase();
 
         displayAvatar(data.avatar_url);
 
-        avatarPlaceholder.textContent =
-            (data.full_name || data.username || "?")
-            .charAt(0).toUpperCase();
-
         if (data.cover_url) {
-            coverPreview.src = data.cover_url;
-            coverPreview.style.display = "block";
+            $("coverPreview").src = data.cover_url;
+            $("coverPreview").style.display = "block";
         }
 
     } catch (error) {
-        console.error("Profile loading error:", error);
-        showStatus("Unable to load your profile: " + error.message, "error");
+        explainError("Authentication or profile loading", error);
     }
 }
-
-/* VALIDATE IMAGE */
 
 function validateImage(file) {
     if (!file) return false;
 
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-        showStatus("Please select a JPG, PNG or WEBP image.", "error");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        showStatus("Choose a JPG, PNG or WEBP image.", "error");
         return false;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-        showStatus("Image size must not exceed 5 MB.", "error");
+        showStatus("Image must be 5 MB or smaller.", "error");
         return false;
     }
 
     return true;
 }
 
-/* AVATAR PREVIEW */
-
-avatarInput.addEventListener("change", () => {
-    const file = avatarInput.files[0];
-
+$("avatarInput").addEventListener("change", () => {
+    const file = $("avatarInput").files[0];
     if (!file) return;
 
     if (!validateImage(file)) {
-        avatarInput.value = "";
+        $("avatarInput").value = "";
         return;
     }
 
-    const previewURL = URL.createObjectURL(file);
-
-    displayAvatar(previewURL);
+    displayAvatar(URL.createObjectURL(file));
 });
 
-/* COVER PREVIEW */
-
-coverInput.addEventListener("change", () => {
-    const file = coverInput.files[0];
-
+$("coverInput").addEventListener("change", () => {
+    const file = $("coverInput").files[0];
     if (!file) return;
 
     if (!validateImage(file)) {
-        coverInput.value = "";
+        $("coverInput").value = "";
         return;
     }
 
-    coverPreview.src = URL.createObjectURL(file);
-    coverPreview.style.display = "block";
+    $("coverPreview").src = URL.createObjectURL(file);
+    $("coverPreview").style.display = "block";
 });
 
-/* UPLOAD IMAGE */
+$("chooseCover").addEventListener("click", () => {
+    $("coverInput").click();
+});
 
 async function uploadImage(file, bucket, folder) {
     const extension = file.name.split(".").pop().toLowerCase();
 
-    const filePath =
+    const path =
         `${currentUser.id}/${folder}_${Date.now()}.${extension}`;
 
     const { error } = await supabase.storage
         .from(bucket)
-        .upload(filePath, file, {
+        .upload(path, file, {
             cacheControl: "3600",
             upsert: true,
             contentType: file.type
         });
 
-    if (error) throw error;
+    if (error) {
+        throw new Error(
+            `Storage bucket "${bucket}" upload failed: ${error.message}`
+        );
+    }
 
     const { data } = supabase.storage
         .from(bucket)
-        .getPublicUrl(filePath);
+        .getPublicUrl(path);
 
     return data.publicUrl;
 }
 
-/* SAVE PROFILE */
-
-form.addEventListener("submit", async (event) => {
+form.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (!currentUser || !currentProfile) {
-        showStatus("Your profile has not loaded. Refresh and try again.", "error");
+        showStatus("Profile is not ready. Refresh the page and try again.", "error");
         return;
     }
 
-    const fullName = fullNameInput.value.trim();
-
-    const username = usernameInput.value
-        .trim()
-        .replace(/^@/, "")
-        .toLowerCase();
-
-    const bio = bioInput.value.trim();
-    const location = locationInput.value.trim();
-
-    if (!username) {
-        showStatus("Please enter a username.", "error");
-        return;
-    }
+    const fullName = $("fullName").value.trim();
+    const username = $("username").value.trim().replace(/^@/, "").toLowerCase();
+    const bio = $("bio").value.trim();
+    const location = $("location").value.trim();
 
     if (!/^[a-z0-9_.]{3,30}$/.test(username)) {
-        showStatus(
-            "Username must be 3–30 characters and contain only letters, numbers, underscores or periods.",
-            "error"
-        );
+        showStatus("Username must be 3–30 characters using letters, numbers, underscores or periods.", "error");
         return;
     }
 
@@ -700,25 +602,34 @@ form.addEventListener("submit", async (event) => {
         let avatarUrl = currentProfile.avatar_url || null;
         let coverUrl = currentProfile.cover_url || null;
 
-        if (avatarInput.files[0]) {
+        const avatarFile = $("avatarInput").files[0];
+        const coverFile = $("coverInput").files[0];
+
+        if (avatarFile) {
             showStatus("Uploading profile photo...", "info");
 
-            avatarUrl = await uploadImage(
-                avatarInput.files[0],
-                "avatars",
-                "avatar"
-            );
+            try {
+                avatarUrl = await uploadImage(
+                    avatarFile, "avatars", "avatar"
+                );
+            } catch (error) {
+                throw new Error("PROFILE PHOTO UPLOAD: " + error.message);
+            }
         }
 
-        if (coverInput.files[0]) {
+        if (coverFile) {
             showStatus("Uploading cover photo...", "info");
 
-            coverUrl = await uploadImage(
-                coverInput.files[0],
-                "covers",
-                "cover"
-            );
+            try {
+                coverUrl = await uploadImage(
+                    coverFile, "covers", "cover"
+                );
+            } catch (error) {
+                throw new Error("COVER PHOTO UPLOAD: " + error.message);
+            }
         }
+
+        showStatus("Updating profile information...", "info");
 
         const updates = {
             full_name: fullName,
@@ -737,35 +648,26 @@ form.addEventListener("submit", async (event) => {
             .select()
             .single();
 
-        if (error) throw error;
+        if (error) {
+            throw new Error(
+                `PROFILES TABLE UPDATE: ${error.message}` +
+                (error.details ? ` | ${error.details}` : "") +
+                (error.hint ? ` | ${error.hint}` : "") +
+                (error.code ? ` | Code: ${error.code}` : "")
+            );
+        }
 
         currentProfile = data;
 
-        showStatus(
-            "Your profile has been updated successfully!",
-            "success"
-        );
+        showStatus("Your profile has been updated successfully!", "success");
 
         setTimeout(() => {
             window.location.href =
-                "profile.html?username=" +
-                encodeURIComponent(username);
+                "profile.html?username=" + encodeURIComponent(username);
         }, 1200);
 
     } catch (error) {
-        console.error("Profile update error:", error);
-
-        if (error.code === "23505") {
-            showStatus(
-                "That username is already taken. Please choose another.",
-                "error"
-            );
-        } else {
-            showStatus(
-                "Unable to save your profile: " + error.message,
-                "error"
-            );
-        }
+        explainError("Saving profile", error);
 
     } finally {
         saveButton.disabled = false;
@@ -773,10 +675,7 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
-/* START APPLICATION */
-
 loadProfile();
-
 </script>
 
 </body>
