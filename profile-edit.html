@@ -102,8 +102,11 @@
             margin-bottom: 18px;
         }
 
+        /* COVER PHOTO */
+
         .cover-area {
             position: relative;
+            width: 100%;
             height: 190px;
             background: linear-gradient(135deg, #7542d8, #b69af0);
             border-radius: 13px;
@@ -115,6 +118,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center;
             display: none;
         }
 
@@ -132,30 +136,64 @@
             cursor: pointer;
         }
 
+        /* PERFECT CIRCULAR PROFILE PHOTO */
+
         .avatar-area {
             position: absolute;
             bottom: -48px;
             left: 22px;
+
             width: 105px;
             height: 105px;
+            min-width: 105px;
+            min-height: 105px;
+
             border: 5px solid white;
             border-radius: 50%;
-            background: var(--primary-light);
+
             overflow: hidden;
+            background: var(--primary-light);
+
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+
+            display: block;
+            isolation: isolate;
         }
 
         .avatar-area img {
+            position: absolute;
+            inset: 0;
+
+            display: none;
             width: 100%;
             height: 100%;
+
+            max-width: none;
+            max-height: none;
+
+            border-radius: 50%;
             object-fit: cover;
-            display: none;
+            object-position: center;
+
+            aspect-ratio: 1 / 1;
         }
 
         .avatar-placeholder {
+            position: absolute;
+            inset: 0;
+
+            width: 100%;
             height: 100%;
+
+            border-radius: 50%;
+            overflow: hidden;
+
             display: grid;
             place-items: center;
+
             color: var(--primary);
+            background: var(--primary-light);
             font-size: 36px;
             font-weight: 800;
         }
@@ -174,6 +212,8 @@
         input[type="file"] {
             display: none;
         }
+
+        /* FORM */
 
         .form-group {
             margin-bottom: 20px;
@@ -217,6 +257,8 @@
             margin-top: 7px;
         }
 
+        /* BUTTONS */
+
         .actions {
             display: flex;
             justify-content: flex-end;
@@ -256,6 +298,8 @@
             cursor: not-allowed;
         }
 
+        /* STATUS */
+
         #statusMessage {
             display: none;
             padding: 13px;
@@ -283,6 +327,8 @@
             color: var(--primary-dark);
         }
 
+        /* MOBILE */
+
         @media(max-width: 600px) {
             header {
                 padding: 0 17px;
@@ -303,6 +349,19 @@
 
             .cover-area {
                 height: 150px;
+            }
+
+            .avatar-area {
+                width: 100px;
+                height: 100px;
+                min-width: 100px;
+                min-height: 100px;
+                bottom: -45px;
+            }
+
+            .avatar-upload {
+                margin-top: -43px;
+                margin-left: 135px;
             }
 
             .page-heading h1 {
@@ -328,6 +387,7 @@
 </header>
 
 <main>
+
     <div class="page-heading">
         <h1>Edit your profile</h1>
         <p>Update your personal information and how people see you on LET'S CONNECT.</p>
@@ -335,11 +395,12 @@
 
     <div class="editor-card">
 
-        <div id="statusMessage"></div>
+        <div id="statusMessage" role="status" aria-live="polite"></div>
 
         <h2 class="section-title">Profile appearance</h2>
 
         <div class="cover-area">
+
             <img id="coverPreview" alt="Cover preview">
 
             <button type="button" class="cover-upload"
@@ -349,17 +410,20 @@
 
             <div class="avatar-area">
                 <div class="avatar-placeholder" id="avatarPlaceholder">?</div>
-                <img id="avatarPreview" alt="Profile photo">
+                <img id="avatarPreview" alt="Profile photo preview">
             </div>
+
         </div>
 
-        <input type="file" id="coverInput" accept="image/png,image/jpeg,image/webp">
+        <input type="file" id="coverInput"
+               accept="image/png,image/jpeg,image/webp">
 
         <label class="avatar-upload" for="avatarInput">
             Change profile photo
         </label>
 
-        <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp">
+        <input type="file" id="avatarInput"
+               accept="image/png,image/jpeg,image/webp">
 
         <form id="editProfileForm">
 
@@ -375,7 +439,9 @@
                 <label for="username">Username</label>
                 <input type="text" id="username" maxlength="30"
                        placeholder="Enter your username" required>
-                <p class="form-hint">Your username must be unique.</p>
+                <p class="form-hint">
+                    Your username must be unique.
+                </p>
             </div>
 
             <div class="form-group">
@@ -393,6 +459,7 @@
 
             <div class="actions">
                 <a href="profile.html" class="btn cancel-btn">Cancel</a>
+
                 <button type="submit" class="btn save-btn" id="saveButton">
                     Save changes
                 </button>
@@ -457,48 +524,61 @@ async function getCurrentUser() {
     return data.user;
 }
 
-/* LOAD PROFILE */
+/* DISPLAY AVATAR */
 
-async function loadProfile() {
-    currentUser = await getCurrentUser();
-
-    if (!currentUser) return;
-
-    const { data, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", currentUser.id)
-        .single();
-
-    if (error) {
-        console.error("Profile loading error:", error);
-        showStatus("Unable to load your profile. Please check your Supabase profile settings.", "error");
-        return;
-    }
-
-    currentProfile = data;
-
-    fullNameInput.value = data.full_name || "";
-    usernameInput.value = data.username || "";
-    bioInput.value = data.bio || "";
-    locationInput.value = data.location || "";
-
-    if (data.avatar_url) {
-        avatarPreview.src = data.avatar_url;
+function displayAvatar(url) {
+    if (url) {
+        avatarPreview.src = url;
         avatarPreview.style.display = "block";
         avatarPlaceholder.style.display = "none";
     } else {
-        avatarPlaceholder.textContent =
-            (data.full_name || data.username || "?").charAt(0).toUpperCase();
-    }
-
-    if (data.cover_url) {
-        coverPreview.src = data.cover_url;
-        coverPreview.style.display = "block";
+        avatarPreview.removeAttribute("src");
+        avatarPreview.style.display = "none";
+        avatarPlaceholder.style.display = "grid";
     }
 }
 
-/* IMAGE VALIDATION */
+/* LOAD PROFILE */
+
+async function loadProfile() {
+    try {
+        currentUser = await getCurrentUser();
+
+        if (!currentUser) return;
+
+        const { data, error } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", currentUser.id)
+            .single();
+
+        if (error) throw error;
+
+        currentProfile = data;
+
+        fullNameInput.value = data.full_name || "";
+        usernameInput.value = data.username || "";
+        bioInput.value = data.bio || "";
+        locationInput.value = data.location || "";
+
+        displayAvatar(data.avatar_url);
+
+        avatarPlaceholder.textContent =
+            (data.full_name || data.username || "?")
+            .charAt(0).toUpperCase();
+
+        if (data.cover_url) {
+            coverPreview.src = data.cover_url;
+            coverPreview.style.display = "block";
+        }
+
+    } catch (error) {
+        console.error("Profile loading error:", error);
+        showStatus("Unable to load your profile: " + error.message, "error");
+    }
+}
+
+/* VALIDATE IMAGE */
 
 function validateImage(file) {
     if (!file) return false;
@@ -522,23 +602,29 @@ function validateImage(file) {
     return true;
 }
 
-/* IMAGE PREVIEWS */
+/* AVATAR PREVIEW */
 
 avatarInput.addEventListener("change", () => {
     const file = avatarInput.files[0];
+
+    if (!file) return;
 
     if (!validateImage(file)) {
         avatarInput.value = "";
         return;
     }
 
-    avatarPreview.src = URL.createObjectURL(file);
-    avatarPreview.style.display = "block";
-    avatarPlaceholder.style.display = "none";
+    const previewURL = URL.createObjectURL(file);
+
+    displayAvatar(previewURL);
 });
+
+/* COVER PREVIEW */
 
 coverInput.addEventListener("change", () => {
     const file = coverInput.files[0];
+
+    if (!file) return;
 
     if (!validateImage(file)) {
         coverInput.value = "";
@@ -553,7 +639,9 @@ coverInput.addEventListener("change", () => {
 
 async function uploadImage(file, bucket, folder) {
     const extension = file.name.split(".").pop().toLowerCase();
-    const filePath = `${currentUser.id}/${folder}_${Date.now()}.${extension}`;
+
+    const filePath =
+        `${currentUser.id}/${folder}_${Date.now()}.${extension}`;
 
     const { error } = await supabase.storage
         .from(bucket)
@@ -583,7 +671,12 @@ form.addEventListener("submit", async (event) => {
     }
 
     const fullName = fullNameInput.value.trim();
-    const username = usernameInput.value.trim().replace(/^@/, "").toLowerCase();
+
+    const username = usernameInput.value
+        .trim()
+        .replace(/^@/, "")
+        .toLowerCase();
+
     const bio = bioInput.value.trim();
     const location = locationInput.value.trim();
 
@@ -593,7 +686,10 @@ form.addEventListener("submit", async (event) => {
     }
 
     if (!/^[a-z0-9_.]{3,30}$/.test(username)) {
-        showStatus("Username must be 3–30 characters and contain only letters, numbers, underscores or periods.", "error");
+        showStatus(
+            "Username must be 3–30 characters and contain only letters, numbers, underscores or periods.",
+            "error"
+        );
         return;
     }
 
@@ -605,6 +701,8 @@ form.addEventListener("submit", async (event) => {
         let coverUrl = currentProfile.cover_url || null;
 
         if (avatarInput.files[0]) {
+            showStatus("Uploading profile photo...", "info");
+
             avatarUrl = await uploadImage(
                 avatarInput.files[0],
                 "avatars",
@@ -613,6 +711,8 @@ form.addEventListener("submit", async (event) => {
         }
 
         if (coverInput.files[0]) {
+            showStatus("Uploading cover photo...", "info");
+
             coverUrl = await uploadImage(
                 coverInput.files[0],
                 "covers",
@@ -630,29 +730,41 @@ form.addEventListener("submit", async (event) => {
             updated_at: new Date().toISOString()
         };
 
-        const { error } = await supabase
+        const { data, error } = await supabase
             .from("profiles")
             .update(updates)
-            .eq("id", currentUser.id);
+            .eq("id", currentUser.id)
+            .select()
+            .single();
 
         if (error) throw error;
 
-        showStatus("Your profile has been updated successfully!", "success");
+        currentProfile = data;
+
+        showStatus(
+            "Your profile has been updated successfully!",
+            "success"
+        );
 
         setTimeout(() => {
             window.location.href =
-                "profile.html?username=" + encodeURIComponent(username);
+                "profile.html?username=" +
+                encodeURIComponent(username);
         }, 1200);
 
     } catch (error) {
         console.error("Profile update error:", error);
 
         if (error.code === "23505") {
-            showStatus("That username is already taken. Please choose another.", "error");
-        } else if (error.message?.includes("row-level security")) {
-            showStatus("Supabase blocked this update. Check your profiles UPDATE policy.", "error");
+            showStatus(
+                "That username is already taken. Please choose another.",
+                "error"
+            );
         } else {
-            showStatus("Unable to save your profile: " + error.message, "error");
+            showStatus(
+                "Unable to save your profile: " + error.message,
+                "error"
+            );
         }
 
     } finally {
@@ -661,11 +773,11 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
-/* START */
+/* START APPLICATION */
 
 loadProfile();
+
 </script>
 
 </body>
 </html>
-
