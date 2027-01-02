@@ -173,6 +173,246 @@ async function uploadFile(bucket, file, folder, maxSizeMB = 5) {
    MY PROFILE NAVIGATION
    ========================================================= */
 
+/* =========================================================
+   NOTIFICATIONS SYSTEM
+   ========================================================= */
+
+async function createNotification(recipientId, type, message, postId = null) {
+    if (!currentUser || !recipientId || recipientId === currentUser.id) {
+        return;
+    }
+
+    const { error } = await supabase
+        .from("notifications")
+        .insert({
+            recipient_id: recipientId,
+            actor_id: currentUser.id,
+            type,
+            message,
+            post_id: postId
+        });
+
+    if (error) {
+        console.error("Notification error:", error);
+    }
+}
+
+function updateNotificationBadges(count = 0) {
+    const elements = [
+        document.querySelector("#notificationBadge"),
+        document.querySelector("#mobileNotificationBadge")
+    ];
+
+    elements.forEach(element => {
+        if (!element) return;
+
+        element.textContent = count > 99 ? "99+" : count;
+        element.style.display = count > 0 ? "inline-flex" : "none";
+    });
+}
+
+async function loadNotifications() {
+    const list = document.querySelector("#notificationsList");
+
+    if (!currentUser) return;
+
+    const { data, error } = await supabase
+        .from("notifications")
+        .select("*")
+        .eq("recipient_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(40);
+
+    if (error) {
+        console.error("Notification loading error:", error);
+        if (list) list.innerHTML = "<p>Unable to load notifications.</p>";
+        return;
+    }
+
+    const notifications = data || [];
+
+    updateNotificationBadges(
+        notifications.filter(item => !item.is_read).length
+    );
+
+    if (!list) return;
+
+    if (!notifications.length) {
+        list.innerHTML = `
+            <div class="notifications-empty-state">
+                <i data-lucide="bell"></i>
+                <p>You're all caught up.</p>
+            </div>
+        `;
+        return;
+    }
+
+    const actorIds = [...new Set(
+        notifications.map(item => item.actor_id).filter(Boolean)
+    )];
+
+    let profiles = [];
+
+    if (actorIds.length) {
+        const result = await supabase
+            .from("profiles")
+            .select("id,username,full_name,avatar_url")
+            .in("id", actorIds);
+
+        if (!result.error) {
+            profiles = result.data || [];
+        }
+    }
+
+    list.innerHTML = notifications.map(item => {
+        const actor = profiles.find(p => p.id === item.actor_id);
+
+        const name = actor?.full_name || actor?.username || "Someone";
+        const avatar = actor?.avatar_url || DEFAULT_PROFILE_AVATAR;
+
+        const profileURL = actor?.username
+            ? getProfileURL(actor.username)
+            : "#";
+
+        const target = item.post_id
+            ? `index.html#post-${item.post_id}`
+            : profileURL;
+
+        const icon = item.type === "like"
+            ? "heart"
+            : item.type === "comment"
+                ? "message-circle"
+                : "user-plus";
+
+        return `
+            <a href="${escapeHTML(target)}"
+               class="notification-item ${item.is_read ? "" : "unread"}"
+               data-notification-id="${escapeHTML(item.id)}">
+
+                <img class="notification-avatar"
+                     src="${escapeHTML(avatar)}"
+                     alt="">
+
+                <span class="notification-icon">
+                    <i data-lucide="${icon}"></i>
+                </span>
+
+                <span class="notification-copy">
+                    <strong>${escapeHTML(name)}</strong>
+                    <span>${escapeHTML(item.message)}</span>
+                    <small>${escapeHTML(formatDate(item.created_at))}</small>
+                </span>
+            </a>
+        `;
+    }).join("");
+
+    if (window.lucide?.createIcons) {
+        window.lucide.createIcons();
+    }
+}
+
+async function markNotificationRead(id) {
+    if (!currentUser || !id) return;
+
+    const { error } = await supabase
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("id", id)
+        .eq("recipient_id", currentUser.id);
+
+    if (error) {
+        console.error("Mark notification read error:", error);
+    }
+}
+
+async function markAllNotificationsRead() {
+    if (!currentUser) return;
+
+    const { error } = await supabase
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("recipient_id", currentUser.id)
+        .eq("is_read", false);
+
+    if (error) {
+        showMessage(error.message);
+        return;
+    }
+
+    await loadNotifications();
+}
+
+function openNotifications() {
+    const modal = document.querySelector("#notificationsModal");
+
+    if (!modal) return;
+
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+
+    loadNotifications();
+}
+
+function closeNotifications() {
+    const modal = document.querySelector("#notificationsModal");
+
+    if (!modal) return;
+
+    modal.classList.remove("active");
+    modal.setAttribute("aria-hidden", "true");
+}
+
+function bindNotificationEvents() {
+    [
+        "#openNotificationsButton",
+        "#mobileNotificationsButton"
+    ].forEach(selector => {
+        const button = document.querySelector(selector);
+
+        if (!button || button.dataset.notificationsBound) return;
+
+        button.dataset.notificationsBound = "true";
+
+        button.addEventListener("click", event => {
+            event.preventDefault();
+            openNotifications();
+        });
+    });
+
+    document.querySelector("#closeNotificationsButton")
+        ?.addEventListener("click", closeNotifications);
+
+    document.querySelector("#notificationsModal")
+        ?.addEventListener("click", event => {
+            if (event.target.id === "notificationsModal") {
+                closeNotifications();
+            }
+        });
+
+    document.querySelector("#notificationsList")
+        ?.addEventListener("click", async event => {
+            const item = event.target.closest("[data-notification-id]");
+
+            if (!item) return;
+
+            event.preventDefault();
+
+            const destination = item.getAttribute("href");
+
+            await markNotificationRead(item.dataset.notificationId);
+            await loadNotifications();
+
+            closeNotifications();
+
+            if (destination && destination !== "#") {
+                window.location.href = destination;
+            }
+        });
+
+    document.querySelector("#markAllNotificationsReadButton")
+        ?.addEventListener("click", markAllNotificationsRead);
+}
+
 async function openMyProfile(event) {
     if (event) {
         event.preventDefault();
