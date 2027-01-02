@@ -1,4 +1,5 @@
 
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -326,6 +327,43 @@ button, input {
     font-size: 14px;
 }
 
+/* PROFILE STATISTICS */
+.profile-stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 27px;
+    margin-top: 20px;
+    padding: 15px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.stat-item strong {
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.stat-item span {
+    color: var(--muted);
+}
+
+.stat-error {
+    display: none;
+    color: #b42318;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
 .bio {
     margin-top: 15px;
     line-height: 1.7;
@@ -467,6 +505,11 @@ button, input {
         text-align: center;
     }
 
+    .profile-stats {
+        justify-content: center;
+        gap: 17px;
+    }
+
     .profile-meta {
         justify-content: center;
     }
@@ -491,6 +534,14 @@ button, input {
 
     .search-form button {
         padding: 9px 12px;
+    }
+
+    .profile-stats {
+        gap: 12px;
+    }
+
+    .stat-item {
+        font-size: 12px;
     }
 }
 </style>
@@ -592,6 +643,28 @@ button, input {
                     <div class="username" id="profileUsername">
                         @username
                     </div>
+
+                    <!-- LIVE PROFILE COUNTS -->
+                    <div class="profile-stats">
+
+                        <div class="stat-item">
+                            <strong id="postsCount">0</strong>
+                            <span>Posts</span>
+                        </div>
+
+                        <div class="stat-item">
+                            <strong id="followersCount">0</strong>
+                            <span>Followers</span>
+                        </div>
+
+                        <div class="stat-item">
+                            <strong id="followingCount">0</strong>
+                            <span>Following</span>
+                        </div>
+
+                    </div>
+
+                    <div id="statsError" class="stat-error"></div>
 
                     <p class="bio" id="profileBio"></p>
 
@@ -713,6 +786,10 @@ function setImage(element, url) {
     element.src = url;
 }
 
+function formatCount(value) {
+    return Number(value || 0).toLocaleString();
+}
+
 /* =====================================================
    LOAD PROFILE
 ===================================================== */
@@ -785,11 +862,11 @@ async function loadProfile() {
         loadingElement.classList.add("hidden");
         profileContent.classList.remove("hidden");
 
-        // Initialize follow button for this member.
-        await setupFollowButton(profile, currentUser);
-
-        // Load posts separately.
-        await loadPosts(profile.id);
+        await Promise.all([
+            setupFollowButton(profile, currentUser),
+            loadFollowCounts(profile.id),
+            loadPosts(profile.id)
+        ]);
 
     } catch (error) {
         console.error("Unexpected profile error:", error);
@@ -866,10 +943,71 @@ function displayProfile(profile, currentUser) {
 }
 
 /* =====================================================
+   LOAD FOLLOWER AND FOLLOWING COUNTS
+
+   Accepted and NULL statuses are counted.
+   Pending or other statuses are excluded.
+===================================================== */
+
+async function loadFollowCounts(profileId) {
+
+    const statsError = $("#statsError");
+
+    statsError.style.display = "none";
+    statsError.textContent = "";
+
+    $("#followersCount").textContent = "…";
+    $("#followingCount").textContent = "…";
+
+    try {
+
+        const [followersResult, followingResult] = await Promise.all([
+
+            // People following this profile.
+            supabase
+                .from("follows")
+                .select("id", { count: "exact", head: true })
+                .eq("following_id", profileId)
+                .or("status.eq.accepted,status.is.null"),
+
+            // People this profile follows.
+            supabase
+                .from("follows")
+                .select("id", { count: "exact", head: true })
+                .eq("follower_id", profileId)
+                .or("status.eq.accepted,status.is.null")
+        ]);
+
+        if (followersResult.error) {
+            throw followersResult.error;
+        }
+
+        if (followingResult.error) {
+            throw followingResult.error;
+        }
+
+        $("#followersCount").textContent =
+            formatCount(followersResult.count);
+
+        $("#followingCount").textContent =
+            formatCount(followingResult.count);
+
+    } catch (error) {
+
+        console.error("Follow counts error:", error);
+
+        $("#followersCount").textContent = "—";
+        $("#followingCount").textContent = "—";
+
+        statsError.textContent =
+            "Follow counts could not be loaded: " + error.message;
+
+        statsError.style.display = "block";
+    }
+}
+
+/* =====================================================
    FOLLOW / UNFOLLOW SYSTEM
-   Uses existing public.follows table:
-   follower_id
-   following_id
 ===================================================== */
 
 async function setupFollowButton(profile, currentUser) {
@@ -880,7 +1018,6 @@ async function setupFollowButton(profile, currentUser) {
     errorMessage.style.display = "none";
     errorMessage.textContent = "";
 
-    // Hide Follow on your own profile.
     if (!currentUser || currentUser.id === profile.id) {
         button.classList.add("hidden");
         return;
@@ -898,14 +1035,15 @@ async function setupFollowButton(profile, currentUser) {
             .select("id")
             .eq("follower_id", currentUser.id)
             .eq("following_id", profile.id)
-            .maybeSingle();
+            .or("status.eq.accepted,status.is.null")
+            .limit(1);
 
         if (error) {
             console.error("Follow status error:", error);
             throw error;
         }
 
-        const isFollowing = Boolean(data);
+        const isFollowing = Boolean(data && data.length > 0);
 
         button.dataset.following = isFollowing ? "true" : "false";
 
@@ -959,7 +1097,6 @@ async function setupFollowButton(profile, currentUser) {
 
             if (wasFollowing) {
 
-                // UNFOLLOW
                 const { error } = await supabase
                     .from("follows")
                     .delete()
@@ -970,19 +1107,21 @@ async function setupFollowButton(profile, currentUser) {
 
             } else {
 
-                // FOLLOW
                 const { error } = await supabase
                     .from("follows")
                     .insert({
                         follower_id: currentUser.id,
-                        following_id: profile.id
+                        following_id: profile.id,
+                        status: "accepted"
                     });
 
                 if (error) throw error;
             }
 
-            // Confirm the new relationship from Supabase.
             await refreshFollowState();
+
+            // Update both counts after following or unfollowing.
+            await loadFollowCounts(profile.id);
 
         } catch (error) {
 
@@ -993,7 +1132,6 @@ async function setupFollowButton(profile, currentUser) {
 
             errorMessage.style.display = "block";
 
-            // Restore the actual database state.
             try {
                 await refreshFollowState();
             } catch (refreshError) {
@@ -1037,9 +1175,13 @@ async function loadPosts(profileId) {
 
         if (error) {
             console.error("Posts loading error:", error);
+            $("#postsCount").textContent = "—";
             postsError.classList.remove("hidden");
             return;
         }
+
+        $("#postsCount").textContent =
+            formatCount(posts?.length || 0);
 
         if (!posts || posts.length === 0) {
             noPosts.classList.remove("hidden");
@@ -1096,6 +1238,7 @@ async function loadPosts(profileId) {
 
         console.error("Unexpected posts error:", error);
 
+        $("#postsCount").textContent = "—";
         postsLoading.classList.add("hidden");
         postsError.classList.remove("hidden");
     }
@@ -1277,4 +1420,4 @@ loadProfile();
 
 </body>
 </html>
-
+```
