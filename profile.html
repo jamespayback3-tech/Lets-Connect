@@ -1,786 +1,1022 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#7542d8">
-
-<title>Member Profile | LET'S CONNECT</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-<style>
-
-  .user-search {
-    position: relative;
-    width: 310px;
-    max-width: 100%;
-}
-
-.user-search form {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    background: #f7f5fc;
-    border: 1px solid var(--border);
-    border-radius: 25px;
-    padding: 8px 12px;
-}
-
-.user-search form i {
-    color: var(--muted);
-}
-
-.user-search input {
-    width: 100%;
-    min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-family: inherit;
-    font-size: 13px;
-}
-
-.user-search button {
-    background: var(--primary);
-    color: white;
-    border: none;
-    border-radius: 18px;
-    padding: 7px 12px;
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.search-results {
-    display: none;
-    position: absolute;
-    top: calc(100% + 9px);
-    left: 0;
-    width: 100%;
-    max-height: 350px;
-    overflow-y: auto;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    box-shadow: 0 8px 25px rgba(0,0,0,.12);
-    z-index: 50;
-}
-
-.search-result {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    text-decoration: none;
-    color: var(--text);
-    border-bottom: 1px solid var(--border);
-}
-
-.search-result:hover {
-    background: var(--primary-light);
-}
-
-.search-result img {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.search-result-info {
-    min-width: 0;
-}
-
-.search-result-info strong {
-    display: block;
-    font-size: 13px;
-}
-
-.search-result-info span {
-    display: block;
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 3px;
-}
-
-.search-empty {
-    padding: 16px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-@media(max-width: 750px) {
-    header {
-        flex-wrap: wrap;
-        gap: 13px;
-    }
-
-    .user-search {
-        order: 3;
-        width: 100%;
-    }
-
-    .nav-links {
-        margin-left: auto;
-    }
-}  
-:root {
-    --primary: #7542d8;
-    --primary-dark: #5c2eb5;
-    --primary-light: #f2ebff;
-    --background: #f7f5fc;
-    --white: #ffffff;
-    --text: #1e1930;
-    --muted: #777187;
-    --border: #e8e2f2;
-    --danger: #dc3545;
-    --success: #198754;
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Inter, sans-serif;
-    background: var(--background);
-    color: var(--text);
-    min-height: 100vh;
-}
-
-header {
-    background: white;
-    padding: 16px 7%;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 20;
-}
-
-.logo {
-    font-size: 23px;
-    font-weight: 800;
-    color: var(--primary);
-    text-decoration: none;
-}
-
-.logo span {
-    color: var(--text);
-}
-
-.nav-links {
-    display: flex;
-    gap: 22px;
-    align-items: center;
-}
-
-.nav-links a {
-    text-decoration: none;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.nav-links a:hover {
-    color: var(--primary);
-}
-
-.container {
-    max-width: 1000px;
-    margin: 30px auto;
-    padding: 0 16px;
-}
-
-.profile-card,
-.content-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    overflow: hidden;
-}
-
-.cover {
-    height: 260px;
-    background: linear-gradient(135deg, #7542d8, #b69aff);
-    background-size: cover;
-    background-position: center;
-    position: relative;
-}
-
-.profile-info {
-    padding: 0 30px 30px;
-}
-
-.profile-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 20px;
-    flex-wrap: wrap;
-}
-
-.avatar {
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: center;
-    border: 5px solid white;
-    background: var(--primary-light);
-    margin-top: -65px;
-    display: block;
-    flex-shrink: 0;
-}
-
-.profile-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 18px;
-    flex-wrap: wrap;
-}
-
-.btn {
-    border: none;
-    border-radius: 10px;
-    padding: 12px 20px;
-    font-weight: 700;
-    font-family: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: .2s;
-}
-
-.btn-primary {
-    background: var(--primary);
-    color: white;
-}
-
-.btn-primary:hover {
-    background: var(--primary-dark);
-}
-
-.btn-secondary {
-    background: var(--primary-light);
-    color: var(--primary);
-}
-
-.btn-secondary:hover {
-    background: #e7dafa;
-}
-
-.btn:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.profile-name {
-    font-size: 27px;
-    font-weight: 800;
-    margin-top: 15px;
-    overflow-wrap: anywhere;
-}
-
-.username {
-    color: var(--muted);
-    margin-top: 5px;
-    font-size: 14px;
-}
-
-.bio {
-    margin-top: 16px;
-    font-size: 14px;
-    line-height: 1.8;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.location {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 12px;
-}
-
-.stats {
-    display: flex;
-    gap: 28px;
-    margin-top: 22px;
-    flex-wrap: wrap;
-}
-
-.stat {
-    font-size: 14px;
-    color: var(--muted);
-}
-
-.stat strong {
-    color: var(--text);
-    font-size: 17px;
-    margin-right: 3px;
-}
-
-.stat-button {
-    border: none;
-    background: transparent;
-    font: inherit;
-    color: var(--muted);
-    cursor: pointer;
-}
-
-.stat-button strong {
-    color: var(--text);
-}
-
-.stat-button:hover strong {
-    color: var(--primary);
-}
-
-.content-card {
-    margin-top: 24px;
-    padding: 25px;
-}
-
-.content-title {
-    font-size: 18px;
-    font-weight: 800;
-    margin-bottom: 20px;
-}
-
-.posts-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-}
-
-.post {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    background: #fff;
-    min-width: 0;
-}
-
-.post-media {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    display: block;
-    background: #f2ebff;
-}
-
-.post-video {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    display: block;
-    background: #17131f;
-}
-
-.post-content {
-    padding: 12px;
-    font-size: 13px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-
-.post-date {
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 8px;
-}
-
-.message {
-    padding: 30px;
-    text-align: center;
-    color: var(--muted);
-    line-height: 1.7;
-}
-
-.message i {
-    margin-bottom: 12px;
-    font-size: 24px;
-    color: var(--primary);
-}
-
-.status {
-    padding: 12px 15px;
-    border-radius: 9px;
-    font-size: 13px;
-    margin-bottom: 18px;
-    display: none;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-.status.error {
-    display: block;
-    color: #a5212d;
-    background: #fff0f0;
-}
-
-.status.success {
-    display: block;
-    color: #176c37;
-    background: #eaf8ef;
-}
-
-.private-message {
-    text-align: center;
-    padding: 45px 20px;
-    color: var(--muted);
-}
-
-.private-message i {
-    font-size: 35px;
-    color: var(--primary);
-    margin-bottom: 15px;
-}
-
-.private-message h3 {
-    color: var(--text);
-    margin-bottom: 8px;
-}
-
-footer {
-    text-align: center;
-    padding: 30px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-@media (max-width: 600px) {
-    header {
-        padding: 15px 5%;
-    }
-
-    .logo {
-        font-size: 19px;
-    }
-
-    .nav-links {
-        gap: 12px;
-    }
-
-    .nav-links a {
-        font-size: 12px;
-    }
-
-    .cover {
-        height: 180px;
-    }
-
-    .profile-info {
-        padding: 0 18px 24px;
-    }
-
-    .avatar {
-        width: 105px;
-        height: 105px;
-        margin-top: -52px;
-    }
-
-    .profile-name {
-        font-size: 23px;
-    }
-
-    .profile-actions {
-        margin-top: 10px;
-        width: 100%;
-    }
-
-    .profile-actions .btn {
-        flex: 1;
-    }
-
-    .stats {
-        gap: 17px;
-    }
-
-    .posts-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .content-card {
-        padding: 16px;
-    }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7542d8">
+
+    <title>Member Profile | LET'S CONNECT</title>
+    <meta name="description" content="View member profiles and connect with people on LET'S CONNECT.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --purple: #7542d8;
+            --purple-dark: #6030bd;
+            --purple-light: #f1ebff;
+            --text: #24212b;
+            --muted: #777381;
+            --border: #eceaf0;
+            --background: #f8f7fb;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-inner {
+            max-width: 1200px;
+            margin: auto;
+            padding: 13px 22px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .brand {
+            color: var(--purple);
+            font-size: 21px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .search-area {
+            position: relative;
+            flex: 1;
+            max-width: 430px;
+        }
+
+        .search-form {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: #f5f3f8;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            padding: 5px 7px 5px 15px;
+        }
+
+        .search-form i {
+            color: var(--muted);
+        }
+
+        .search-form input {
+            border: none;
+            outline: none;
+            background: transparent;
+            flex: 1;
+            min-width: 0;
+            padding: 9px 0;
+        }
+
+        .search-form button,
+        .primary-button {
+            background: var(--purple);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 9px 17px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .search-form button:hover,
+        .primary-button:hover {
+            background: var(--purple-dark);
+        }
+
+        .search-results {
+            display: none;
+            position: absolute;
+            top: calc(100% + 9px);
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: 0 10px 30px #21133a18;
+            overflow: hidden;
+            z-index: 200;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .search-result {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-bottom: 1px solid #f1eff4;
+        }
+
+        .search-result:hover {
+            background: var(--purple-light);
+        }
+
+        .search-result img,
+        .result-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--purple-light);
+        }
+
+        .result-avatar {
+            display: grid;
+            place-items: center;
+            color: var(--purple);
+            font-weight: 700;
+        }
+
+        .result-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .result-info strong {
+            font-size: 13px;
+        }
+
+        .result-info span,
+        .search-message {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .search-message {
+            padding: 16px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .nav-links a {
+            color: #55515e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: var(--purple);
+        }
+
+        .page {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 18px 50px;
+        }
+
+        .profile-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px #21133a08;
+        }
+
+        .cover {
+            height: 260px;
+            background: linear-gradient(135deg, #7542d8, #b69ae9);
+            background-position: center;
+            background-size: cover;
+        }
+
+        .profile-main {
+            padding: 0 30px 27px;
+        }
+
+        .profile-top {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: -65px;
+        }
+
+        .avatar-wrap {
+            width: 140px;
+            height: 140px;
+            border: 5px solid white;
+            border-radius: 50%;
+            background: var(--purple-light);
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            color: var(--purple);
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .avatar-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-bottom: 8px;
+        }
+
+        .secondary-button {
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+            padding: 10px 17px;
+            border-radius: 22px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .secondary-button:hover {
+            background: #f7f5fa;
+        }
+
+        .profile-info {
+            margin-top: 17px;
+        }
+
+        .profile-info h1 {
+            font-size: 25px;
+            overflow-wrap: anywhere;
+        }
+
+        .username {
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .bio {
+            margin-top: 15px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .location {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .profile-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 17px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .profile-meta i {
+            color: var(--purple);
+            margin-right: 5px;
+        }
+
+        .posts-section {
+            margin-top: 25px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 24px;
+        }
+
+        .section-heading {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .post-card {
+            min-width: 0;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .post-media {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            display: block;
+            background: #f0edf5;
+        }
+
+        .post-content {
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .post-date {
+            padding: 0 12px 12px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .state-message {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 25px;
+            text-align: center;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .state-message i {
+            display: block;
+            color: var(--purple);
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .state-message strong {
+            color: var(--text);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 760px) {
+            .topbar-inner {
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 12px 15px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .search-area {
+                order: 3;
+                max-width: none;
+                flex-basis: 100%;
+            }
+
+            .nav-links {
+                gap: 13px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .cover {
+                height: 190px;
+            }
+
+            .profile-main {
+                padding: 0 18px 22px;
+            }
+
+            .profile-top {
+                align-items: center;
+                flex-direction: column;
+                margin-top: -58px;
+            }
+
+            .avatar-wrap {
+                width: 120px;
+                height: 120px;
+            }
+
+            .profile-actions {
+                justify-content: center;
+                padding: 0;
+            }
+
+            .profile-info {
+                text-align: center;
+            }
+
+            .profile-meta {
+                justify-content: center;
+            }
+
+            .posts-section {
+                padding: 17px;
+            }
+
+            .posts-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 400px) {
+            .nav-links {
+                gap: 9px;
+            }
+
+            .nav-links a {
+                font-size: 11px;
+            }
+
+            .search-form button {
+                padding: 9px 12px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
-    <a href="index.html" class="logo">
-        LET'S <span>CONNECT</span>
-    </a>
+<header class="topbar">
+    <div class="topbar-inner">
 
-    <div class="user-search">
-        <form id="userSearchForm">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input
-                type="search"
-                id="userSearchInput"
-                placeholder="Search people..."
-                autocomplete="off"
-            >
-            <button type="submit">Search</button>
-        </form>
+        <a href="index.html" class="brand">LET'S CONNECT</a>
 
-        <div id="userSearchResults" class="search-results"></div>
+        <div class="search-area">
+            <form class="search-form" id="userSearchForm">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                    type="search"
+                    id="userSearchInput"
+                    placeholder="Search people by username..."
+                    autocomplete="off"
+                >
+                <button type="submit">Search</button>
+            </form>
+
+            <div class="search-results" id="userSearchResults"></div>
+        </div>
+
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="messages.html">Messages</a>
+            <a href="profile.html">My Profile</a>
+        </nav>
+
     </div>
-
-    <nav class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="messages.html">Messages</a>
-        <a href="login.html" id="loginLink">Login</a>
-    </nav>
 </header>
 
-<main class="container">
+<main class="page">
 
-    <div id="loading" class="content-card message">
+    <div id="profileLoading" class="state-message">
         <i class="fa-solid fa-spinner fa-spin"></i>
-        <p>Loading profile...</p>
+        <strong>Loading profile...</strong>
+        Please wait while we retrieve this member's profile.
     </div>
 
-    <div id="profileError" class="content-card message" style="display:none"></div>
+    <div id="profileError" class="state-message hidden">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <strong id="profileErrorTitle">Unable to load profile</strong>
+        <span id="profileErrorText"></span>
+    </div>
 
-    <div id="profilePage" style="display:none">
+    <section id="profileContent" class="hidden">
 
-        <section class="profile-card">
+        <div class="profile-card">
 
             <div class="cover" id="coverPhoto"></div>
 
-            <div class="profile-info">
+            <div class="profile-main">
 
                 <div class="profile-top">
 
-                    <img
-                        id="avatar"
-                        class="avatar"
-                        alt="Profile photo"
-                    >
+                    <div class="avatar-wrap" id="avatarWrap">
+                        <span id="avatarInitial">?</span>
+                        <img id="avatarImage" alt="Profile photo">
+                    </div>
 
                     <div class="profile-actions">
-
-                        <a
-                            href="profile-edit.html"
-                            class="btn btn-secondary"
-                            id="editButton"
-                            style="display:none"
-                        >
-                            <i class="fa-solid fa-pen"></i>
-                            Edit Profile
+                        <a href="profile-edit.html" id="editProfileButton" class="primary-button hidden">
+                            <i class="fa-solid fa-pen"></i> Edit Profile
                         </a>
 
-                        <button
-                            class="btn btn-primary"
-                            id="followButton"
-                            style="display:none"
-                        >
-                            Follow
-                        </button>
-
-                        <a
-                            href="messages.html"
-                            class="btn btn-secondary"
-                            id="messageButton"
-                            style="display:none"
-                        >
-                            <i class="fa-regular fa-comment"></i>
-                            Message
+                        <a href="messages.html" id="messageButton" class="secondary-button">
+                            <i class="fa-regular fa-message"></i> Message
                         </a>
-
                     </div>
 
                 </div>
 
-                <h1 class="profile-name" id="fullName">Member</h1>
+                <div class="profile-info">
+                    <h1 id="profileName">Member</h1>
+                    <div class="username" id="profileUsername">@username</div>
 
-                <div class="username" id="username">@member</div>
+                    <p class="bio" id="profileBio"></p>
 
-                <div class="bio" id="bio"></div>
-
-                <div class="location" id="location"></div>
-
-                <div class="stats">
-
-                    <div class="stat">
-                        <strong id="postCount">0</strong> Posts
+                    <div class="location hidden" id="profileLocation">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span id="locationText"></span>
                     </div>
 
-                    <button class="stat-button" id="followersButton">
-                        <strong id="followerCount">0</strong> Followers
-                    </button>
-
-                    <button class="stat-button" id="followingButton">
-                        <strong id="followingCount">0</strong> Following
-                    </button>
-
-                    <div class="stat">
-                        <strong id="joinedDate">—</strong> Joined
+                    <div class="profile-meta">
+                        <span id="joinedDate">
+                            <i class="fa-regular fa-calendar"></i> Member
+                        </span>
                     </div>
-
                 </div>
 
             </div>
-        </section>
+        </div>
 
-        <div id="pageStatus" class="status" style="margin-top:18px"></div>
+        <section class="posts-section">
+            <h2 class="section-heading">Posts</h2>
 
-        <section class="content-card">
-
-            <h2 class="content-title">
-                <i class="fa-regular fa-images"></i>
-                Posts
-            </h2>
+            <div id="postsLoading" class="state-message">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Loading posts...
+            </div>
 
             <div id="postsGrid" class="posts-grid"></div>
 
-            <div id="noPosts" class="message" style="display:none">
-                This member hasn't shared any posts yet.
+            <div id="noPosts" class="state-message hidden">
+                <i class="fa-regular fa-images"></i>
+                <strong>No posts yet</strong>
+                This member hasn't shared any posts.
             </div>
 
-            <div id="privatePosts" class="private-message" style="display:none">
-                <i class="fa-solid fa-lock"></i>
-                <h3>This account is private</h3>
-                <p>Follow this member to see their posts.</p>
+            <div id="postsError" class="state-message hidden">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <strong>Posts could not be loaded</strong>
+                The profile is available, but there was a problem retrieving posts.
             </div>
-
         </section>
 
-    </div>
+    </section>
 
 </main>
 
-<footer>
-    © 2027 LET'S CONNECT. Connect. Share. Belong.
-</footer>
-
 <script type="module">
-
 import { createClient } from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-/* =========================================
+/* =====================================================
    SUPABASE CONFIGURATION
-========================================= */
+===================================================== */
 
-const SUPABASE_URL =
-    "https://ljmwecbdggvhmtvnntcn.supabase.co";
+const SUPABASE_URL = "https://ljmwecbdggvhmtvnntcn.supabase.co";
 
-const SUPABASE_KEY =
+const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_UfH5jyENBj3HrcVz8Kl2MQ_tduXEJ2U";
 
 const supabase = createClient(
     SUPABASE_URL,
-    SUPABASE_KEY
+    SUPABASE_PUBLISHABLE_KEY
 );
 
-/* =========================================
-   HELPERS
-========================================= */
+/* =====================================================
+   ELEMENTS AND HELPERS
+===================================================== */
 
-/* =========================================
-   SEARCH USERS
-========================================= */
+const $ = selector => document.querySelector(selector);
+
+const loadingElement = $("#profileLoading");
+const errorElement = $("#profileError");
+const profileContent = $("#profileContent");
+
+function showProfileError(title, message) {
+    loadingElement.classList.add("hidden");
+    profileContent.classList.add("hidden");
+    errorElement.classList.remove("hidden");
+
+    $("#profileErrorTitle").textContent = title;
+    $("#profileErrorText").textContent = message;
+}
+
+function hideProfileLoading() {
+    loadingElement.classList.add("hidden");
+}
+
+function getInitial(name) {
+    return (name || "?").trim().charAt(0).toUpperCase() || "?";
+}
+
+function formatDate(dateValue) {
+    if (!dateValue) return "Member";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) return "Member";
+
+    return "Joined " + date.toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric"
+    });
+}
+
+function setImage(element, url) {
+    if (!url) {
+        element.style.display = "none";
+        return;
+    }
+
+    element.onload = () => {
+        element.style.display = "block";
+    };
+
+    element.onerror = () => {
+        element.style.display = "none";
+    };
+
+    element.src = url;
+}
+
+/* =====================================================
+   LOAD PROFILE
+===================================================== */
+
+async function loadProfile() {
+    try {
+        loadingElement.classList.remove("hidden");
+        errorElement.classList.add("hidden");
+        profileContent.classList.add("hidden");
+
+        const params = new URLSearchParams(window.location.search);
+        const requestedUsername = params.get("username");
+        const requestedId = params.get("id");
+
+        let currentUser = null;
+
+        const { data: sessionData, error: sessionError } =
+            await supabase.auth.getSession();
+
+        if (sessionError) {
+            console.warn("Session check warning:", sessionError.message);
+        }
+
+        currentUser = sessionData?.session?.user || null;
+
+        let query = supabase
+            .from("profiles")
+            .select("*");
+
+        if (requestedUsername) {
+            query = query.eq("username", requestedUsername.trim());
+        } else if (requestedId) {
+            query = query.eq("id", requestedId.trim());
+        } else {
+            if (!currentUser) {
+                showProfileError(
+                    "You are not signed in",
+                    "Please log in to view your own profile, or search for another member."
+                );
+                return;
+            }
+
+            query = query.eq("id", currentUser.id);
+        }
+
+        const { data: profile, error: profileError } =
+            await query.maybeSingle();
+
+        if (profileError) {
+            console.error("Profile loading error:", profileError);
+
+            showProfileError(
+                "Profile could not be loaded",
+                "Supabase returned an error: " + profileError.message +
+                ". Check the profiles SELECT policy and your database connection."
+            );
+            return;
+        }
+
+        if (!profile) {
+            showProfileError(
+                "Member not found",
+                "We couldn't find a profile matching that username or ID. Check the spelling and try again."
+            );
+            return;
+        }
+
+        displayProfile(profile, currentUser);
+
+        hideProfileLoading();
+        profileContent.classList.remove("hidden");
+
+        await loadPosts(profile.id);
+
+    } catch (error) {
+        console.error("Unexpected profile error:", error);
+
+        showProfileError(
+            "Something went wrong",
+            error?.message || "An unexpected error occurred while loading this profile."
+        );
+
+    } finally {
+        hideProfileLoading();
+    }
+}
+
+/* =====================================================
+   DISPLAY PROFILE DETAILS
+===================================================== */
+
+function displayProfile(profile, currentUser) {
+    const displayName =
+        profile.full_name ||
+        profile.username ||
+        "LET'S CONNECT Member";
+
+    $("#profileName").textContent = displayName;
+    $("#profileUsername").textContent =
+        profile.username ? "@" + profile.username : "";
+
+    $("#profileBio").textContent = profile.bio || "";
+
+    const location = profile.location || "";
+
+    if (location) {
+        $("#profileLocation").classList.remove("hidden");
+        $("#locationText").textContent = location;
+    } else {
+        $("#profileLocation").classList.add("hidden");
+    }
+
+    $("#joinedDate").innerHTML = "";
+    const calendarIcon = document.createElement("i");
+    calendarIcon.className = "fa-regular fa-calendar";
+    $("#joinedDate").append(
+        calendarIcon,
+        document.createTextNode(" " + formatDate(profile.created_at))
+    );
+
+    $("#avatarInitial").textContent = getInitial(displayName);
+
+    setImage($("#avatarImage"), profile.avatar_url);
+
+    if (profile.cover_url) {
+        $("#coverPhoto").style.backgroundImage =
+            `url("${profile.cover_url.replace(/["\\\\]/g, "")}")`;
+    } else {
+        $("#coverPhoto").style.backgroundImage =
+            "linear-gradient(135deg, #7542d8, #b69ae9)";
+    }
+
+    const isOwnProfile =
+        currentUser && currentUser.id === profile.id;
+
+    if (isOwnProfile) {
+        $("#editProfileButton").classList.remove("hidden");
+        $("#messageButton").classList.add("hidden");
+    } else {
+        $("#editProfileButton").classList.add("hidden");
+        $("#messageButton").classList.remove("hidden");
+        $("#messageButton").href =
+            "messages.html?user=" + encodeURIComponent(profile.username || profile.id);
+    }
+
+    document.title = displayName + " | LET'S CONNECT";
+}
+
+/* =====================================================
+   LOAD MEMBER POSTS
+===================================================== */
+
+async function loadPosts(profileId) {
+    const postsLoading = $("#postsLoading");
+    const postsGrid = $("#postsGrid");
+    const noPosts = $("#noPosts");
+    const postsError = $("#postsError");
+
+    postsLoading.classList.remove("hidden");
+    noPosts.classList.add("hidden");
+    postsError.classList.add("hidden");
+    postsGrid.replaceChildren();
+
+    try {
+        const { data: posts, error } = await supabase
+            .from("posts")
+            .select("*")
+            .eq("user_id", profileId)
+            .order("created_at", { ascending: false });
+
+        postsLoading.classList.add("hidden");
+
+        if (error) {
+            console.error("Posts loading error:", error);
+            postsError.classList.remove("hidden");
+            return;
+        }
+
+        if (!posts || posts.length === 0) {
+            noPosts.classList.remove("hidden");
+            return;
+        }
+
+        posts.forEach(post => {
+            const card = document.createElement("article");
+            card.className = "post-card";
+
+            const mediaUrl =
+                post.media_url ||
+                post.image_url ||
+                post.photo_url ||
+                "";
+
+            if (mediaUrl) {
+                const image = document.createElement("img");
+                image.className = "post-media";
+                image.src = mediaUrl;
+                image.alt = "Post media";
+                image.loading = "lazy";
+                card.appendChild(image);
+            }
+
+            const content = document.createElement("p");
+            content.className = "post-content";
+            content.textContent =
+                post.content ||
+                post.caption ||
+                (mediaUrl ? "" : "Shared a post");
+
+            card.appendChild(content);
+
+            if (post.created_at) {
+                const date = document.createElement("div");
+                date.className = "post-date";
+                date.textContent = new Date(
+                    post.created_at
+                ).toLocaleDateString();
+
+                card.appendChild(date);
+            }
+
+            postsGrid.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Unexpected posts error:", error);
+        postsLoading.classList.add("hidden");
+        postsError.classList.remove("hidden");
+    }
+}
+
+/* =====================================================
+   SEARCH FOR OTHER MEMBERS
+===================================================== */
 
 const searchForm = $("#userSearchForm");
 const searchInput = $("#userSearchInput");
 const searchResults = $("#userSearchResults");
 
 function showSearchMessage(message) {
-    searchResults.innerHTML = `
-        <div class="search-empty">
-            ${escapeHTML(message)}
-        </div>
-    `;
+    searchResults.replaceChildren();
 
+    const item = document.createElement("div");
+    item.className = "search-message";
+    item.textContent = message;
+
+    searchResults.appendChild(item);
     searchResults.style.display = "block";
 }
 
 function renderSearchResults(users) {
+    searchResults.replaceChildren();
 
     if (!users.length) {
-        showSearchMessage("No members found.");
+        showSearchMessage("No members found. Check the username and try again.");
         return;
     }
 
-    searchResults.innerHTML = users.map(user => {
+    users.forEach(user => {
+        const link = document.createElement("a");
+        link.className = "search-result";
 
-        const avatar = user.avatar_url || defaultAvatar();
+        link.href = "profile.html?username=" +
+            encodeURIComponent(user.username);
 
-        return `
-            <a class="search-result"
-               href="profile.html?username=${encodeURIComponent(user.username)}">
+        if (user.avatar_url) {
+            const image = document.createElement("img");
+            image.src = user.avatar_url;
+            image.alt = "";
+            image.onerror = () => image.remove();
+            link.appendChild(image);
+        } else {
+            const initial = document.createElement("div");
+            initial.className = "result-avatar";
+            initial.textContent = getInitial(
+                user.full_name || user.username
+            );
+            link.appendChild(initial);
+        }
 
-                <img
-                    src="${escapeHTML(avatar)}"
-                    alt=""
-                    onerror="this.src='${defaultAvatar()}'"
-                >
+        const info = document.createElement("div");
+        info.className = "result-info";
 
-                <div class="search-result-info">
-                    <strong>${escapeHTML(user.full_name || user.username)}</strong>
-                    <span>@${escapeHTML(user.username)}</span>
-                </div>
+        const name = document.createElement("strong");
+        name.textContent = user.full_name || user.username;
 
-            </a>
-        `;
-    }).join("");
+        const username = document.createElement("span");
+        username.textContent = "@" + user.username;
+
+        info.append(name, username);
+        link.appendChild(info);
+
+        searchResults.appendChild(link);
+    });
 
     searchResults.style.display = "block";
 }
 
-async function searchUsers(term) {
+async function searchUsers(searchTerm) {
+    const term = searchTerm.trim().replace(/^@/, "");
 
-    const searchTerm = term.trim();
-
-    if (searchTerm.length < 2) {
+    if (term.length < 2) {
         showSearchMessage("Enter at least 2 characters.");
         return;
     }
 
     showSearchMessage("Searching members...");
 
-    const safeTerm = searchTerm
-        .replace(/[%_,().]/g, " ")
-        .trim();
+    try {
+        const [usernameResult, nameResult] = await Promise.all([
+            supabase
+                .from("profiles")
+                .select("id, username, full_name, avatar_url")
+                .ilike("username", `%${term}%`)
+                .limit(10),
 
-    if (safeTerm.length < 2) {
-        showSearchMessage("Please enter a valid name or username.");
-        return;
+            supabase
+                .from("profiles")
+                .select("id, username, full_name, avatar_url")
+                .ilike("full_name", `%${term}%`)
+                .limit(10)
+        ]);
+
+        if (usernameResult.error) throw usernameResult.error;
+        if (nameResult.error) throw nameResult.error;
+
+        const combined = [
+            ...(usernameResult.data || []),
+            ...(nameResult.data || [])
+        ];
+
+        const uniqueUsers = [
+            ...new Map(
+                combined.map(user => [user.id, user])
+            ).values()
+        ].slice(0, 10);
+
+        renderSearchResults(uniqueUsers);
+
+    } catch (error) {
+        console.error("Member search error:", error);
+        showSearchMessage(
+            "Unable to search members: " + error.message
+        );
     }
-
-    const { data: users, error } = await supabase
-        .from("profiles")
-        .select("id, username, full_name, avatar_url")
-        .or(
-            `username.ilike.%${safeTerm}%,full_name.ilike.%${safeTerm}%`
-        )
-        .limit(10);
-
-    if (error) {
-        console.error("User search error:", error);
-        showSearchMessage("Unable to search members. Please try again.");
-        return;
-    }
-
-    renderSearchResults(users || []);
 }
 
 searchForm.addEventListener("submit", async event => {
@@ -788,11 +1024,10 @@ searchForm.addEventListener("submit", async event => {
     await searchUsers(searchInput.value);
 });
 
-let searchDelay;
+let searchTimer;
 
 searchInput.addEventListener("input", () => {
-
-    clearTimeout(searchDelay);
+    clearTimeout(searchTimer);
 
     const term = searchInput.value.trim();
 
@@ -801,595 +1036,24 @@ searchInput.addEventListener("input", () => {
         return;
     }
 
-    searchDelay = setTimeout(() => {
+    searchTimer = setTimeout(() => {
         searchUsers(term);
-    }, 350);
+    }, 400);
 });
 
 document.addEventListener("click", event => {
-
-    if (!event.target.closest(".user-search")) {
+    if (!event.target.closest(".search-area")) {
         searchResults.style.display = "none";
     }
 });
 
-const params = new URLSearchParams(window.location.search);
-
-function escapeHTML(value = "") {
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    }[character]));
-}
-
-function defaultAvatar() {
-    return "https://placehold.co/300x300/ece4ff/7542d8?text=LC";
-}
-
-function formatDate(date) {
-    if (!date) return "—";
-
-    const parsed = new Date(date);
-
-    if (Number.isNaN(parsed.getTime())) return "—";
-
-    return parsed.toLocaleDateString(undefined, {
-        month: "short",
-        year: "numeric"
-    });
-}
-
-function showPageError(message) {
-    $("#loading").style.display = "none";
-    $("#profilePage").style.display = "none";
-    $("#profileError").style.display = "block";
-
-    $("#profileError").textContent = message;
-}
-
-function showStatus(message, type = "error") {
-    const element = $("#pageStatus");
-
-    element.className = "status " + type;
-    element.textContent = message;
-    element.style.display = "block";
-}
-
-function setFollowButton(text, disabled = false) {
-    const button = $("#followButton");
-
-    button.textContent = text;
-    button.disabled = disabled;
-}
-
-let currentUser = null;
-let viewedProfile = null;
-let currentFollowStatus = null;
-let isOwnProfile = false;
-
-/* =========================================
-   LOAD PROFILE
-========================================= */
-
-async function initializeProfile() {
-
-    try {
-
-        const { data: authData, error: authError } =
-            await supabase.auth.getUser();
-
-        if (authError) throw authError;
-
-        currentUser = authData?.user || null;
-
-        const requestedUsername = params.get("username");
-        const requestedId = params.get("id");
-
-        let profileQuery = supabase
-            .from("profiles")
-            .select("*");
-
-        if (requestedUsername) {
-
-            profileQuery = profileQuery.eq(
-                "username",
-                requestedUsername.toLowerCase()
-            );
-
-        } else if (requestedId) {
-
-            profileQuery = profileQuery.eq(
-                "id",
-                requestedId
-            );
-
-        } else if (currentUser) {
-
-            profileQuery = profileQuery.eq(
-                "id",
-                currentUser.id
-            );
-
-        } else {
-
-            window.location.href = "login.html";
-            return;
-        }
-
-        const { data: profile, error } =
-            await profileQuery.maybeSingle();
-
-        if (error) throw error;
-
-        if (!profile) {
-            showPageError("This profile could not be found.");
-            return;
-        }
-
-        viewedProfile = profile;
-
-        isOwnProfile =
-            !!currentUser && currentUser.id === profile.id;
-
-        renderProfile(profile);
-
-        await updateNavigation();
-
-        if (!isOwnProfile && currentUser) {
-            await loadFollowRelationship();
-        }
-
-        await loadFollowCounts();
-
-        await loadUserPosts();
-
-    } catch (error) {
-
-        console.error("Profile initialization error:", error);
-
-        showPageError(
-            "Unable to load this profile: " + error.message
-        );
-    }
-}
-
-/* =========================================
-   RENDER PROFILE INFORMATION
-========================================= */
-
-function renderProfile(profile) {
-
-    $("#loading").style.display = "none";
-    $("#profileError").style.display = "none";
-    $("#profilePage").style.display = "block";
-
-    $("#fullName").textContent =
-        profile.full_name || profile.username || "Member";
-
-    $("#username").textContent =
-        "@" + (profile.username || "member");
-
-    $("#bio").textContent =
-        profile.bio || "No bio added yet.";
-
-    $("#location").textContent =
-        profile.location ? "📍 " + profile.location : "";
-
-    $("#avatar").src =
-        profile.avatar_url || defaultAvatar();
-
-    $("#avatar").onerror = () => {
-        $("#avatar").src = defaultAvatar();
-    };
-
-    if (profile.cover_url) {
-        $("#coverPhoto").style.backgroundImage =
-            `url("${profile.cover_url}")`;
-    }
-
-    $("#joinedDate").textContent =
-        formatDate(profile.created_at);
-
-    $("#editButton").style.display =
-        isOwnProfile ? "inline-flex" : "none";
-
-    $("#followButton").style.display =
-        !isOwnProfile && currentUser ? "inline-flex" : "none";
-
-    $("#messageButton").style.display =
-        !isOwnProfile && currentUser ? "inline-flex" : "none";
-
-    if (profile.username) {
-        $("#editButton").href = "profile-edit.html";
-
-        $("#messageButton").href =
-            "messages.html?username=" +
-            encodeURIComponent(profile.username);
-    }
-
-    if (!currentUser && !isOwnProfile) {
-        $("#followButton").style.display = "inline-flex";
-        setFollowButton("Login to Follow");
-    }
-
-}
-
-/* =========================================
-   NAVIGATION AND LOGOUT
-========================================= */
-
-async function updateNavigation() {
-
-    const loginLink = $("#loginLink");
-
-    if (!currentUser) {
-        loginLink.textContent = "Login";
-        loginLink.href = "login.html";
-        return;
-    }
-
-    loginLink.textContent = "Logout";
-    loginLink.href = "#";
-
-    loginLink.onclick = async event => {
-
-        event.preventDefault();
-
-        const { error } = await supabase.auth.signOut();
-
-        if (error) {
-            showStatus(error.message);
-            return;
-        }
-
-        window.location.href = "login.html";
-    };
-}
-
-/* =========================================
-   FOLLOWER / FOLLOWING COUNTS
-========================================= */
-
-async function loadFollowCounts() {
-
-    const userId = viewedProfile.id;
-
-    const [followersResult, followingResult] =
-        await Promise.all([
-
-            supabase
-                .from("followers")
-                .select("*", { count: "exact", head: true })
-                .eq("following_id", userId)
-                .eq("status", "accepted"),
-
-            supabase
-                .from("followers")
-                .select("*", { count: "exact", head: true })
-                .eq("follower_id", userId)
-                .eq("status", "accepted")
-
-        ]);
-
-    if (followersResult.error) {
-        console.error(
-            "Follower count error:",
-            followersResult.error
-        );
-    } else {
-        $("#followerCount").textContent =
-            followersResult.count ?? 0;
-    }
-
-    if (followingResult.error) {
-        console.error(
-            "Following count error:",
-            followingResult.error
-        );
-    } else {
-        $("#followingCount").textContent =
-            followingResult.count ?? 0;
-    }
-}
-
-/* =========================================
-   CHECK FOLLOW RELATIONSHIP
-========================================= */
-
-async function loadFollowRelationship() {
-
-    if (!currentUser || isOwnProfile) return;
-
-    const { data, error } = await supabase
-        .from("followers")
-        .select("*")
-        .eq("follower_id", currentUser.id)
-        .eq("following_id", viewedProfile.id)
-        .maybeSingle();
-
-    if (error) {
-        console.error("Follow relationship error:", error);
-        showStatus(
-            "Unable to check follow status: " + error.message
-        );
-        return;
-    }
-
-    currentFollowStatus = data?.status || null;
-
-    updateFollowButton();
-}
-
-/* =========================================
-   UPDATE FOLLOW BUTTON
-========================================= */
-
-function updateFollowButton() {
-
-    if (!currentUser) {
-        setFollowButton("Login to Follow");
-        return;
-    }
-
-    if (currentFollowStatus === "accepted") {
-        setFollowButton("Following");
-        $("#followButton").className =
-            "btn btn-secondary";
-        return;
-    }
-
-    if (currentFollowStatus === "pending") {
-        setFollowButton("Request Sent");
-        $("#followButton").className =
-            "btn btn-secondary";
-        return;
-    }
-
-    setFollowButton("Follow");
-    $("#followButton").className =
-        "btn btn-primary";
-}
-
-/* =========================================
-   FOLLOW / UNFOLLOW
-========================================= */
-
-$("#followButton").addEventListener("click", async () => {
-
-    if (!currentUser) {
-        window.location.href = "login.html";
-        return;
-    }
-
-    if (!viewedProfile || isOwnProfile) return;
-
-    const button = $("#followButton");
-
-    button.disabled = true;
-
-    try {
-
-        /* UNFOLLOW */
-
-        if (
-            currentFollowStatus === "accepted" ||
-            currentFollowStatus === "pending"
-        ) {
-
-            const { error } = await supabase
-                .from("followers")
-                .delete()
-                .eq("follower_id", currentUser.id)
-                .eq("following_id", viewedProfile.id);
-
-            if (error) throw error;
-
-            currentFollowStatus = null;
-
-            showStatus(
-                "You have unfollowed this member.",
-                "success"
-            );
-
-        } else {
-
-            /* FOLLOW OR SEND REQUEST */
-
-            const status = viewedProfile.is_private
-                ? "pending"
-                : "accepted";
-
-            const { error } = await supabase
-                .from("followers")
-                .insert({
-                    follower_id: currentUser.id,
-                    following_id: viewedProfile.id,
-                    status: status
-                });
-
-            if (error) throw error;
-
-            currentFollowStatus = status;
-
-            showStatus(
-                status === "pending"
-                    ? "Your follow request has been sent."
-                    : "You are now following this member.",
-                "success"
-            );
-        }
-
-        updateFollowButton();
-
-        await loadFollowCounts();
-
-        await loadUserPosts();
-
-    } catch (error) {
-
-        console.error("Follow action error:", error);
-
-        showStatus(
-            "Unable to update follow status: " + error.message
-        );
-
-    } finally {
-
-        button.disabled = false;
-    }
-});
-
-/* =========================================
-   LOAD USER POSTS
-========================================= */
-
-async function loadUserPosts() {
-
-    $("#postsGrid").innerHTML = "";
-    $("#noPosts").style.display = "none";
-    $("#privatePosts").style.display = "none";
-
-    const isAcceptedFollower =
-        currentFollowStatus === "accepted";
-
-    const canViewPrivatePosts =
-        isOwnProfile || isAcceptedFollower;
-
-    if (
-        !isOwnProfile &&
-        viewedProfile.is_private &&
-        !canViewPrivatePosts
-    ) {
-
-        $("#privatePosts").style.display = "block";
-        $("#postCount").textContent = "—";
-        return;
-    }
-
-    let query = supabase
-        .from("posts")
-        .select(`
-            id,
-            user_id,
-            content,
-            media_url,
-            media_type,
-            privacy,
-            created_at
-        `)
-        .eq("user_id", viewedProfile.id)
-        .order("created_at", { ascending: false });
-
-    if (!isOwnProfile && !viewedProfile.is_private) {
-        query = query.eq("privacy", "public");
-    }
-
-    const { data: posts, error } = await query;
-
-    if (error) {
-
-        console.error("Posts loading error:", error);
-
-        $("#postsGrid").innerHTML =
-            "<p>Unable to load posts. Please try again.</p>";
-
-        return;
-    }
-
-    const allPosts = posts || [];
-
-    $("#postCount").textContent = allPosts.length;
-
-    if (allPosts.length === 0) {
-        $("#noPosts").style.display = "block";
-        return;
-    }
-
-    $("#noPosts").style.display = "none";
-
-    $("#postsGrid").innerHTML = allPosts.map(post => {
-
-        let media = "";
-
-        if (post.media_url) {
-
-            if (post.media_type === "video") {
-
-                media = `
-                    <video
-                        class="post-video"
-                        src="${escapeHTML(post.media_url)}"
-                        controls
-                        preload="metadata"
-                    ></video>
-                `;
-
-            } else {
-
-                media = `
-                    <img
-                        class="post-media"
-                        src="${escapeHTML(post.media_url)}"
-                        alt="Post media"
-                        loading="lazy"
-                    >
-                `;
-            }
-        }
-
-        return `
-            <article class="post">
-
-                ${media}
-
-                <div class="post-content">
-
-                    ${escapeHTML(post.content || "")}
-
-                    <div class="post-date">
-                        ${formatDate(post.created_at)}
-                    </div>
-
-                </div>
-
-            </article>
-        `;
-
-    }).join("");
-}
-
-/* =========================================
-   FOLLOWER / FOLLOWING BUTTONS
-========================================= */
-
-$("#followersButton").addEventListener("click", () => {
-
-    showStatus(
-        "Follower totals are displayed here. A dedicated followers list can be added next.",
-        "success"
-    );
-
-});
-
-$("#followingButton").addEventListener("click", () => {
-
-    showStatus(
-        "Following totals are displayed here. A dedicated following list can be added next.",
-        "success"
-    );
-
-});
-
-/* =========================================
-   START
-========================================= */
-
-initializeProfile();
-
+/* =====================================================
+   START PAGE
+===================================================== */
+
+loadProfile();
 </script>
 
 </body>
 </html>
+```
