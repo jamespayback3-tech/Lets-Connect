@@ -695,7 +695,123 @@ const supabase = createClient(
    HELPERS
 ========================================= */
 
-const $ = selector => document.querySelector(selector);
+/* =========================================
+   SEARCH USERS
+========================================= */
+
+const searchForm = $("#userSearchForm");
+const searchInput = $("#userSearchInput");
+const searchResults = $("#userSearchResults");
+
+function showSearchMessage(message) {
+    searchResults.innerHTML = `
+        <div class="search-empty">
+            ${escapeHTML(message)}
+        </div>
+    `;
+
+    searchResults.style.display = "block";
+}
+
+function renderSearchResults(users) {
+
+    if (!users.length) {
+        showSearchMessage("No members found.");
+        return;
+    }
+
+    searchResults.innerHTML = users.map(user => {
+
+        const avatar = user.avatar_url || defaultAvatar();
+
+        return `
+            <a class="search-result"
+               href="profile.html?username=${encodeURIComponent(user.username)}">
+
+                <img
+                    src="${escapeHTML(avatar)}"
+                    alt=""
+                    onerror="this.src='${defaultAvatar()}'"
+                >
+
+                <div class="search-result-info">
+                    <strong>${escapeHTML(user.full_name || user.username)}</strong>
+                    <span>@${escapeHTML(user.username)}</span>
+                </div>
+
+            </a>
+        `;
+    }).join("");
+
+    searchResults.style.display = "block";
+}
+
+async function searchUsers(term) {
+
+    const searchTerm = term.trim();
+
+    if (searchTerm.length < 2) {
+        showSearchMessage("Enter at least 2 characters.");
+        return;
+    }
+
+    showSearchMessage("Searching members...");
+
+    const safeTerm = searchTerm
+        .replace(/[%_,().]/g, " ")
+        .trim();
+
+    if (safeTerm.length < 2) {
+        showSearchMessage("Please enter a valid name or username.");
+        return;
+    }
+
+    const { data: users, error } = await supabase
+        .from("profiles")
+        .select("id, username, full_name, avatar_url")
+        .or(
+            `username.ilike.%${safeTerm}%,full_name.ilike.%${safeTerm}%`
+        )
+        .limit(10);
+
+    if (error) {
+        console.error("User search error:", error);
+        showSearchMessage("Unable to search members. Please try again.");
+        return;
+    }
+
+    renderSearchResults(users || []);
+}
+
+searchForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    await searchUsers(searchInput.value);
+});
+
+let searchDelay;
+
+searchInput.addEventListener("input", () => {
+
+    clearTimeout(searchDelay);
+
+    const term = searchInput.value.trim();
+
+    if (term.length < 2) {
+        searchResults.style.display = "none";
+        return;
+    }
+
+    searchDelay = setTimeout(() => {
+        searchUsers(term);
+    }, 350);
+});
+
+document.addEventListener("click", event => {
+
+    if (!event.target.closest(".user-search")) {
+        searchResults.style.display = "none";
+    }
+});
 
 const params = new URLSearchParams(window.location.search);
 
