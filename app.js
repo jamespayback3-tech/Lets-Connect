@@ -1,3 +1,4 @@
+
 /* =========================================================
    LET'S CONNECT — app.js
    Supabase Social Media Application
@@ -76,6 +77,18 @@ function getUsername() {
 
 function getProfileURL(username) {
     return `profile.html?username=${encodeURIComponent(username)}`;
+}
+
+function getOwnProfileURL() {
+    if (currentProfile?.username) {
+        return getProfileURL(currentProfile.username);
+    }
+
+    if (currentUser?.id) {
+        return `profile.html?id=${encodeURIComponent(currentUser.id)}`;
+    }
+
+    return "login.html";
 }
 
 function formatDate(date) {
@@ -157,7 +170,97 @@ async function uploadFile(bucket, file, folder, maxSizeMB = 5) {
 }
 
 /* =========================================================
-   PROFILE NAVIGATION
+   MY PROFILE NAVIGATION
+   ========================================================= */
+
+async function openMyProfile(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    if (!currentUser) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    try {
+        // Use the already loaded profile when available.
+        if (currentProfile?.username) {
+            window.location.href =
+                getProfileURL(currentProfile.username);
+            return;
+        }
+
+        // Otherwise retrieve the current user's profile.
+        const { data: profile, error } = await supabase
+            .from("profiles")
+            .select("username")
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Profile navigation error:", error);
+            showMessage("Unable to open your profile: " + error.message);
+            return;
+        }
+
+        if (profile?.username) {
+            currentProfile = {
+                ...currentProfile,
+                ...profile
+            };
+
+            window.location.href =
+                getProfileURL(profile.username);
+        } else {
+            window.location.href =
+                `profile.html?id=${encodeURIComponent(currentUser.id)}`;
+        }
+
+    } catch (error) {
+        console.error("Could not open profile:", error);
+        showMessage("Something went wrong while opening your profile.");
+    }
+}
+
+function bindMyProfileNavigation() {
+    const selectors = [
+        "#myProfileLink",
+        "#headerProfileButton",
+        "#mobileProfileButton",
+        "#sidebarProfileLink",
+        "#sidebarMyProfileLink",
+        "#lcBottomProfileLink"
+    ];
+
+    selectors.forEach(selector => {
+        const element = $(selector);
+
+        if (!element || element.dataset.lcProfileBound === "true") {
+            return;
+        }
+
+        element.dataset.lcProfileBound = "true";
+
+        if ("href" in element) {
+            element.href = getOwnProfileURL();
+        }
+
+        element.addEventListener("click", openMyProfile);
+    });
+
+    // Also support profile buttons created by the HTML.
+    $$(".view-profile-btn").forEach(element => {
+        if (element.dataset.lcProfileBound === "true") return;
+
+        element.dataset.lcProfileBound = "true";
+        element.addEventListener("click", openMyProfile);
+    });
+}
+
+/* =========================================================
+   PROFILE NAVIGATION DISPLAY
    ========================================================= */
 
 function setProfileNavigation(profile = null) {
@@ -171,20 +274,7 @@ function setProfileNavigation(profile = null) {
         profile?.avatar_url || DEFAULT_PROFILE_AVATAR;
 
     const profileURL =
-        isLoggedIn && username
-            ? getProfileURL(username)
-            : "login.html";
-
-    /*
-       Current HTML IDs:
-       sidebarAvatar
-       sidebarUsername
-       sidebarHandle
-       headerProfileButton
-       myProfileLink
-       loginLink
-       registerLink
-    */
+        isLoggedIn ? getOwnProfileURL() : "login.html";
 
     const sidebarAvatar = firstElement(
         "#sidebarAvatar",
@@ -259,11 +349,11 @@ function setProfileNavigation(profile = null) {
         "#mobileProfileButton"
     );
 
-    const mobileAvatar = $("#lcBottomProfileAvatar");
-
     if (mobileLink && "href" in mobileLink) {
         mobileLink.href = profileURL;
     }
+
+    const mobileAvatar = $("#lcBottomProfileAvatar");
 
     if (mobileAvatar) {
         mobileAvatar.src = avatarURL;
@@ -307,21 +397,8 @@ function setProfileNavigation(profile = null) {
         }
     });
 
-    $$(".view-profile-btn").forEach(button => {
-        button.onclick = event => {
-            event.preventDefault();
-
-            if (!currentUser) {
-                window.location.href = "login.html";
-                return;
-            }
-
-            if (currentProfile?.username) {
-                window.location.href =
-                    getProfileURL(currentProfile.username);
-            }
-        };
-    });
+    // Bind navigation after profile information has been updated.
+    bindMyProfileNavigation();
 }
 
 /* =========================================================
@@ -575,6 +652,23 @@ async function getProfileByUsername(username) {
 
     if (error) {
         console.error("Profile lookup error:", error);
+        return null;
+    }
+
+    return data;
+}
+
+async function getProfileById(userId) {
+    if (!userId) return null;
+
+    const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Profile ID lookup error:", error);
         return null;
     }
 
@@ -887,11 +981,16 @@ async function initializeProfilePage() {
 
     const params = new URLSearchParams(window.location.search);
     const requestedUsername = params.get("username");
+    const requestedId = params.get("id");
 
-    if (!requestedUsername && currentProfile?.username) {
-        viewingProfile = currentProfile;
-    } else if (requestedUsername) {
+    if (requestedUsername) {
         viewingProfile = await getProfileByUsername(requestedUsername);
+    } else if (requestedId) {
+        viewingProfile = await getProfileById(requestedId);
+    } else if (currentProfile) {
+        viewingProfile = currentProfile;
+    } else if (currentUser) {
+        viewingProfile = await getProfileById(currentUser.id);
     } else {
         container.innerHTML = `
             <p>Please log in to view your profile.</p>
@@ -2084,10 +2183,14 @@ async function createStory(file, caption = "") {
 function bindStoryCreateTriggers() {
     $$(".create-story, [data-create-story], #addStoryBtn, #createStoryButton")
         .forEach(element => {
-            element.onclick = event => {
+            if (element.dataset.lcStoryBound === "true") return;
+
+            element.dataset.lcStoryBound = "true";
+
+            element.addEventListener("click", event => {
                 event.preventDefault();
                 openStoryComposer();
-            };
+            });
         });
 }
 
@@ -2527,16 +2630,24 @@ async function handleCreatePostSubmit(event) {
    ========================================================= */
 
 function bindApplicationEvents() {
-    /* Logout — supports current and older HTML IDs. */
+    /* Logout */
 
     $$("#logoutButton, #logoutBtn, .logout-btn").forEach(button => {
+        if (button.dataset.lcLogoutBound === "true") return;
+
+        button.dataset.lcLogoutBound = "true";
+
         button.addEventListener("click", event => {
             event.preventDefault();
             logoutUser();
         });
     });
 
-    /* Create post form. */
+    /* Profile navigation */
+
+    bindMyProfileNavigation();
+
+    /* Create post form */
 
     const postForm = $("#createPostForm");
 
@@ -2545,30 +2656,33 @@ function bindApplicationEvents() {
         postForm.addEventListener("submit", handleCreatePostSubmit);
     }
 
-    /* Publish button may be outside the form. */
+    /* Publish button */
 
     const publishButton = $("#publishPostButton");
 
     if (publishButton && !publishButton.dataset.lcBound) {
         publishButton.dataset.lcBound = "true";
 
-        publishButton.addEventListener("click", event => {
-            if (postForm) {
+        // A submit button inside the form is handled by the form.
+        if (!postForm || !postForm.contains(publishButton)) {
+            publishButton.addEventListener("click", event => {
                 event.preventDefault();
 
-                if (typeof postForm.requestSubmit === "function") {
-                    postForm.requestSubmit();
-                } else {
-                    handleCreatePostSubmit({
-                        preventDefault() {},
-                        currentTarget: postForm
-                    });
+                if (postForm) {
+                    if (typeof postForm.requestSubmit === "function") {
+                        postForm.requestSubmit();
+                    } else {
+                        handleCreatePostSubmit({
+                            preventDefault() {},
+                            currentTarget: postForm
+                        });
+                    }
                 }
-            }
-        });
+            });
+        }
     }
 
-    /* Story upload input — current HTML ID is storyFileInput. */
+    /* Story upload input */
 
     const storyInput = firstElement(
         "#storyFileInput",
@@ -2587,20 +2701,9 @@ function bindApplicationEvents() {
         });
     }
 
-    /* Story create buttons. */
-
     bindStoryCreateTriggers();
 
-    const createStoryButton = $("#createStoryButton");
-
-    if (createStoryButton) {
-        createStoryButton.addEventListener("click", event => {
-            event.preventDefault();
-            openStoryComposer();
-        });
-    }
-
-    /* Profile photo upload — existing and current HTML IDs. */
+    /* Profile photo upload */
 
     const avatarInput = firstElement(
         "#editAvatarInput",
@@ -2619,7 +2722,7 @@ function bindApplicationEvents() {
         });
     }
 
-    /* Cover photo upload. */
+    /* Cover photo upload */
 
     const coverInput = firstElement(
         "#editCoverInput",
@@ -2638,7 +2741,7 @@ function bindApplicationEvents() {
         });
     }
 
-    /* Existing edit profile form. */
+    /* Existing edit profile form */
 
     const profileForm = $("#editProfileForm");
 
@@ -2676,39 +2779,38 @@ function bindApplicationEvents() {
             }
         });
     }
-
-    /* Profile navigation buttons. */
-
-    $$(".view-profile-btn").forEach(button => {
-        button.addEventListener("click", event => {
-            event.preventDefault();
-
-            if (!currentUser) {
-                window.location.href = "login.html";
-                return;
-            }
-
-            if (currentProfile?.username) {
-                window.location.href =
-                    getProfileURL(currentProfile.username);
-            }
-        });
-    });
 }
 
 /* =========================================================
    APPLICATION STARTUP
    ========================================================= */
 
-document.addEventListener("DOMContentLoaded", async () => {
+let applicationStarted = false;
+
+async function startApplication() {
+    if (applicationStarted) return;
+
+    applicationStarted = true;
+
     bindApplicationEvents();
 
     await initializeAuth();
 
-    bindStoryCreateTriggers();
+    // Rebind after authentication has loaded profile details.
+    bindMyProfileNavigation();
 
     console.log("LET'S CONNECT application initialized.");
-});
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        startApplication,
+        { once: true }
+    );
+} else {
+    startApplication();
+}
 
 /* =========================================================
    GLOBAL FUNCTIONS
@@ -2752,5 +2854,9 @@ window.openEditProfileModal = openEditProfileModal;
 window.toggleAccountPrivacy = toggleAccountPrivacy;
 
 window.getProfileByUsername = getProfileByUsername;
+window.getProfileById = getProfileById;
+
+window.openMyProfile = openMyProfile;
 
 console.log("LET'S CONNECT app.js loaded.");
+
