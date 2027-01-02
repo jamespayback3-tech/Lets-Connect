@@ -1,4 +1,3 @@
-
 /* =========================================================
    LET'S CONNECT — app.js
    Supabase Social Media Application
@@ -41,7 +40,6 @@ const DEFAULT_COVER =
     "https://placehold.co/1200x350/7542d8/ffffff?text=LET%27S+CONNECT";
 
 const $ = selector => document.querySelector(selector);
-
 const $$ = selector => [...document.querySelectorAll(selector)];
 
 /* =========================================================
@@ -81,7 +79,13 @@ function getProfileURL(username) {
 }
 
 function formatDate(date) {
-    return new Date(date).toLocaleString();
+    if (!date) return "";
+
+    const parsed = new Date(date);
+
+    return Number.isNaN(parsed.getTime())
+        ? ""
+        : parsed.toLocaleString();
 }
 
 function isImage(file) {
@@ -90,6 +94,32 @@ function isImage(file) {
 
 function isVideo(file) {
     return file?.type?.startsWith("video/");
+}
+
+function firstElement(...selectors) {
+    for (const selector of selectors) {
+        const element = $(selector);
+        if (element) return element;
+    }
+
+    return null;
+}
+
+function setImage(element, url, alt = "") {
+    if (!element) return;
+
+    if (element.tagName === "IMG") {
+        element.src = url;
+        element.alt = alt;
+        return;
+    }
+
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = alt;
+    image.className = "current-avatar";
+
+    element.replaceChildren(image);
 }
 
 async function uploadFile(bucket, file, folder, maxSizeMB = 5) {
@@ -124,6 +154,174 @@ async function uploadFile(bucket, file, folder, maxSizeMB = 5) {
         .getPublicUrl(path);
 
     return data.publicUrl;
+}
+
+/* =========================================================
+   PROFILE NAVIGATION
+   ========================================================= */
+
+function setProfileNavigation(profile = null) {
+    const isLoggedIn = Boolean(currentUser);
+
+    const username = profile?.username || "";
+    const fullName =
+        profile?.full_name || username || "Member";
+
+    const avatarURL =
+        profile?.avatar_url || DEFAULT_PROFILE_AVATAR;
+
+    const profileURL =
+        isLoggedIn && username
+            ? getProfileURL(username)
+            : "login.html";
+
+    /*
+       Current HTML IDs:
+       sidebarAvatar
+       sidebarUsername
+       sidebarHandle
+       headerProfileButton
+       myProfileLink
+       loginLink
+       registerLink
+    */
+
+    const sidebarAvatar = firstElement(
+        "#sidebarAvatar",
+        "#sidebarProfileAvatar"
+    );
+
+    const sidebarUsername = firstElement(
+        "#sidebarUsername",
+        "#sidebarProfileName"
+    );
+
+    const sidebarHandle = firstElement(
+        "#sidebarHandle",
+        "#sidebarProfileUsername"
+    );
+
+    setImage(sidebarAvatar, avatarURL, fullName);
+
+    if (sidebarUsername) {
+        sidebarUsername.textContent =
+            isLoggedIn ? fullName : "Welcome";
+    }
+
+    if (sidebarHandle) {
+        sidebarHandle.textContent =
+            isLoggedIn && username
+                ? `@${username}`
+                : "Log in to continue";
+    }
+
+    const headerProfileButton = firstElement(
+        "#headerProfileButton",
+        "#navProfileLink"
+    );
+
+    if (headerProfileButton) {
+        if ("href" in headerProfileButton) {
+            headerProfileButton.href = profileURL;
+        }
+
+        headerProfileButton.title = isLoggedIn
+            ? `View @${username} profile`
+            : "Log in to view your profile";
+    }
+
+    const headerAvatar = $("#navProfileAvatar");
+
+    if (headerAvatar) {
+        headerAvatar.src = avatarURL;
+        headerAvatar.alt = fullName;
+    }
+
+    const headerUsername = $("#navProfileUsername");
+
+    if (headerUsername) {
+        headerUsername.textContent =
+            isLoggedIn ? `@${username}` : "Profile";
+    }
+
+    const sidebarLink = firstElement(
+        "#sidebarProfileLink",
+        "#myProfileLink",
+        "#sidebarMyProfileLink"
+    );
+
+    if (sidebarLink && "href" in sidebarLink) {
+        sidebarLink.href = profileURL;
+    }
+
+    const mobileLink = firstElement(
+        "#lcBottomProfileLink",
+        "#mobileProfileButton"
+    );
+
+    const mobileAvatar = $("#lcBottomProfileAvatar");
+
+    if (mobileLink && "href" in mobileLink) {
+        mobileLink.href = profileURL;
+    }
+
+    if (mobileAvatar) {
+        mobileAvatar.src = avatarURL;
+        mobileAvatar.alt = fullName;
+    }
+
+    const loginLink = $("#loginLink");
+    const registerLink = $("#registerLink");
+
+    if (loginLink) {
+        loginLink.style.display = isLoggedIn ? "none" : "";
+    }
+
+    if (registerLink) {
+        registerLink.style.display = isLoggedIn ? "none" : "";
+    }
+
+    const headerLoginButton = $("#headerLoginButton");
+    const headerSignupButton = $("#headerSignupButton");
+
+    if (headerLoginButton) {
+        headerLoginButton.style.display = isLoggedIn ? "none" : "";
+    }
+
+    if (headerSignupButton) {
+        headerSignupButton.style.display = isLoggedIn ? "none" : "";
+    }
+
+    $$(".current-username").forEach(element => {
+        element.textContent = isLoggedIn ? `@${username}` : "";
+    });
+
+    $$(".current-fullname").forEach(element => {
+        element.textContent = isLoggedIn ? fullName : "Welcome";
+    });
+
+    $$(".current-avatar").forEach(element => {
+        if (element.tagName === "IMG") {
+            element.src = avatarURL;
+            element.alt = fullName;
+        }
+    });
+
+    $$(".view-profile-btn").forEach(button => {
+        button.onclick = event => {
+            event.preventDefault();
+
+            if (!currentUser) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (currentProfile?.username) {
+                window.location.href =
+                    getProfileURL(currentProfile.username);
+            }
+        };
+    });
 }
 
 /* =========================================================
@@ -184,116 +382,11 @@ async function logoutUser() {
 
     currentUser = null;
     currentProfile = null;
+    viewingProfile = null;
+
+    setProfileNavigation(null);
 
     window.location.href = "login.html";
-}
-
-/* =========================================================
-   PROFILE NAVIGATION
-   ========================================================= */
-
-function setProfileNavigation(profile = null) {
-    const isLoggedIn = !!currentUser;
-
-    const username = profile?.username || "";
-    const fullName =
-        profile?.full_name || username || "Member";
-
-    const avatarURL =
-        profile?.avatar_url || DEFAULT_PROFILE_AVATAR;
-
-    const profileURL = isLoggedIn && username
-        ? getProfileURL(username)
-        : "login.html";
-
-    const headerLink = $("#navProfileLink");
-    const headerAvatar = $("#navProfileAvatar");
-    const headerUsername = $("#navProfileUsername");
-
-    if (headerLink) {
-        headerLink.href = profileURL;
-        headerLink.title = isLoggedIn
-            ? `View @${username} profile`
-            : "Log in to view your profile";
-    }
-
-    if (headerAvatar) {
-        headerAvatar.src = avatarURL;
-        headerAvatar.alt = "My profile photo";
-    }
-
-    if (headerUsername) {
-        headerUsername.textContent =
-            isLoggedIn && username ? `@${username}` : "Profile";
-    }
-
-    const sidebarLink = $("#sidebarProfileLink");
-    const sidebarAvatar = $("#sidebarProfileAvatar");
-
-    if (sidebarLink) sidebarLink.href = profileURL;
-
-    if (sidebarAvatar) {
-        const img = document.createElement("img");
-
-        img.src = avatarURL;
-        img.alt = "My profile photo";
-        img.className = "current-avatar";
-
-        sidebarAvatar.replaceChildren(img);
-    }
-
-    const sidebarName = $("#sidebarProfileName");
-    const sidebarUsername = $("#sidebarProfileUsername");
-
-    if (sidebarName) {
-        sidebarName.textContent = isLoggedIn ? fullName : "Welcome";
-    }
-
-    if (sidebarUsername) {
-        sidebarUsername.textContent =
-            isLoggedIn && username
-                ? `@${username}`
-                : "Log in to continue";
-    }
-
-    const myProfileLink = $("#sidebarMyProfileLink");
-
-    if (myProfileLink) myProfileLink.href = profileURL;
-
-    const mobileLink = $("#lcBottomProfileLink");
-    const mobileAvatar = $("#lcBottomProfileAvatar");
-
-    if (mobileLink) mobileLink.href = profileURL;
-
-    if (mobileAvatar) {
-        mobileAvatar.src = avatarURL;
-        mobileAvatar.alt = "My profile photo";
-    }
-
-    const loginButton = $("#headerLoginButton");
-    const signupButton = $("#headerSignupButton");
-
-    if (loginButton) {
-        loginButton.style.display = isLoggedIn ? "none" : "";
-    }
-
-    if (signupButton) {
-        signupButton.style.display = isLoggedIn ? "none" : "";
-    }
-
-    $$(".view-profile-btn").forEach(button => {
-        button.onclick = () => {
-            if (!currentUser) {
-                window.location.href = "login.html";
-                return;
-            }
-
-            if (currentProfile?.username) {
-                window.location.href =
-                    getProfileURL(currentProfile.username);
-            }
-        };
-    });
 }
 
 /* =========================================================
@@ -318,24 +411,26 @@ async function loadProfile() {
         return;
     }
 
+    if (!data) {
+        console.warn(
+            "No profile row found for authenticated user:",
+            currentUser.id
+        );
+
+        currentProfile = null;
+        setProfileNavigation(null);
+        return;
+    }
+
     currentProfile = data;
 
+    console.log("LET'S CONNECT profile loaded:", {
+        username: data.username,
+        full_name: data.full_name,
+        avatar_url: data.avatar_url
+    });
+
     setProfileNavigation(data);
-
-    if (!data) return;
-
-    $$(".current-username").forEach(el => {
-        el.textContent = "@" + (data.username || "");
-    });
-
-    $$(".current-fullname").forEach(el => {
-        el.textContent =
-            data.full_name || data.username || "Member";
-    });
-
-    $$(".current-avatar").forEach(el => {
-        el.src = data.avatar_url || DEFAULT_PROFILE_AVATAR;
-    });
 }
 
 /* =========================================================
@@ -350,7 +445,9 @@ async function updateProfile(fields = {}) {
     };
 
     if (fields.username !== undefined) {
-        const username = fields.username.trim().toLowerCase();
+        const username = String(fields.username || "")
+            .trim()
+            .toLowerCase();
 
         if (!/^[a-z0-9._]{3,30}$/.test(username)) {
             showMessage(
@@ -363,15 +460,15 @@ async function updateProfile(fields = {}) {
     }
 
     if (fields.full_name !== undefined) {
-        updateData.full_name = fields.full_name.trim();
+        updateData.full_name = String(fields.full_name || "").trim();
     }
 
     if (fields.bio !== undefined) {
-        updateData.bio = fields.bio.trim();
+        updateData.bio = String(fields.bio || "").trim();
     }
 
     if (fields.location !== undefined) {
-        updateData.location = fields.location.trim();
+        updateData.location = String(fields.location || "").trim();
     }
 
     if (fields.avatar_url !== undefined) {
@@ -406,7 +503,6 @@ async function updateProfile(fields = {}) {
     }
 
     currentProfile = data;
-
     setProfileNavigation(data);
 
     showMessage("Profile updated successfully!");
@@ -417,7 +513,7 @@ async function updateProfile(fields = {}) {
 }
 
 /* =========================================================
-   PROFILE PHOTO UPLOAD
+   PROFILE PHOTO AND COVER UPLOADS
    ========================================================= */
 
 async function uploadProfilePhoto(file) {
@@ -436,17 +532,11 @@ async function uploadProfilePhoto(file) {
             5
         );
 
-        await updateProfile({
-            avatar_url: url
-        });
+        await updateProfile({ avatar_url: url });
     } catch (error) {
         showMessage("Profile photo upload failed: " + error.message);
     }
 }
-
-/* =========================================================
-   COVER PHOTO UPLOAD
-   ========================================================= */
 
 async function uploadCoverPhoto(file) {
     if (!requireLogin() || !file) return;
@@ -464,9 +554,7 @@ async function uploadCoverPhoto(file) {
             5
         );
 
-        await updateProfile({
-            cover_url: url
-        });
+        await updateProfile({ cover_url: url });
     } catch (error) {
         showMessage("Cover photo upload failed: " + error.message);
     }
@@ -617,14 +705,12 @@ async function toggleFollow(userId) {
     const relationship = await getFollowRelationship(userId);
 
     if (relationship) {
-        if (relationship.status === "pending") {
-            if (confirm("Cancel your follow request?")) {
-                await unfollowUser(userId);
-            }
-        } else {
-            if (confirm("Unfollow this user?")) {
-                await unfollowUser(userId);
-            }
+        const message = relationship.status === "pending"
+            ? "Cancel your follow request?"
+            : "Unfollow this user?";
+
+        if (confirm(message)) {
+            await unfollowUser(userId);
         }
 
         return;
@@ -660,7 +746,6 @@ async function loadFollowRequests() {
 
     if (error) {
         console.error("Follow requests error:", error);
-        showMessage("Unable to load follow requests: " + error.message);
         return [];
     }
 
@@ -685,7 +770,6 @@ async function approveFollowRequest(requestId) {
     showMessage("Follow request approved.");
 
     await initializeProfilePage();
-    await displayFollowRequests();
 }
 
 async function rejectFollowRequest(requestId) {
@@ -742,11 +826,13 @@ async function displayFollowRequests() {
                     </small>
                 </div>
 
-                <button data-approve-request="${escapeHTML(request.id)}">
+                <button type="button"
+                    data-approve-request="${escapeHTML(request.id)}">
                     Accept
                 </button>
 
-                <button data-reject-request="${escapeHTML(request.id)}">
+                <button type="button"
+                    data-reject-request="${escapeHTML(request.id)}">
                     Decline
                 </button>
             </div>
@@ -773,7 +859,7 @@ function ensureProfilePage() {
 
     if (container) return container;
 
-    const existing = $("#profilePage");
+    const existing = $("#profilePageContent") || $("#profilePage");
 
     if (existing) {
         existing.id = "lcProfilePage";
@@ -800,7 +886,6 @@ async function initializeProfilePage() {
     if (!container) return;
 
     const params = new URLSearchParams(window.location.search);
-
     const requestedUsername = params.get("username");
 
     if (!requestedUsername && currentProfile?.username) {
@@ -824,15 +909,13 @@ async function initializeProfilePage() {
         return;
     }
 
-    const isOwner =
-        currentUser?.id === viewingProfile.id;
+    const isOwner = currentUser?.id === viewingProfile.id;
 
     const relationship = isOwner
         ? null
         : await getFollowRelationship(viewingProfile.id);
 
     const counts = await getFollowCounts(viewingProfile.id);
-
     const postCount = await getUserPostCount(viewingProfile.id);
 
     const isPrivate = Boolean(viewingProfile.is_private);
@@ -893,14 +976,6 @@ function renderProfilePage({
         followText = "Requested";
     }
 
-    const messageButton = isOwner
-        ? ""
-        : `
-            <button type="button" id="lcMessageProfile">
-                Message
-            </button>
-        `;
-
     const ownerButtons = isOwner
         ? `
             <button type="button" id="lcEditProfile">
@@ -908,19 +983,21 @@ function renderProfilePage({
             </button>
 
             <button type="button" id="lcPrivacyToggle">
-                ${profile.is_private ? "Make Account Public" : "Make Account Private"}
+                ${profile.is_private
+                    ? "Make Account Public"
+                    : "Make Account Private"}
             </button>
         `
         : `
-            <button
-                type="button"
+            <button type="button"
                 id="lcFollowProfile"
-                data-user-id="${escapeHTML(profile.id)}"
-            >
+                data-user-id="${escapeHTML(profile.id)}">
                 ${followText}
             </button>
 
-            ${messageButton}
+            <button type="button" id="lcMessageProfile">
+                Message
+            </button>
         `;
 
     container.innerHTML = `
@@ -951,15 +1028,12 @@ function renderProfilePage({
                                 padding:9px 14px;
                                 border-radius:9px;
                                 cursor:pointer;
-                            ">
-                                Change Cover
-                            </label>
-                            <input
-                                type="file"
+                            ">Change Cover</label>
+
+                            <input type="file"
                                 id="lcCoverInput"
                                 accept="image/*"
-                                hidden
-                            >
+                                hidden>
                         `
                         : ""
                 }
@@ -1007,12 +1081,10 @@ function renderProfilePage({
                                         cursor:pointer;
                                     ">+</label>
 
-                                    <input
-                                        type="file"
+                                    <input type="file"
                                         id="lcAvatarInput"
                                         accept="image/*"
-                                        hidden
-                                    >
+                                        hidden>
                                 `
                                 : ""
                         }
@@ -1030,7 +1102,6 @@ function renderProfilePage({
                 </div>
 
                 <div style="margin-top:12px;">
-
                     <h2 style="margin:0;">
                         ${escapeHTML(profile.full_name || username)}
                     </h2>
@@ -1041,7 +1112,7 @@ function renderProfilePage({
 
                     ${
                         profile.is_private
-                            ? `<small>🔒 Private account</small>`
+                            ? "<small>🔒 Private account</small>"
                             : ""
                     }
 
@@ -1054,7 +1125,6 @@ function renderProfilePage({
                             ? `<p>📍 ${escapeHTML(profile.location)}</p>`
                             : ""
                     }
-
                 </div>
 
                 <div style="
@@ -1066,22 +1136,9 @@ function renderProfilePage({
                     border-top:1px solid #eee;
                     border-bottom:1px solid #eee;
                 ">
-
-                    <div>
-                        <strong>${postCount}</strong>
-                        <span>Posts</span>
-                    </div>
-
-                    <div>
-                        <strong>${counts.followers}</strong>
-                        <span>Followers</span>
-                    </div>
-
-                    <div>
-                        <strong>${counts.following}</strong>
-                        <span>Following</span>
-                    </div>
-
+                    <div><strong>${postCount}</strong> <span>Posts</span></div>
+                    <div><strong>${counts.followers}</strong> <span>Followers</span></div>
+                    <div><strong>${counts.following}</strong> <span>Following</span></div>
                 </div>
 
                 <nav style="
@@ -1090,46 +1147,37 @@ function renderProfilePage({
                     border-bottom:1px solid #eee;
                     padding-bottom:12px;
                 ">
-
-                    <button data-profile-tab="posts">Posts</button>
-                    <button data-profile-tab="photos">Photos</button>
-                    <button data-profile-tab="videos">Videos</button>
-
+                    <button type="button" data-profile-tab="posts">Posts</button>
+                    <button type="button" data-profile-tab="photos">Photos</button>
+                    <button type="button" data-profile-tab="videos">Videos</button>
                 </nav>
 
-                <div id="lcProfilePosts"
-                    style="
-                        display:grid;
-                        grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-                        gap:15px;
-                        padding-top:20px;
-                    ">
-                    Loading posts...
-                </div>
+                <div id="lcProfilePosts" style="
+                    display:grid;
+                    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+                    gap:15px;
+                    padding-top:20px;
+                ">Loading posts...</div>
 
                 ${
                     isOwner
                         ? `
                             <section style="margin-top:30px;">
                                 <h3>Follow requests</h3>
-                                <div id="followRequests">
-                                    Loading requests...
-                                </div>
+                                <div id="followRequests">Loading requests...</div>
                             </section>
                         `
                         : ""
                 }
 
             </div>
-
         </section>
     `;
 
     const followButton = $("#lcFollowProfile");
 
     if (followButton) {
-        followButton.onclick = () =>
-            toggleFollow(profile.id);
+        followButton.onclick = () => toggleFollow(profile.id);
     }
 
     const editButton = $("#lcEditProfile");
@@ -1149,8 +1197,8 @@ function renderProfilePage({
     if (avatarInput) {
         avatarInput.onchange = async event => {
             const file = event.target.files?.[0];
-
             if (file) await uploadProfilePhoto(file);
+            event.target.value = "";
         };
     }
 
@@ -1159,16 +1207,15 @@ function renderProfilePage({
     if (coverInput) {
         coverInput.onchange = async event => {
             const file = event.target.files?.[0];
-
             if (file) await uploadCoverPhoto(file);
+            event.target.value = "";
         };
     }
 
-    const messageButtonElement = $("#lcMessageProfile");
+    const messageButton = $("#lcMessageProfile");
 
-    if (messageButtonElement) {
-        messageButtonElement.onclick = () =>
-            openMessageConversation(profile);
+    if (messageButton) {
+        messageButton.onclick = () => openMessageConversation(profile);
     }
 
     $$("[data-profile-tab]").forEach(button => {
@@ -1176,10 +1223,7 @@ function renderProfilePage({
             activeProfileTab = button.dataset.profileTab;
 
             if (canViewPrivateContent) {
-                await loadProfilePosts(
-                    profile.id,
-                    activeProfileTab
-                );
+                await loadProfilePosts(profile.id, activeProfileTab);
             }
         };
     });
@@ -1219,40 +1263,25 @@ function openEditProfileModal() {
                 border-radius:16px;
                 padding:22px;
             ">
-
                 <h2>Edit Profile</h2>
 
                 <label>Username</label>
-                <input
-                    name="username"
-                    id="lcEditUsername"
-                    maxlength="30"
-                    required
-                    style="width:100%;padding:12px;margin:7px 0 15px;"
-                >
+                <input name="username" id="lcEditUsername"
+                    maxlength="30" required
+                    style="width:100%;padding:12px;margin:7px 0 15px;">
 
                 <label>Full name</label>
-                <input
-                    name="full_name"
-                    id="lcEditFullName"
-                    style="width:100%;padding:12px;margin:7px 0 15px;"
-                >
+                <input name="full_name" id="lcEditFullName"
+                    style="width:100%;padding:12px;margin:7px 0 15px;">
 
                 <label>Bio</label>
-                <textarea
-                    name="bio"
-                    id="lcEditBio"
-                    maxlength="300"
-                    rows="4"
-                    style="width:100%;padding:12px;margin:7px 0 15px;"
-                ></textarea>
+                <textarea name="bio" id="lcEditBio"
+                    maxlength="300" rows="4"
+                    style="width:100%;padding:12px;margin:7px 0 15px;"></textarea>
 
                 <label>Location</label>
-                <input
-                    name="location"
-                    id="lcEditLocation"
-                    style="width:100%;padding:12px;margin:7px 0 15px;"
-                >
+                <input name="location" id="lcEditLocation"
+                    style="width:100%;padding:12px;margin:7px 0 15px;">
 
                 <div style="display:flex;gap:10px;">
                     <button type="submit"
@@ -1260,13 +1289,11 @@ function openEditProfileModal() {
                         Save Changes
                     </button>
 
-                    <button type="button"
-                        id="lcCloseEditProfile"
+                    <button type="button" id="lcCloseEditProfile"
                         style="padding:12px;border:1px solid #ddd;border-radius:8px;">
                         Cancel
                     </button>
                 </div>
-
             </form>
         `;
 
@@ -1284,27 +1311,20 @@ function openEditProfileModal() {
             const form = event.currentTarget;
 
             const success = await updateProfile({
-                username: form.username.value,
-                full_name: form.full_name.value,
-                bio: form.bio.value,
-                location: form.location.value
+                username: form.elements.username.value,
+                full_name: form.elements.full_name.value,
+                bio: form.elements.bio.value,
+                location: form.elements.location.value
             });
 
             if (success) modal.remove();
         };
     }
 
-    $("#lcEditUsername").value =
-        currentProfile?.username || "";
-
-    $("#lcEditFullName").value =
-        currentProfile?.full_name || "";
-
-    $("#lcEditBio").value =
-        currentProfile?.bio || "";
-
-    $("#lcEditLocation").value =
-        currentProfile?.location || "";
+    $("#lcEditUsername").value = currentProfile?.username || "";
+    $("#lcEditFullName").value = currentProfile?.full_name || "";
+    $("#lcEditBio").value = currentProfile?.bio || "";
+    $("#lcEditLocation").value = currentProfile?.location || "";
 
     modal.style.display = "flex";
 }
@@ -1317,7 +1337,6 @@ async function toggleAccountPrivacy() {
     if (!requireLogin()) return;
 
     const currentlyPrivate = Boolean(currentProfile?.is_private);
-
     const newValue = !currentlyPrivate;
 
     const confirmation = confirm(
@@ -1328,9 +1347,7 @@ async function toggleAccountPrivacy() {
 
     if (!confirmation) return;
 
-    const success = await updateProfile({
-        is_private: newValue
-    });
+    const success = await updateProfile({ is_private: newValue });
 
     if (success) {
         showMessage(
@@ -1379,13 +1396,12 @@ async function loadProfilePosts(userId, tab = "posts") {
     if (error) {
         console.error("Profile posts error:", error);
         container.innerHTML =
-            "<p>Unable to load profile posts. Check your database permissions.</p>";
+            "<p>Unable to load profile posts. Check database permissions.</p>";
         return;
     }
 
     const visiblePosts = (data || []).filter(post => {
         if (post.privacy === "public") return true;
-
         return currentUser?.id === userId;
     });
 
@@ -1398,15 +1414,13 @@ async function loadProfilePosts(userId, tab = "posts") {
         const media = post.media_url
             ? post.media_type === "video"
                 ? `
-                    <video
-                        src="${escapeHTML(post.media_url)}"
+                    <video src="${escapeHTML(post.media_url)}"
                         controls
                         style="width:100%;max-height:320px;object-fit:cover;">
                     </video>
                 `
                 : `
-                    <img
-                        src="${escapeHTML(post.media_url)}"
+                    <img src="${escapeHTML(post.media_url)}"
                         alt="Post photo"
                         style="width:100%;max-height:320px;object-fit:cover;">
                 `
@@ -1420,11 +1434,9 @@ async function loadProfilePosts(userId, tab = "posts") {
                 padding:10px;
             ">
                 ${media}
-
                 <p style="white-space:pre-wrap;">
                     ${escapeHTML(post.content || "")}
                 </p>
-
                 <small>${formatDate(post.created_at)}</small>
             </article>
         `;
@@ -1437,23 +1449,15 @@ async function loadProfilePosts(userId, tab = "posts") {
 
 function openMessageConversation(profile) {
     if (!requireLogin()) return;
-
     if (profile.id === currentUser.id) return;
-
-    /*
-      This opens the existing messages section/modal.
-      The actual message sending is handled by the existing
-      messaging system when connected to its database schema.
-    */
 
     const messagesLink =
         $("#messagesLink") ||
         $("#navMessagesLink") ||
+        $("#openMessagesButton") ||
         $('[data-section="messages"]');
 
-    if (messagesLink) {
-        messagesLink.click();
-    }
+    if (messagesLink) messagesLink.click();
 
     window.dispatchEvent(
         new CustomEvent("lc:open-conversation", {
@@ -1474,14 +1478,18 @@ function openMessageConversation(profile) {
    CREATE POSTS
    ========================================================= */
 
-async function createPost(content, file = null) {
-    if (!requireLogin()) return;
+async function createPost(content, file = null, privacy = "public") {
+    if (!requireLogin()) return false;
 
     content = (content || "").trim();
 
     if (!content && !file) {
         showMessage("Write something or attach media.");
-        return;
+        return false;
+    }
+
+    if (!["public", "private", "followers"].includes(privacy)) {
+        privacy = "public";
     }
 
     let mediaUrl = null;
@@ -1490,7 +1498,7 @@ async function createPost(content, file = null) {
     if (file) {
         if (!isImage(file) && !isVideo(file)) {
             showMessage("Please choose an image or video.");
-            return;
+            return false;
         }
 
         try {
@@ -1504,7 +1512,7 @@ async function createPost(content, file = null) {
             mediaType = isVideo(file) ? "video" : "image";
         } catch (error) {
             showMessage("Media upload failed: " + error.message);
-            return;
+            return false;
         }
     }
 
@@ -1515,18 +1523,20 @@ async function createPost(content, file = null) {
             content,
             media_url: mediaUrl,
             media_type: mediaType,
-            privacy: "public"
+            privacy
         });
 
     if (error) {
         showMessage("Post failed: " + error.message);
-        return;
+        return false;
     }
 
     showMessage("Post published!");
 
     await loadFeed();
     await initializeProfilePage();
+
+    return true;
 }
 
 /* =========================================================
@@ -1602,11 +1612,8 @@ function renderPosts(posts) {
 
     feed.innerHTML = posts.map(post => {
         const profile = post.profiles || {};
-
         const username = profile.username || "member";
-
         const profileURL = getProfileURL(username);
-
         const avatarURL =
             profile.avatar_url || DEFAULT_PROFILE_AVATAR;
 
@@ -1616,8 +1623,14 @@ function renderPosts(posts) {
 
         const media = post.media_url
             ? post.media_type === "video"
-                ? `<video src="${escapeHTML(post.media_url)}" controls class="post-media"></video>`
-                : `<img src="${escapeHTML(post.media_url)}" alt="Post image" class="post-media">`
+                ? `
+                    <video src="${escapeHTML(post.media_url)}"
+                        controls class="post-media"></video>
+                `
+                : `
+                    <img src="${escapeHTML(post.media_url)}"
+                        alt="Post image" class="post-media">
+                `
             : "";
 
         const likeCount = post.post_likes?.length || 0;
@@ -1629,25 +1642,19 @@ function renderPosts(posts) {
                 id="post-${escapeHTML(post.id)}">
 
                 <div class="post-header">
-
                     <a href="${escapeHTML(profileURL)}"
                         class="post-profile-link">
-
                         <img src="${escapeHTML(avatarURL)}"
                             class="post-avatar"
                             alt="@${escapeHTML(username)}">
                     </a>
 
                     <div class="post-user-details">
-
                         <a href="${escapeHTML(profileURL)}"
                             class="post-username-link">
-
                             <strong>@${escapeHTML(username)}</strong>
                         </a>
-
                         <small>${formatDate(post.created_at)}</small>
-
                     </div>
                 </div>
 
@@ -1658,23 +1665,20 @@ function renderPosts(posts) {
                 ${media}
 
                 <div class="post-actions">
-
-                    <button data-like="${escapeHTML(post.id)}">
+                    <button type="button" data-like="${escapeHTML(post.id)}">
                         ${liked ? "❤️ Liked" : "🤍 Like"} (${likeCount})
                     </button>
 
-                    <button data-comment="${escapeHTML(post.id)}">
+                    <button type="button" data-comment="${escapeHTML(post.id)}">
                         💬 Comment (${commentCount})
                     </button>
 
-                    <button data-share="${escapeHTML(post.id)}">
+                    <button type="button" data-share="${escapeHTML(post.id)}">
                         🔗 Share
                     </button>
-
                 </div>
 
                 <div id="comments-${escapeHTML(post.id)}"></div>
-
             </article>
         `;
     }).join("");
@@ -1768,7 +1772,6 @@ async function commentOnPost(postId) {
     }
 
     showMessage("Comment published!");
-
     await loadFeed();
 }
 
@@ -1828,7 +1831,6 @@ function ensureStoryComposer() {
             max-height:92vh;
             overflow:auto;
         ">
-
             <header style="
                 display:flex;
                 justify-content:space-between;
@@ -1838,12 +1840,9 @@ function ensureStoryComposer() {
                 <button type="button" id="lcStoryClose">×</button>
             </header>
 
-            <input
-                id="lcStoryFile"
-                type="file"
+            <input id="lcStoryFile" type="file"
                 accept="image/*,video/*"
-                style="display:block;width:100%;margin:16px 0;"
-            >
+                style="display:block;width:100%;margin:16px 0;">
 
             <div id="lcStoryPreview" style="
                 min-height:150px;
@@ -1857,13 +1856,10 @@ function ensureStoryComposer() {
                 <span>Choose a photo or video to preview</span>
             </div>
 
-            <textarea
-                id="lcStoryCaption"
-                rows="3"
-                maxlength="500"
+            <textarea id="lcStoryCaption"
+                rows="3" maxlength="500"
                 placeholder="Add a caption (optional)"
-                style="box-sizing:border-box;width:100%;margin-top:12px;padding:12px;"
-            ></textarea>
+                style="box-sizing:border-box;width:100%;margin-top:12px;padding:12px;"></textarea>
 
             <div style="display:flex;gap:10px;margin-top:14px;">
                 <button type="button" id="lcStoryCancel">Cancel</button>
@@ -1954,8 +1950,7 @@ function previewStoryFile(event) {
         ? `
             <video src="${escapeHTML(storyDraftObjectURL)}"
                 controls muted
-                style="max-width:100%;max-height:55vh;">
-            </video>
+                style="max-width:100%;max-height:55vh;"></video>
         `
         : `
             <img src="${escapeHTML(storyDraftObjectURL)}"
@@ -2035,7 +2030,6 @@ async function publishStoryDraft() {
 
     if (error) {
         if (status) status.textContent = "";
-
         showMessage("Story creation failed: " + error.message);
         return;
     }
@@ -2053,12 +2047,15 @@ async function publishStoryDraft() {
 async function createStory(file, caption = "") {
     if (!requireLogin() || !file) return;
 
-    ensureStoryComposer();
+    if (!isImage(file) && !isVideo(file)) {
+        showMessage("Choose an image or video file.");
+        return;
+    }
 
+    ensureStoryComposer();
     clearStoryDraftPreview();
 
     storyDraftFile = file;
-
     $("#lcStoryCaption").value = caption;
 
     storyDraftObjectURL = URL.createObjectURL(file);
@@ -2069,8 +2066,7 @@ async function createStory(file, caption = "") {
         ? `
             <video src="${escapeHTML(storyDraftObjectURL)}"
                 controls muted
-                style="max-width:100%;max-height:55vh;">
-            </video>
+                style="max-width:100%;max-height:55vh;"></video>
         `
         : `
             <img src="${escapeHTML(storyDraftObjectURL)}"
@@ -2086,12 +2082,13 @@ async function createStory(file, caption = "") {
    ========================================================= */
 
 function bindStoryCreateTriggers() {
-    $$(".create-story, [data-create-story], #addStoryBtn").forEach(el => {
-        el.onclick = event => {
-            event.preventDefault();
-            openStoryComposer();
-        };
-    });
+    $$(".create-story, [data-create-story], #addStoryBtn, #createStoryButton")
+        .forEach(element => {
+            element.onclick = event => {
+                event.preventDefault();
+                openStoryComposer();
+            };
+        });
 }
 
 /* =========================================================
@@ -2099,7 +2096,10 @@ function bindStoryCreateTriggers() {
    ========================================================= */
 
 async function loadStories() {
-    const container = $(".stories-list");
+    const container = firstElement(
+        ".stories-list",
+        "#storiesList"
+    );
 
     if (!container) return;
 
@@ -2158,7 +2158,10 @@ async function loadStories() {
    ========================================================= */
 
 function renderStories(stories) {
-    const container = $(".stories-list");
+    const container = firstElement(
+        ".stories-list",
+        "#storiesList"
+    );
 
     if (!container) return;
 
@@ -2173,8 +2176,7 @@ function renderStories(stories) {
         <div class="story-image" style="position:relative;">
             <img
                 src="${escapeHTML(currentProfile?.avatar_url || DEFAULT_PROFILE_AVATAR)}"
-                alt="Your profile"
-            >
+                alt="Your profile">
             <span style="
                 position:absolute;
                 right:-2px;
@@ -2194,10 +2196,9 @@ function renderStories(stories) {
     `;
 
     add.onclick = openStoryComposer;
-
     container.appendChild(add);
 
-    stories.forEach(story => {
+    stories.forEach((story, index) => {
         const button = document.createElement("button");
 
         button.type = "button";
@@ -2207,14 +2208,12 @@ function renderStories(stories) {
             <div class="story-image">
                 <img
                     src="${escapeHTML(story.profiles?.avatar_url || DEFAULT_PROFILE_AVATAR)}"
-                    alt="@${escapeHTML(story.profiles?.username || "member")}"
-                >
+                    alt="@${escapeHTML(story.profiles?.username || "member")}">
             </div>
             <span>@${escapeHTML(story.profiles?.username || "member")}</span>
         `;
 
-        button.onclick = () => openStory(stories, stories.indexOf(story));
-
+        button.onclick = () => openStory(stories, index);
         container.appendChild(button);
     });
 }
@@ -2233,7 +2232,6 @@ function openStory(stories, startIndex = 0) {
     }
 
     const viewer = document.createElement("div");
-
     activeStoryViewer = viewer;
 
     viewer.style.cssText = `
@@ -2265,17 +2263,12 @@ function openStory(stories, startIndex = 0) {
 
         const media = story.media_type === "video"
             ? `
-                <video
-                    src="${escapeHTML(story.media_url)}"
-                    autoplay
-                    controls
-                    playsinline
-                    style="max-width:100%;max-height:78vh;object-fit:contain;">
-                </video>
+                <video src="${escapeHTML(story.media_url)}"
+                    autoplay controls playsinline
+                    style="max-width:100%;max-height:78vh;object-fit:contain;"></video>
             `
             : `
-                <img
-                    src="${escapeHTML(story.media_url)}"
+                <img src="${escapeHTML(story.media_url)}"
                     alt="Story"
                     style="max-width:100%;max-height:78vh;object-fit:contain;">
             `;
@@ -2289,7 +2282,6 @@ function openStory(stories, startIndex = 0) {
                 justify-content:center;
                 color:white;
             ">
-
                 <div style="display:flex;gap:4px;margin-bottom:12px;">
                     ${stories.map((_, i) => `
                         <span style="
@@ -2307,22 +2299,18 @@ function openStory(stories, startIndex = 0) {
                     gap:9px;
                     margin-bottom:12px;
                 ">
-
                     <img
                         src="${escapeHTML(story.profiles?.avatar_url || DEFAULT_PROFILE_AVATAR)}"
                         alt=""
-                        style="width:36px;height:36px;border-radius:50%;object-fit:cover;"
-                    >
+                        style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
 
                     <strong>@${escapeHTML(story.profiles?.username || "member")}</strong>
-
                     <small>${formatDate(story.created_at)}</small>
 
                     <button id="lcStoryViewerClose"
                         style="margin-left:auto;color:white;font-size:30px;background:none;border:0;">
                         ×
                     </button>
-
                 </header>
 
                 <div style="
@@ -2347,8 +2335,8 @@ function openStory(stories, startIndex = 0) {
                     gap:10px;
                     margin-top:10px;
                 ">
-
-                    <button id="lcStoryPrev" ${index === 0 ? "disabled" : ""}>
+                    <button id="lcStoryPrev"
+                        ${index === 0 ? "disabled" : ""}>
                         ‹ Previous
                     </button>
 
@@ -2362,7 +2350,6 @@ function openStory(stories, startIndex = 0) {
                         ${index === stories.length - 1 ? "disabled" : ""}>
                         Next ›
                     </button>
-
                 </footer>
             </section>
         `;
@@ -2409,7 +2396,6 @@ function openStory(stories, startIndex = 0) {
     });
 
     document.addEventListener("keydown", keyHandler);
-
     document.body.appendChild(viewer);
 
     draw();
@@ -2448,135 +2434,280 @@ async function deleteStory(story) {
     }
 
     showMessage("Story deleted.");
-
     await loadStories();
+}
+
+/* =========================================================
+   CREATE POST FORM — MATCHES CURRENT HTML
+   ========================================================= */
+
+function getSelectedPostFile() {
+    const photoInput = firstElement(
+        "#postPhotoInput",
+        "#modalAddPhotoInput"
+    );
+
+    const videoInput = firstElement(
+        "#postVideoInput",
+        "#modalAddVideoInput"
+    );
+
+    return photoInput?.files?.[0] ||
+        videoInput?.files?.[0] ||
+        null;
+}
+
+function clearPostInputs() {
+    [
+        "#postPhotoInput",
+        "#postVideoInput",
+        "#postContent",
+        "#postMediaPreview"
+    ].forEach(selector => {
+        const element = $(selector);
+
+        if (!element) return;
+
+        if (element.matches('input[type="file"]')) {
+            element.value = "";
+        } else if (element.matches("textarea, input")) {
+            element.value = "";
+        } else {
+            element.innerHTML = "";
+        }
+    });
+}
+
+async function handleCreatePostSubmit(event) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+
+    const contentInput = firstElement(
+        "#postContent",
+        'textarea[name="content"]'
+    );
+
+    const privacyInput = $("#postPrivacy");
+
+    const content = contentInput?.value || "";
+    const file = getSelectedPostFile();
+    const privacy = privacyInput?.value || "public";
+
+    const publishButton = $("#publishPostButton");
+
+    if (publishButton) {
+        publishButton.disabled = true;
+        publishButton.textContent = "Publishing...";
+    }
+
+    const success = await createPost(content, file, privacy);
+
+    if (publishButton) {
+        publishButton.disabled = false;
+        publishButton.textContent = "Publish";
+    }
+
+    if (success) {
+        clearPostInputs();
+
+        const modal = $("#createPostModal");
+
+        if (modal) {
+            modal.classList.remove("active", "show");
+            modal.style.display = "none";
+        }
+
+        form.reset();
+    }
 }
 
 /* =========================================================
    EVENT LISTENERS
    ========================================================= */
 
-$$("#logoutBtn, .logout-btn").forEach(button => {
-    button.addEventListener("click", logoutUser);
-});
+function bindApplicationEvents() {
+    /* Logout — supports current and older HTML IDs. */
 
-/* CREATE POST FORM */
-
-const postForm = $("#createPostForm");
-
-if (postForm) {
-    postForm.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const contentInput = postForm.querySelector(
-            'textarea[name="content"], #postContent'
-        );
-
-        const mediaInput = postForm.querySelector(
-            'input[type="file"]'
-        );
-
-        await createPost(
-            contentInput?.value || "",
-            mediaInput?.files?.[0] || null
-        );
-
-        if (contentInput) contentInput.value = "";
-        if (mediaInput) mediaInput.value = "";
-    });
-}
-
-/* STORY FILE INPUTS */
-
-const storyInput = $("#storyUpload");
-
-if (storyInput) {
-    storyInput.addEventListener("change", event => {
-        const file = event.target.files?.[0];
-
-        if (file) createStory(file);
-
-        event.target.value = "";
-    });
-}
-
-bindStoryCreateTriggers();
-
-/* PROFILE PHOTO INPUT */
-
-const avatarInput = $("#avatarUpload");
-
-if (avatarInput) {
-    avatarInput.addEventListener("change", async event => {
-        const file = event.target.files?.[0];
-
-        if (file) await uploadProfilePhoto(file);
-
-        event.target.value = "";
-    });
-}
-
-/* EDIT PROFILE FORM — EXISTING HTML */
-
-const profileForm = $("#editProfileForm");
-
-if (profileForm) {
-    profileForm.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const success = await updateProfile({
-            username: profileForm.querySelector('[name="username"]')?.value,
-            full_name: profileForm.querySelector('[name="full_name"]')?.value,
-            bio: profileForm.querySelector('[name="bio"]')?.value,
-            location: profileForm.querySelector('[name="location"]')?.value
+    $$("#logoutButton, #logoutBtn, .logout-btn").forEach(button => {
+        button.addEventListener("click", event => {
+            event.preventDefault();
+            logoutUser();
         });
+    });
 
-        if (success) {
-            const modal = profileForm.closest(".modal");
+    /* Create post form. */
 
-            if (modal) modal.style.display = "none";
-        }
+    const postForm = $("#createPostForm");
+
+    if (postForm && !postForm.dataset.lcBound) {
+        postForm.dataset.lcBound = "true";
+        postForm.addEventListener("submit", handleCreatePostSubmit);
+    }
+
+    /* Publish button may be outside the form. */
+
+    const publishButton = $("#publishPostButton");
+
+    if (publishButton && !publishButton.dataset.lcBound) {
+        publishButton.dataset.lcBound = "true";
+
+        publishButton.addEventListener("click", event => {
+            if (postForm) {
+                event.preventDefault();
+
+                if (typeof postForm.requestSubmit === "function") {
+                    postForm.requestSubmit();
+                } else {
+                    handleCreatePostSubmit({
+                        preventDefault() {},
+                        currentTarget: postForm
+                    });
+                }
+            }
+        });
+    }
+
+    /* Story upload input — current HTML ID is storyFileInput. */
+
+    const storyInput = firstElement(
+        "#storyFileInput",
+        "#storyUpload"
+    );
+
+    if (storyInput && !storyInput.dataset.lcBound) {
+        storyInput.dataset.lcBound = "true";
+
+        storyInput.addEventListener("change", event => {
+            const file = event.target.files?.[0];
+
+            if (file) createStory(file);
+
+            event.target.value = "";
+        });
+    }
+
+    /* Story create buttons. */
+
+    bindStoryCreateTriggers();
+
+    const createStoryButton = $("#createStoryButton");
+
+    if (createStoryButton) {
+        createStoryButton.addEventListener("click", event => {
+            event.preventDefault();
+            openStoryComposer();
+        });
+    }
+
+    /* Profile photo upload — existing and current HTML IDs. */
+
+    const avatarInput = firstElement(
+        "#editAvatarInput",
+        "#avatarUpload"
+    );
+
+    if (avatarInput && !avatarInput.dataset.lcBound) {
+        avatarInput.dataset.lcBound = "true";
+
+        avatarInput.addEventListener("change", async event => {
+            const file = event.target.files?.[0];
+
+            if (file) await uploadProfilePhoto(file);
+
+            event.target.value = "";
+        });
+    }
+
+    /* Cover photo upload. */
+
+    const coverInput = firstElement(
+        "#editCoverInput",
+        "#coverUpload"
+    );
+
+    if (coverInput && !coverInput.dataset.lcBound) {
+        coverInput.dataset.lcBound = "true";
+
+        coverInput.addEventListener("change", async event => {
+            const file = event.target.files?.[0];
+
+            if (file) await uploadCoverPhoto(file);
+
+            event.target.value = "";
+        });
+    }
+
+    /* Existing edit profile form. */
+
+    const profileForm = $("#editProfileForm");
+
+    if (profileForm && !profileForm.dataset.lcBound) {
+        profileForm.dataset.lcBound = "true";
+
+        profileForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const success = await updateProfile({
+                username: profileForm.querySelector(
+                    '[name="username"], #editUsername'
+                )?.value,
+
+                full_name: profileForm.querySelector(
+                    '[name="full_name"], #editFullName'
+                )?.value,
+
+                bio: profileForm.querySelector(
+                    '[name="bio"], #editBio'
+                )?.value,
+
+                location: profileForm.querySelector(
+                    '[name="location"], #editLocation'
+                )?.value
+            });
+
+            if (success) {
+                const modal = profileForm.closest(".modal");
+
+                if (modal) {
+                    modal.classList.remove("active", "show");
+                    modal.style.display = "none";
+                }
+            }
+        });
+    }
+
+    /* Profile navigation buttons. */
+
+    $$(".view-profile-btn").forEach(button => {
+        button.addEventListener("click", event => {
+            event.preventDefault();
+
+            if (!currentUser) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            if (currentProfile?.username) {
+                window.location.href =
+                    getProfileURL(currentProfile.username);
+            }
+        });
     });
 }
-
-/* PROFILE COVER INPUT — EXISTING HTML */
-
-const coverInput = $("#coverUpload");
-
-if (coverInput) {
-    coverInput.addEventListener("change", async event => {
-        const file = event.target.files?.[0];
-
-        if (file) await uploadCoverPhoto(file);
-
-        event.target.value = "";
-    });
-}
-
-/* PROFILE BUTTONS */
-
-$$(".view-profile-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        if (!currentUser) {
-            window.location.href = "login.html";
-            return;
-        }
-
-        if (currentProfile?.username) {
-            window.location.href =
-                getProfileURL(currentProfile.username);
-        }
-    });
-});
 
 /* =========================================================
    APPLICATION STARTUP
    ========================================================= */
 
 document.addEventListener("DOMContentLoaded", async () => {
+    bindApplicationEvents();
+
     await initializeAuth();
 
     bindStoryCreateTriggers();
+
+    console.log("LET'S CONNECT application initialized.");
 });
 
 /* =========================================================
@@ -2587,7 +2718,6 @@ window.supabase = supabase;
 
 window.createPost = createPost;
 window.createStory = createStory;
-
 window.openStoryComposer = openStoryComposer;
 
 window.loadFeed = loadFeed;
@@ -2603,7 +2733,6 @@ window.commentOnPost = commentOnPost;
 window.sharePost = sharePost;
 
 window.logoutUser = logoutUser;
-
 window.setProfileNavigation = setProfileNavigation;
 
 window.deleteStory = deleteStory;
@@ -2624,4 +2753,4 @@ window.toggleAccountPrivacy = toggleAccountPrivacy;
 
 window.getProfileByUsername = getProfileByUsername;
 
-console.log("LET'S CONNECT application initialized.");
+console.log("LET'S CONNECT app.js loaded.");
